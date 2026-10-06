@@ -15,7 +15,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("E-project")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+53f5299169d7e0f969a7b593ac4345f1db5a1a1c")]
 [assembly: System.Reflection.AssemblyProductAttribute("E-project")]
 [assembly: System.Reflection.AssemblyTitleAttribute("E-project")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
