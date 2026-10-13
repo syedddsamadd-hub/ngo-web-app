@@ -5,6 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>E_project</RootNamespace>
+    <UserSecretsId>give-aid-e-project-secrets</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

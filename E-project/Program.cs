@@ -1,7 +1,65 @@
+using E_project.Data;
+using E_project.Models;
+using E_project.Options;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-builder.Services.AddControllersWithViews();
+// Add services to the container. Global anti-forgery validation applies to every
+// state-changing request; GET requests never change state (ARCHITECTURE Section 15).
+builder.Services.AddControllersWithViews(options =>
+{
+    options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+});
+
+// Database and Identity (ARCHITECTURE Sections 6.1 and 7.1).
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
+    .AddEntityFrameworkStores<AppDbContext>()
+    .AddDefaultTokenProviders();
+
+builder.Services.AddAuthorization();
+
+// Password policy and lockout (PRD Section 8.1; ARCHITECTURE Section 29).
+builder.Services.Configure<IdentityOptions>(options =>
+{
+    options.Password.RequiredLength = 8;
+    options.Password.RequireUppercase = true;
+    options.Password.RequireLowercase = true;
+    options.Password.RequireDigit = true;
+    options.Password.RequireNonAlphanumeric = false;
+
+    options.Lockout.AllowedForNewUsers = true;
+    options.Lockout.MaxFailedAccessAttempts = 5;
+    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+
+    options.User.RequireUniqueEmail = true;
+    options.SignIn.RequireConfirmedEmail = false;
+});
+
+// Cookie flags (ARCHITECTURE Section 30). There is no "Keep me signed in" option.
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.Cookie.SecurePolicy = builder.Environment.IsProduction()
+        ? CookieSecurePolicy.Always
+        : CookieSecurePolicy.SameAsRequest;
+    options.SlidingExpiration = true;
+});
+
+// Strongly-typed configuration (ARCHITECTURE Section 29). Secrets are supplied through
+// User Secrets or environment configuration; the app must start when they are missing.
+builder.Services.Configure<AppOptions>(builder.Configuration.GetSection(AppOptions.SectionName));
+builder.Services.Configure<SupportOptions>(builder.Configuration.GetSection(SupportOptions.SectionName));
+builder.Services.Configure<EmailOptions>(builder.Configuration.GetSection(EmailOptions.SectionName));
+builder.Services.Configure<SeedAdminOptions>(builder.Configuration.GetSection(SeedAdminOptions.SectionName));
+builder.Services.Configure<GoogleOptions>(builder.Configuration.GetSection(GoogleOptions.SectionName));
 
 var app = builder.Build();
 
@@ -13,9 +71,29 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
+// Friendly status pages and no internal details in the response (ARCHITECTURE Section 27).
+// P1-08 builds the final system pages (404, 403, 500, maintenance).
+app.UseStatusCodePagesWithReExecute("/Home/Error", "?statusCode={0}");
+
+// Security response headers (ARCHITECTURE Section 30).
+app.Use(async (context, next) =>
+{
+    var headers = context.Response.Headers;
+    headers["X-Content-Type-Options"] = "nosniff";
+    headers["X-Frame-Options"] = "DENY";
+    headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
+    headers["Permissions-Policy"] = "camera=(), geolocation=(), microphone=()";
+    headers["Content-Security-Policy"] =
+        "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; " +
+        "img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; " +
+        "form-action 'self' https://accounts.google.com";
+    await next();
+});
+
 app.UseHttpsRedirection();
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
@@ -25,5 +103,38 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
 
+
+// Log the resolved non-secret configuration once at startup so key binding can be verified.
+// Secrets (SMTP credentials, seed Admin password, Google client secret) are never logged.
+var appOptions = app.Services.GetRequiredService<IOptions<AppOptions>>().Value;
+var supportOptions = app.Services.GetRequiredService<IOptions<SupportOptions>>().Value;
+var emailOptions = app.Services.GetRequiredService<IOptions<EmailOptions>>().Value;
+
+app.Logger.LogInformation(
+    "Configuration loaded: PublicBaseUrl={PublicBaseUrl}; ReplyTargetHours={ReplyTargetHours}; SmtpHost={SmtpHost}; SmtpPort={SmtpPort}; SenderNameSet={SenderNameSet}; SmtpCredentialsSet={SmtpCredentialsSet}",
+    appOptions.PublicBaseUrl,
+    supportOptions.ReplyTargetHours,
+    emailOptions.SmtpHost,
+    emailOptions.SmtpPort,
+    !string.IsNullOrWhiteSpace(emailOptions.SenderName),
+    !string.IsNullOrWhiteSpace(emailOptions.SmtpUser) && !string.IsNullOrWhiteSpace(emailOptions.SmtpPassword));
+
+// Log the resolved Identity policy (non-secret) so the configured policy can be verified.
+var identityOptions = app.Services.GetRequiredService<IOptions<IdentityOptions>>().Value;
+
+app.Logger.LogInformation(
+    "Identity policy: PasswordLength={PasswordLength}; RequireUppercase={RequireUppercase}; RequireLowercase={RequireLowercase}; RequireDigit={RequireDigit}; RequireNonAlphanumeric={RequireNonAlphanumeric}; LockoutMaxAttempts={LockoutMaxAttempts}; LockoutMinutes={LockoutMinutes}",
+    identityOptions.Password.RequiredLength,
+    identityOptions.Password.RequireUppercase,
+    identityOptions.Password.RequireLowercase,
+    identityOptions.Password.RequireDigit,
+    identityOptions.Password.RequireNonAlphanumeric,
+    identityOptions.Lockout.MaxFailedAccessAttempts,
+    identityOptions.Lockout.DefaultLockoutTimeSpan.TotalMinutes);
+
+// Idempotent seed data (ARCHITECTURE Sections 8 and 28.5): roles, the seeded Admin, the cause and
+// programme categories, the single DonationSetting and SiteContact records, and the ContentPage
+// records. Running it twice creates no duplicates. No sample content is seeded (TASKS P0-06).
+await DbInitializer.InitializeAsync(app.Services, app.Logger);
 
 app.Run();
