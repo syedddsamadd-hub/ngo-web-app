@@ -1,6 +1,7 @@
 using E_project.Data;
 using E_project.Models;
 using E_project.Options;
+using E_project.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -60,6 +61,18 @@ builder.Services.Configure<SupportOptions>(builder.Configuration.GetSection(Supp
 builder.Services.Configure<EmailOptions>(builder.Configuration.GetSection(EmailOptions.SectionName));
 builder.Services.Configure<SeedAdminOptions>(builder.Configuration.GetSection(SeedAdminOptions.SectionName));
 builder.Services.Configure<GoogleOptions>(builder.Configuration.GetSection(GoogleOptions.SectionName));
+
+// Application services (ARCHITECTURE Sections 10 and 11). All email goes through IEmailService;
+// SMTP code exists only in EmailService.
+builder.Services.AddScoped<IEmailService, EmailService>();
+
+// Uploaded images live under wwwroot/uploads and are validated by FileService (RULES Section 14).
+builder.Services.AddScoped<IFileService, FileService>();
+
+// Form submission limits (ARCHITECTURE Section 29). Counters are held in memory and expire with their
+// window, so no IP address or email address is written to the database.
+builder.Services.AddMemoryCache();
+builder.Services.AddSingleton<IRateLimitService, RateLimitService>();
 
 var app = builder.Build();
 
@@ -136,5 +149,6 @@ app.Logger.LogInformation(
 // programme categories, the single DonationSetting and SiteContact records, and the ContentPage
 // records. Running it twice creates no duplicates. No sample content is seeded (TASKS P0-06).
 await DbInitializer.InitializeAsync(app.Services, app.Logger);
+
 
 app.Run();

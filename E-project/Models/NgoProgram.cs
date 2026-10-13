@@ -2,7 +2,8 @@ namespace E_project.Models;
 
 /// <summary>
 /// A programme or event that belongs to one NGO (ARCHITECTURE Sections 6.2 and 28.3).
-/// Named <c>NgoProgram</c> so it does not clash with the application's <c>Program</c> class;
+/// Named <c>NgoProgram</c> so it does not clash with the applicat
+/// ion's <c>Program</c> class;
 /// related names keep the word "Program" and the foreign key stays <c>ProgramId</c>.
 /// Soft-deleted through <see cref="IsActive"/>.
 /// </summary>
