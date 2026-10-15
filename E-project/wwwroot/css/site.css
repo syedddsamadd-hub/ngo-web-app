@@ -1,31 +1,304 @@
-html {
-  font-size: 14px;
-}
+/* ============================================================================
+   Give-AID base stylesheet (DESIGN 1.5 buttons, DESIGN 6.4 account/forms).
+   Loaded after tokens.css. Every color, font, size, and spacing value is a
+   token from tokens.css (DESIGN 1.1); the only literals here are 0, 1px
+   borders, percentages, media-query breakpoints, and one placeholder spinner
+   duration (see the loading-state note below). Components introduced by
+   later tasks (navbar, footer, cards, badges, toasts) extend these classes
+   rather than adding new color/size values.
+   ========================================================================== */
 
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
+/* --- 1. Base and typography (DESIGN 1.3) --------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 body {
-  margin-bottom: 60px;
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-body);
+  color: var(--color-text);
+  background-color: var(--color-bg);
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin: 0 0 var(--space-4);
+  font-family: var(--font-heading);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+  color: var(--color-heading);
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+h1 { font-size: var(--fs-h1); }
+h2 { font-size: var(--fs-h2); }
+h3 { font-size: var(--fs-h3); }
+h4 { font-size: var(--fs-h4); }
+
+p {
+  margin: 0 0 var(--space-4);
+}
+
+a {
+  color: var(--color-primary);
+}
+
+a:hover {
+  color: var(--color-primary-dark);
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* --- 2. Container (DESIGN 1.4 --container-max / --container-pad) ---------- */
+.ga-container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--container-pad);
+}
+
+/* --- 3. Focus ring (DESIGN 1.4) ------------------------------------------
+   The outline and its offset are keyboard-only (:focus-visible) so pointer
+   users do not see the ring; contrast comes from --color-focus. */
+:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: 2px;
+}
+
+/* --- 4. Buttons (DESIGN 1.5) --------------------------------------------- */
+.ga-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--size-touch);
+  padding-inline: var(--space-5);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-snug);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+/* Sizes and shapes used by the approved page designs (full-width, pill, large). */
+.ga-btn--lg { min-height: var(--size-touch-lg); }
+.ga-btn--pill { border-radius: var(--radius-pill); }
+.ga-btn--block { width: 100%; }
+
+/* Primary: green fill, white text (main non-donation actions). */
+.ga-btn--primary {
+  color: var(--color-on-dark);
+  background-color: var(--color-primary);
+}
+
+.ga-btn--primary:hover {
+  color: var(--color-on-dark);
+  background-color: var(--color-primary-dark);
+}
+
+/* Donate: orange fill, dark text (the only orange; Donate actions only). */
+.ga-btn--donate {
+  color: var(--color-on-accent);
+  background-color: var(--color-accent);
+}
+
+.ga-btn--donate:hover {
+  color: var(--color-on-accent);
+  background-color: var(--color-accent-dark);
+}
+
+/* Outline: transparent, green border/text; fills green on hover. */
+.ga-btn--outline {
+  color: var(--color-primary);
+  background-color: transparent;
+  border-color: var(--color-primary);
+}
+
+.ga-btn--outline:hover {
+  color: var(--color-on-dark);
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+/* Link: text-style action. */
+.ga-btn--link {
+  padding-inline: 0;
+  color: var(--color-primary);
+  background-color: transparent;
+  text-decoration: underline;
+}
+
+.ga-btn--link:hover {
+  color: var(--color-primary-dark);
+}
+
+/* Light: for dark surfaces (footer and dark bands). */
+.ga-btn--light {
+  color: var(--color-primary);
+  background-color: var(--color-surface);
+}
+
+.ga-btn--light:hover {
+  color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+}
+
+/* Google: white fill, neutral border (Register and Login only). */
+.ga-btn--google {
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border-color: var(--color-border);
+}
+
+.ga-btn--google:hover {
+  color: var(--color-text);
+  background-color: var(--color-bg);
+}
+
+/* Disabled: dimmed and not clickable (DESIGN 9.11). */
+.ga-btn:disabled,
+.ga-btn[aria-disabled="true"] {
+  opacity: 50%;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Loading: a spinner replaces the interaction while a form submits (DESIGN
+   9.11). DESIGN defines no spinner timing token and the --transition-* tokens
+   carry an easing with their duration ("600ms ease"), which is invalid inside
+   the animation shorthand; the 0.75s below is a placeholder duration recorded
+   as an open question (TASKS Section 4) until the owner approves a value. */
+.ga-btn.is-loading {
+  cursor: progress;
+  pointer-events: none;
+}
+
+.ga-btn.is-loading::after {
+  content: "";
+  width: var(--fs-base);
+  height: var(--fs-base);
+  border: var(--size-accent-bar) solid currentColor;
+  border-right-color: transparent;
+  border-radius: var(--radius-pill);
+  animation: ga-spin 0.75s linear infinite;
+}
+
+@keyframes ga-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* --- 5. Forms: fields and validation (DESIGN 6.4 / 6.2) ------------------ */
+.ga-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.ga-label {
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  color: var(--color-heading);
+}
+
+.ga-required {
+  color: var(--color-error);
+}
+
+.ga-control {
+  width: 100%;
+  min-height: var(--size-touch-lg);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-snug);
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  transition: border-color var(--transition-fast);
+}
+
+.ga-control::placeholder {
+  color: var(--color-text-muted);
+}
+
+.ga-control:focus {
+  border-color: var(--color-primary);
+}
+
+textarea.ga-control {
+  resize: vertical;
+}
+
+.ga-control--invalid,
+.ga-control[aria-invalid="true"] {
+  border-color: var(--color-error);
+}
+
+.ga-field-error {
+  font-size: var(--fs-small);
+  color: var(--color-error);
+}
+
+.ga-field-hint {
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+}
+
+/* Summary shown at the top of a form after a failed submit (role="alert"). */
+.ga-error-summary {
+  margin-bottom: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--color-error);
+  border-radius: var(--radius-md);
+  color: var(--color-error);
+  background-color: var(--color-surface);
+}
+
+/* --- 6. Utilities -------------------------------------------------------- */
+/* Visually hidden but available to assistive technology (for example the
+   honeypot field, DESIGN 6.2). */
+.ga-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --- 7. Reduced motion (DESIGN 1.1 and 1.8) ------------------------------
+   tokens.css already zeroes the transition durations and the lift distance at
+   this preference; the spinner is stopped here because it is an animation. */
+@media (prefers-reduced-motion: reduce) {
+  .ga-btn.is-loading::after {
+    animation: none;
+  }
+
+  * {
+    scroll-behavior: auto;
+  }
 }

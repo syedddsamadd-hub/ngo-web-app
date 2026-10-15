@@ -12,7 +12,8 @@ Before doing anything, read these files in this order:
 5. `docs/MEMORY.md`: current state, decisions, setup, and logs
 6. `docs/DESIGN.md`: read it for any user-interface work
 
-If two documents disagree, follow this priority: `RULES.md`, then `PRD.md`, then `ARCHITECTURE.md`, then `DESIGN.md`. Tell me about the conflict instead of choosing silently.
+If two documents disagree, follow this priority: `RULES.md`, then `PRD.md`, then `ARCHITECTURE.md`, then `DESIGN.md`. 
+Tell me about the conflict instead of choosing silently.
 
 ## 2. Start every session by inspecting the project
 Before you build anything, look at what already exists and report it. The project is not empty, so never recreate existing work.
@@ -28,14 +29,15 @@ Compare what you find with `docs/MEMORY.md` (Section 4) and `docs/TASKS.md`. If 
 
 ## 3. How to work
 - Work on exactly one task from `docs/TASKS.md` at a time, and do nothing outside that task's scope.
-- Use a branch named `feature/<task-id>-<short-name>` (for example `feature/p0-01-current-state`). Never work directly on `main`.
+-  work directly on branch `main`.
 - Read the document sections listed in the task's "Refs" column before you start.
 - Follow the layers: Controller, Service, `AppDbContext`. Views contain no data access or business logic.
 - Use dedicated ViewModels, server-side validation, and anti-forgery on every POST.
 - Use only the design tokens in `wwwroot/css/tokens.css` for colors, fonts, sizes, and spacing. Never hard-code them.
 - Create migrations only when the task says so and follow `docs/RULES.md` Section 6 and 6.1. Never drop the database or delete migrations.
 - Build, test the result manually, and check the task's "Done when" line.
-- When the task is done: update `docs/TASKS.md` (mark the task and the counts), add a dated entry to your own log in `docs/MEMORY.md`, show me the list of changed files, and stop. Do not start the next task until I say so.
+- When the task is done: update `docs/TASKS.md` (mark the task and the counts), add a dated entry to your own log in 
+- `docs/MEMORY.md`, show me the list of changed files, and stop. Do not start the next task until I say so.
 
 ## 4. Never do these
 - Never write secrets (passwords, tokens, SMTP credentials, OAuth secrets, real card numbers, connection strings with passwords) into any file, log, or commit. Secrets belong in User Secrets or environment configuration.
@@ -46,4 +48,5 @@ Compare what you find with `docs/MEMORY.md` (Section 4) and `docs/TASKS.md`. If 
 - Never edit another developer's in-progress files without telling me.
 
 ## 5. When you are unsure
-Stop, explain what is unclear in one or two sentences, offer the options you see, and wait for my answer. Record my answer in `docs/MEMORY.md` (Decisions Log or Open Items).
+Stop, explain what is unclear in one or two sentences, offer the options you see, and wait for my answer. 
+Record my answer in `docs/MEMORY.md` (Decisions Log or Open Items).

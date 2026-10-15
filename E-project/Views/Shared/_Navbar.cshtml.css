@@ -1,0 +1,389 @@
+/* Public navbar styles (DESIGN 2.4). Token-only (DESIGN 1.1); the few literal
+   values are the ones DESIGN 2.4 states explicitly (panel width about 600px,
+   a 2px current-page underline, the 992px desktop breakpoint) or a viewport
+   unit needed to keep the panel inside the screen. */
+
+.ga-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  background-color: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.ga-header__row {
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.ga-header__row--top {
+  display: none;
+  gap: var(--space-5);
+  padding-block: var(--space-2);
+}
+
+.ga-header__row--compact {
+  display: flex;
+  justify-content: space-between;
+  min-height: var(--size-touch-lg);
+  padding-block: var(--space-2);
+}
+
+.ga-header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-left: auto;
+}
+
+/* Logo: wordmark until the owner supplies the logo file. */
+.ga-logo {
+  font-family: var(--font-heading);
+  font-size: var(--fs-lg);
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.ga-logo__word {
+  font-weight: var(--fw-semibold);
+}
+
+/* Contact details (values come from SiteContact, never hardcoded). */
+.ga-header__contact {
+  display: flex;
+  gap: var(--space-5);
+}
+
+.ga-header__contact-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+
+.ga-header__contact-link:hover {
+  color: var(--color-primary);
+}
+
+.ga-icon {
+  flex: none;
+}
+
+/* Menu row (desktop). */
+.ga-menu {
+  display: none;
+  border-top: 1px solid var(--color-border);
+}
+
+.ga-menu__list {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-7);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ga-menu__item {
+  position: relative;
+}
+
+.ga-menu__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--size-touch-lg);
+  padding-inline: var(--space-2);
+  border: 0;
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
+  color: var(--color-text-muted);
+  background-color: transparent;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.ga-menu__link:hover,
+.ga-menu__link:focus-visible {
+  color: var(--color-primary);
+}
+
+.ga-menu__link[aria-current="page"] {
+  color: var(--color-primary);
+  font-weight: var(--fw-medium);
+  text-decoration-line: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: var(--space-1);
+}
+
+.ga-menu__chevron {
+  transition: transform var(--transition-fast);
+}
+
+.ga-menu__toggle[aria-expanded="true"] .ga-menu__chevron {
+  transform: rotate(180deg);
+}
+
+/* Dropdown panels (About Us and the signed-in user menu). */
+.ga-panel {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  z-index: var(--z-dropdown);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-md);
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(var(--space-1));
+  transition: opacity var(--transition-fast), transform var(--transition-fast), visibility var(--transition-fast);
+}
+
+.ga-panel.is-open {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.ga-panel--about {
+  left: 50%;
+  width: 600px;
+  max-width: 90vw;
+  transform: translateX(-50%) translateY(var(--space-1));
+}
+
+.ga-panel--about.is-open {
+  transform: translateX(-50%);
+}
+
+.ga-panel--user {
+  right: 0;
+  width: max-content;
+  padding: var(--space-3);
+}
+
+.ga-panel__grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-3) var(--space-6);
+}
+
+.ga-panel__item {
+  display: block;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+}
+
+.ga-panel__item:hover,
+.ga-panel__item:focus-visible {
+  background-color: var(--color-primary-soft);
+}
+
+.ga-panel__item-title {
+  display: block;
+  font-size: var(--fs-base);
+  font-weight: var(--fw-medium);
+  color: var(--color-heading);
+}
+
+.ga-panel__item:hover .ga-panel__item-title {
+  color: var(--color-primary);
+}
+
+.ga-panel__item-text {
+  display: block;
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+}
+
+.ga-panel__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ga-panel__list a,
+.ga-panel__link-button {
+  display: block;
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
+  text-align: left;
+  color: var(--color-text);
+  background-color: transparent;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ga-panel__list a:hover,
+.ga-panel__link-button:hover {
+  color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+}
+
+/* Signed-in trigger. */
+.ga-usermenu {
+  position: relative;
+}
+
+.ga-usermenu__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--size-touch);
+  min-height: var(--size-touch);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface);
+  cursor: pointer;
+}
+
+.ga-usermenu__avatar {
+  font-family: var(--font-heading);
+  font-weight: var(--fw-semibold);
+  color: var(--color-primary);
+}
+
+/* Compact row controls. */
+.ga-btn--compact {
+  padding-inline: var(--space-4);
+  font-size: var(--fs-small);
+}
+
+.ga-nav-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--size-touch);
+  min-height: var(--size-touch);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  cursor: pointer;
+}
+
+/* Mobile panel (below 992px). */
+.ga-mobile {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  z-index: var(--z-dropdown);
+  max-height: 100vh;
+  overflow-y: auto;
+  border-top: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition-fast), visibility var(--transition-fast);
+}
+
+.ga-mobile.is-open {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.ga-mobile__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: var(--space-4);
+  list-style: none;
+}
+
+.ga-mobile__link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: var(--size-touch-lg);
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
+  text-align: left;
+  color: var(--color-text);
+  background-color: transparent;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.ga-mobile__link:hover,
+.ga-mobile__link[aria-current="page"] {
+  color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-mobile__sublist {
+  display: none;
+  flex-direction: column;
+  margin: 0 0 var(--space-2);
+  padding: 0 0 0 var(--space-4);
+  list-style: none;
+}
+
+.ga-mobile__sublist.is-open {
+  display: flex;
+}
+
+.ga-mobile__sublink {
+  display: block;
+  min-height: var(--size-touch);
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+
+.ga-mobile__sublink:hover {
+  color: var(--color-primary);
+}
+
+.ga-mobile__contact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+/* Desktop (992px and above): two rows, no compact row, no mobile panel. */
+@media (min-width: 992px) {
+  .ga-header__row--top {
+    display: flex;
+  }
+
+  .ga-menu {
+    display: block;
+  }
+
+  .ga-header__row--compact,
+  .ga-mobile {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ga-panel,
+  .ga-mobile,
+  .ga-menu__chevron {
+    transition: none;
+  }
+}

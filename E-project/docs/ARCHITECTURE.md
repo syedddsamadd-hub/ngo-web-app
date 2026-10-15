@@ -4,7 +4,10 @@
 This document defines the approved technical architecture for Give-AID. Product scope is defined in `docs/PRD.md`; mandatory implementation behavior is defined in `docs/RULES.md`.
 
 ## 2. System Summary
-Give-AID is a server-rendered ASP.NET Core MVC multi-NGO donation website. Guests browse public content and submit Contact Us queries. Registered users sign in with email/password or Google, make dummy donations, view their own history, invite friends by email, and submit interest in eligible upcoming programmes. A central Admin manages platform data.
+Give-AID is a server-rendered ASP.NET Core MVC multi-NGO donation website.
+Guests browse public content and submit Contact Us queries. Registered users sign in with email/password or Google,
+make dummy donations, view their own history, invite friends by email, and submit interest in eligible upcoming programmes.
+A central Admin manages platform data.
 
 No public API, SPA frontend, real payment processing, separate NGO dashboards, or NGO manager accounts are included initially.
 

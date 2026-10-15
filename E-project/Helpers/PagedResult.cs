@@ -40,6 +40,7 @@ public sealed class PagedResult<T>
 
     public bool HasNext => Page < TotalPages;
 
+
     /// <summary>1-based number of the first item on this page, or 0 when the page is empty.</summary>
     public int FirstItemNumber => TotalCount == 0 ? 0 : ((Page - 1) * PageSize) + 1;
 
