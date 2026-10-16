@@ -83,13 +83,15 @@ var app = builder.Build();
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
+    // The exception handler re-executes the friendly system page for an unhandled error (DESIGN 6.15);
+    // the Error action detects the exception feature and shows the 500 page.
     app.UseExceptionHandler("/Home/Error");
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
-// Friendly status pages and no internal details in the response (ARCHITECTURE Section 27).
-// P1-08 builds the final system pages (404, 403, 500, maintenance).
+// Friendly status pages and no internal details in the response (ARCHITECTURE Section 27; DESIGN 6.15):
+// 404, 403, and 503 are re-executed through the system page, and 500 through the exception handler above.
 app.UseStatusCodePagesWithReExecute("/Home/Error", "?statusCode={0}");
 
 // Security response headers (ARCHITECTURE Section 30).
@@ -114,6 +116,14 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
+
+// The Admin area is mapped before the default route (ARCHITECTURE Section 9), so /Admin/... resolves
+// inside Areas/Admin and every other URL falls through to the controllers below. The area constraint
+// keeps the first segment out of the default route.
+app.MapControllerRoute(
+    name: "areas",
+    pattern: "{area:exists}/{controller=Dashboard}/{action=Index}/{id?}")
+    .WithStaticAssets();
 
 app.MapControllerRoute(
     name: "default",

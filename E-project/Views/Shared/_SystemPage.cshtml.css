@@ -1,0 +1,20 @@
+/* System page card (DESIGN 6.15). Token values only; the card shell comes from site.css Section 9. */
+
+.ga-system__heading {
+  margin: 0 0 var(--space-5);
+}
+
+.ga-system__code {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-size: var(--fs-3xl);
+  font-weight: var(--fw-bold);
+  color: var(--color-primary);
+}
+
+.ga-system__title {
+  display: block;
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-medium);
+  color: var(--color-heading);
+}

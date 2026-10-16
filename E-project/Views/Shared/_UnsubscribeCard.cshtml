@@ -1,0 +1,39 @@
+@model UnsubscribeModel
+@*
+    Newsletter unsubscribe card (DESIGN 6.15). The component owns the two approved states; the token
+    check and the deactivation are P3-13's. The shell styling is shared with the system pages
+    (.ga-message / .ga-message-card in site.css Section 9).
+*@
+<div class="ga-message">
+    <div class="ga-message-card">
+        @if (Model.Valid)
+        {
+            <span class="ga-unsubscribe__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="5" width="18" height="14" rx="2" />
+                    <path d="M3 8l9 6 9-6" />
+                    <path d="M7 19l10-10" />
+                </svg>
+            </span>
+
+            <h1 class="ga-unsubscribe__heading">You have been unsubscribed</h1>
+            <p class="ga-unsubscribe__text">You will no longer receive emails from Give-AID.</p>
+
+            <div class="ga-message-card__actions">
+                <a class="ga-btn ga-btn--outline ga-btn--lg ga-btn--pill"
+                   asp-controller="Home" asp-action="Index" asp-fragment="ga-footer-newsletter-heading">Subscribe again</a>
+                <a class="ga-btn ga-btn--primary ga-btn--lg ga-btn--pill"
+                   asp-controller="Home" asp-action="Index">Back to Home</a>
+            </div>
+        }
+        else
+        {
+            <h1 class="ga-unsubscribe__heading">This link is not valid</h1>
+
+            <div class="ga-message-card__actions">
+                <a class="ga-btn ga-btn--primary ga-btn--lg ga-btn--pill"
+                   asp-controller="Home" asp-action="Index">Back to Home</a>
+            </div>
+        }
+    </div>
+</div>

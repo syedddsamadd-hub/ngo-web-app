@@ -1,0 +1,97 @@
+@{
+    // Admin layout (DESIGN 2.2 and 8.2), used by every view under Areas/Admin through _ViewStart:
+    // skip link, _AdminSidebar, a top bar, the content area, and _AdminFooter. The public _Navbar and
+    // _Footer are never included here.
+    var pageTitle = ViewData["Title"] as string;
+
+    // Top bar (DESIGN 8.2): the signed-in admin's name with an avatar initial. The display name comes
+    // from the signed-in identity, the same value the public navbar uses for its avatar.
+    var userName = User.Identity?.Name;
+    if (string.IsNullOrWhiteSpace(userName))
+    {
+        userName = "Admin";
+    }
+    var userInitial = userName[..1].ToUpperInvariant();
+
+    // The page breadcrumb is supplied by the page (ViewData["Breadcrumb"]) because the caller builds the
+    // URLs (DESIGN 9.9); _Breadcrumb is the shared public partial, so the Admin area reuses it.
+    var breadcrumbs = ViewData["Breadcrumb"] as IReadOnlyList<BreadcrumbItem>;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@(string.IsNullOrWhiteSpace(pageTitle) ? "Give-AID Admin" : $"{pageTitle} | Give-AID")</title>
+    @* The same asset stack as the public layout (bootstrap, then tokens.css, then site.css), plus
+       admin.css last so it can override the shared styles; both layouts load the same tokens.css
+       (DESIGN Section 1 and 2.2). *@
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/tokens.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/E-project.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+</head>
+<body class="ga-admin">
+    @* Skip link first, like the public layout (DESIGN 2.1 and 8.2). *@
+    <a class="ga-skip-link" href="#admin-main">Skip to main content</a>
+
+    @* The two Admin partials are addressed by their full path: partial lookup follows the locations of
+       the view being rendered, so a system page that asks for this layout from outside the area
+       (DESIGN 6.15) would not find them under Areas/Admin. *@
+    <partial name="~/Areas/Admin/Views/Shared/_AdminSidebar.cshtml" />
+
+    @* Dimming layer behind the drawer (DESIGN 8.2). It is only shown below 992px, while the drawer is
+       open, and tapping it closes the drawer (admin.js). *@
+    <div class="ga-admin-scrim" data-ga-admin-scrim hidden></div>
+
+    <div class="ga-admin-shell">
+        <header class="ga-admin-topbar">
+            @* Hamburger: below 992px only (DESIGN 8.2). *@
+            <button type="button" class="ga-admin-burger" aria-label="Menu" aria-expanded="false"
+                    aria-controls="ga-admin-nav" data-ga-admin-toggle>
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M4 7h16M4 12h16M4 17h16" />
+                </svg>
+            </button>
+
+            @if (breadcrumbs is { Count: > 0 })
+            {
+                <partial name="_Breadcrumb" model="breadcrumbs" />
+            }
+
+            <details class="ga-admin-user">
+                <summary class="ga-admin-user__summary">
+                    <span class="ga-admin-user__avatar" aria-hidden="true">@userInitial</span>
+                    <span class="ga-admin-user__name">@userName</span>
+                </summary>
+                <ul class="ga-admin-user__menu">
+                    <li>
+                        @* asp-area="" keeps both actions on the public site: inside the area the ambient
+                           area value would send them to /Admin/Home and /Admin/Account/Logout. *@
+                        <a class="ga-admin-user__link" asp-area="" asp-controller="Home" asp-action="Index" target="_blank" rel="noopener noreferrer">View website</a>
+                    </li>
+                    <li>
+                        @* Logout is a POST with anti-forgery, like the public menu (RULES 17). *@
+                        <form method="post" asp-area="" asp-controller="Account" asp-action="Logout">
+                            <button type="submit" class="ga-admin-user__link">Logout</button>
+                        </form>
+                    </li>
+                </ul>
+            </details>
+        </header>
+
+        <main id="admin-main" class="ga-admin-content">
+            @RenderBody()
+        </main>
+
+        <partial name="~/Areas/Admin/Views/Shared/_AdminFooter.cshtml" />
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/admin.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

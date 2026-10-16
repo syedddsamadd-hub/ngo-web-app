@@ -248,3 +248,41 @@
         }
     });
 })();
+
+// Component behaviours for the shared components (TASKS P1-07). Both are progressive: without
+// JavaScript the Query Form's maxlength still caps the message, and a submit simply reloads the page.
+(function () {
+    "use strict";
+
+    // Query Form character counter (DESIGN 6.2): the "{count} / {max}" text follows the textarea value.
+    Array.prototype.forEach.call(document.querySelectorAll("[data-ga-counter]"), function (field) {
+        var counter = document.querySelector('[data-ga-counter-for="' + field.id + '"]');
+        if (!counter) {
+            return;
+        }
+
+        var max = parseInt(field.getAttribute("maxlength") || "", 10);
+        var update = function () {
+            var count = field.value ? field.value.length : 0;
+            counter.textContent = isNaN(max) ? String(count) : count + " / " + max;
+        };
+
+        field.addEventListener("input", update);
+        update();
+    });
+
+    // Submitting state (DESIGN 6.2 and 9.11): while a form marked data-ga-loading posts, its submit
+    // button is disabled and shows the spinner so a slow request cannot be submitted twice.
+    document.addEventListener("submit", function (event) {
+        var form = event.target;
+        if (!form || typeof form.hasAttribute !== "function" || !form.hasAttribute("data-ga-loading")) {
+            return;
+        }
+
+        var button = form.querySelector('button[type="submit"], input[type="submit"]');
+        if (button) {
+            button.classList.add("is-loading");
+            button.disabled = true;
+        }
+    });
+})();

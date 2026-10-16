@@ -1,0 +1,63 @@
+@model CtaBandModel
+@*
+    CTA Band (DESIGN 4, "CTA Band component (shared rules)"): a full-width dark band with centred content.
+    One variant shows optional buttons (Home closing CTA, About Us); the other embeds the Query Form card
+    (Help Centre, Contact Us). An optional owner-supplied photo sits behind a dimming overlay.
+*@
+@{
+    string StyleClass(CtaBandActionStyle style) => style switch
+    {
+        CtaBandActionStyle.Donate => "ga-btn--donate",
+        CtaBandActionStyle.Light => "ga-btn--light",
+        CtaBandActionStyle.Outline => "ga-btn--outline",
+        _ => "ga-btn--primary"
+    };
+}
+
+<section class="ga-ctaband" id="@(string.IsNullOrWhiteSpace(Model.Id) ? null : Model.Id)">
+    @if (Model.HasImage)
+    {
+        <img class="ga-ctaband__bg" src="@Model.ImageUrl" alt="" aria-hidden="true" loading="lazy" />
+        <span class="ga-ctaband__overlay" aria-hidden="true"></span>
+    }
+
+    <div class="ga-container ga-ctaband__inner">
+        <h2 class="ga-ctaband__title">@Model.Heading</h2>
+
+        @if (!string.IsNullOrWhiteSpace(Model.Text))
+        {
+            <p class="ga-ctaband__text">@Model.Text</p>
+        }
+
+        @if (Model.QueryForm is not null)
+        {
+            <div class="ga-ctaband__card">
+                <partial name="_QueryForm" model="Model.QueryForm" />
+            </div>
+        }
+        else if (Model.Buttons.Count > 0)
+        {
+            <div class="ga-ctaband__actions">
+                @foreach (var action in Model.Buttons)
+                {
+                    <a class="ga-btn ga-btn--lg ga-btn--pill @StyleClass(action.Style)" href="@action.Url">
+                        @if (action.IconKey == "heart")
+                        {
+                            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 20s-7-4.35-7-9a4 4 0 017-2.65A4 4 0 0119 11c0 4.65-7 9-7 9z" />
+                            </svg>
+                        }
+                        else if (action.IconKey == "chevron")
+                        {
+                            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M7 6l6 6-6 6" />
+                                <path d="M13 6l6 6-6 6" />
+                            </svg>
+                        }
+                        <span>@action.Label</span>
+                    </a>
+                }
+            </div>
+        }
+    </div>
+</section>

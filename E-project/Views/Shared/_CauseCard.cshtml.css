@@ -1,0 +1,121 @@
+/* Cause Card (DESIGN 4). Token values only; the card shell, chips, and progress bar come from site.css. */
+
+.ga-causecard__media {
+  position: relative;
+}
+
+.ga-causecard__img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  object-fit: cover;
+  border-top-left-radius: var(--radius-lg);
+  border-top-right-radius: var(--radius-lg);
+}
+
+.ga-causecard__img-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  border-top-left-radius: var(--radius-lg);
+  border-top-right-radius: var(--radius-lg);
+  color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-causecard__panel {
+  /* Surface panel overlapping the image upward, keeping the bottom action area aligned (DESIGN 4). */
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  margin-top: calc(var(--space-5) * -1);
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  border-top-left-radius: var(--radius-lg);
+  border-top-right-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+.ga-causecard__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.ga-causecard__title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+}
+
+.ga-causecard__title a {
+  color: var(--color-heading);
+  text-decoration: none;
+}
+
+/* The title link stretches over the whole card (DESIGN 4). */
+.ga-causecard__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.ga-causecard__desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  margin: 0 0 var(--space-4);
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+}
+
+/* The progress block is pushed to the bottom so equal-height cards line up. */
+.ga-causecard__panel .ga-progress {
+  margin-top: auto;
+}
+
+.ga-causecard__amounts {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: var(--space-3) 0 var(--space-4);
+}
+
+.ga-causecard__amount {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--fs-caption);
+  color: var(--color-text-muted);
+}
+
+.ga-causecard__amount strong {
+  font-size: var(--fs-small);
+  color: var(--color-heading);
+}
+
+.ga-causecard__amount--goal {
+  text-align: right;
+}
+
+/* Donate is a separate action kept above the stretched link overlay (DESIGN 4). */
+.ga-causecard__donate {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+}
+
+.ga-causecard {
+  transition: transform var(--transition-base), border-color var(--transition-base);
+}
+
+.ga-causecard:hover {
+  transform: translateY(var(--lift));
+  border-color: var(--color-primary);
+}

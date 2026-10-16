@@ -312,6 +312,34 @@ textarea.ga-control {
    every rule that can be scoped stays in _Navbar.cshtml.css /
    _Footer.cshtml.css. Values are tokens only. */
 
+/* Skip link (DESIGN 2.1 and 8.2): the first focusable element in both layouts,
+   visually hidden until it takes focus. It is shared, so it lives here rather
+   than in the public layout's scoped stylesheet (TASKS P1-09). */
+.ga-skip-link {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  z-index: var(--z-dropdown);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  color: var(--color-primary);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-md);
+  /* Hidden until focused, but still in the tab order. */
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.ga-skip-link:focus-visible {
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+}
+
 /* Navbar logo (DESIGN 2.4): the owner-supplied file at wwwroot/images/logo.png. */
 .ga-logo {
   display: inline-flex;
@@ -388,5 +416,183 @@ textarea.ga-control {
     flex-direction: row;
     align-items: flex-start;
     min-width: 40%;
+  }
+}
+
+/* --- 9. Shared card components (DESIGN 9.10) -----------------------------
+   The card shell, chips, progress bar, and card grids reused by the NGO Card,
+   Cause Card, Programme tile and card, and Story card (TASKS P1-07). These are
+   shared because every page reuses them, so they live beside the other shared
+   styles rather than in one component's scoped stylesheet. Values are tokens
+   only; each component's own rules stay in its scoped stylesheet. */
+
+.ga-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+/* Card grids. Default: one column on mobile, two on tablet, three on desktop
+   (used by the NGO, Cause, Story, and Testimonial cards). The variants carry
+   their own per-breakpoint counts from DESIGN 4, and sit after the base rule in
+   each block so they win where both classes are present:
+   --4 = programme tiles (2 / 3 / 4); --2 = horizontal programme cards (1 / 1 / 2). */
+.ga-card-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-5);
+}
+
+.ga-card-grid--4 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ga-card-grid--2 {
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 768px) {
+  .ga-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ga-card-grid--4 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .ga-card-grid--2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (min-width: 992px) {
+  .ga-card-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .ga-card-grid--4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .ga-card-grid--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Chips: category and NGO tags (DESIGN 9.10). */
+.ga-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+  color: var(--color-primary-dark);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-chip--muted {
+  color: var(--color-text-muted);
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+}
+
+/* Progress bar (DESIGN 4). The native <progress> element carries the progressbar
+   role and its value, so no inline width style (and no CSP exception) is needed;
+   the percentage text is a separate, aria-hidden span. */
+.ga-progress {
+  position: relative;
+  width: 100%;
+}
+
+.ga-progress__bar {
+  display: block;
+  width: 100%;
+  height: var(--space-4);
+  appearance: none;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-progress__bar::-webkit-progress-bar {
+  border-radius: var(--radius-pill);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-progress__bar::-webkit-progress-value {
+  border-radius: var(--radius-pill);
+  background-color: var(--color-primary);
+}
+
+.ga-progress__bar::-moz-progress-bar {
+  border-radius: var(--radius-pill);
+  background-color: var(--color-primary);
+}
+
+.ga-progress__value {
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+}
+
+.ga-progress__value--inside {
+  position: absolute;
+  top: 50%;
+  left: var(--space-2);
+  color: var(--color-on-dark);
+  transform: translateY(-50%);
+}
+
+.ga-progress__value--outside {
+  display: block;
+  margin-top: var(--space-1);
+  color: var(--color-text-muted);
+  text-align: right;
+}
+
+/* Centered message card, shared by the system pages and the newsletter pages (DESIGN 6.15). The
+   measure follows the same token-only approach as the page header: half the container is about the
+   approved 560px. */
+.ga-message {
+  padding-block: var(--section-py);
+  padding-inline: var(--container-pad);
+  background-color: var(--color-bg);
+}
+
+.ga-message-card {
+  max-width: calc(var(--container-max) / 2);
+  margin-inline: auto;
+  padding: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  text-align: center;
+  background-color: var(--color-surface);
+}
+
+.ga-message-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+@media (max-width: 767.98px) {
+  .ga-message-card {
+    padding: var(--space-5);
+  }
+
+  .ga-message-card__actions {
+    flex-direction: column;
+  }
+
+  .ga-message-card__actions .ga-btn {
+    width: 100%;
   }
 }

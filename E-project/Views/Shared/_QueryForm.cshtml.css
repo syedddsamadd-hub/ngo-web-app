@@ -1,0 +1,99 @@
+/* Query Form (DESIGN 6.2 / 6.3). Token values only; fields reuse the shared .ga-field/.ga-control styles.
+   The <form> element has no rule of its own, so nothing depends on the CSS-isolation scope attribute. */
+
+.ga-query__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-4);
+  padding: var(--space-1) var(--space-4);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  color: var(--color-primary-dark);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-query__summary-title {
+  margin: 0 0 var(--space-2);
+  font-weight: var(--fw-semibold);
+}
+
+.ga-query__summary-list {
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+.ga-query__summary-list a {
+  color: inherit;
+}
+
+.ga-query__row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.ga-query__textarea {
+  min-height: calc(var(--size-touch-lg) * 3);
+}
+
+.ga-query__counter {
+  align-self: flex-end;
+  font-size: var(--fs-caption);
+  color: var(--color-text-muted);
+}
+
+.ga-query__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: var(--space-2);
+}
+
+.ga-query__privacy {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+}
+
+.ga-query__submit {
+  flex: none;
+}
+
+/* Success state (DESIGN 6.2): a check icon, the heading, the reply promise, and a re-open link. */
+.ga-query__success {
+  padding-block: var(--space-5);
+  text-align: center;
+}
+
+.ga-query__success-icon {
+  display: inline-flex;
+  color: var(--color-success);
+}
+
+.ga-query__success-title {
+  margin: var(--space-3) 0 var(--space-2);
+  font-size: var(--fs-xl);
+}
+
+.ga-query__success-text {
+  margin: 0 0 var(--space-5);
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 767.98px) {
+  .ga-query__row {
+    grid-template-columns: 1fr;
+  }
+
+  .ga-query__footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ga-query__submit {
+    width: 100%;
+  }
+}

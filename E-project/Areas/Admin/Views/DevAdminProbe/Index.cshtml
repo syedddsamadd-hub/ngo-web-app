@@ -1,0 +1,114 @@
+@{
+    ViewData["Title"] = "Probe";
+}
+
+<h1>Probe</h1>
+<p>P1-09 verification page: the table, form, and sticky action bar patterns of admin.css, plus the two
+   shared partials an Admin list page reuses.</p>
+
+<div class="ga-admin-table-card">
+    <table class="ga-admin-table">
+        <caption class="ga-visually-hidden">Sample Admin list</caption>
+        <thead>
+            <tr>
+                <th scope="col">Name</th>
+                <th scope="col" aria-sort="descending" class="ga-admin-table__num">
+                    <button type="button" class="ga-admin-table__sort" aria-label="Sort by raised amount">
+                        <span>Raised</span>
+                        <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M6 9l6 6 6-6" />
+                        </svg>
+                    </button>
+                </th>
+                <th scope="col">Status</th>
+                <th scope="col"><span class="ga-visually-hidden">Actions</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td data-label="Name">Children Welfare</td>
+                <td data-label="Raised" class="ga-admin-table__num">Rs. 1,250,000</td>
+                <td data-label="Status">
+                    <partial name="_StatusBadge" model="@StatusBadges.ForDonation(DonationStatus.Success)" />
+                </td>
+                <td data-label="Actions">
+                    <div class="ga-admin-table__actions">
+                        <a class="ga-admin-icon-btn" href="/Admin/Causes" title="Edit" aria-label="Edit Children Welfare">
+                            <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M4 20h4l10-10-4-4L4 16z" />
+                                <path d="M14 6l4 4" />
+                            </svg>
+                        </a>
+                        <a class="ga-admin-icon-btn ga-admin-icon-btn--danger" href="/Admin/Causes" title="Delete" aria-label="Delete Children Welfare">
+                            <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M5 7h14" />
+                                <path d="M9 7V5h6v2" />
+                                <path d="M7 7l1 12h8l1-12" />
+                            </svg>
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td data-label="Name">Education for All</td>
+                <td data-label="Raised" class="ga-admin-table__num">Rs. 480,000</td>
+                <td data-label="Status">
+                    <partial name="_StatusBadge" model="@StatusBadges.ForDonation(DonationStatus.Pending)" />
+                </td>
+                <td data-label="Actions">
+                    <div class="ga-admin-table__actions">
+                        <a class="ga-admin-icon-btn" href="/Admin/Causes" title="Edit" aria-label="Edit Education for All">
+                            <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M4 20h4l10-10-4-4L4 16z" />
+                                <path d="M14 6l4 4" />
+                            </svg>
+                        </a>
+                    </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<partial name="_Pagination" model="@(new PaginationModel(2, 5, page => $"/Admin/DevAdminProbe?page={page}"))" />
+
+<form method="post" action="/Admin/DevAdminProbe" class="ga-admin-form">
+    <div class="ga-admin-form-card">
+        <fieldset>
+            <legend class="ga-admin-form-card__heading">Details</legend>
+            <div class="ga-admin-form-grid">
+                <div class="ga-field">
+                    <label class="ga-label" for="probe-name">Name</label>
+                    <input class="ga-control" id="probe-name" name="name" type="text" value="Children Welfare" />
+                </div>
+                <div class="ga-field">
+                    <label class="ga-label" for="probe-city">City</label>
+                    <input class="ga-control" id="probe-city" name="city" type="text" value="Lahore" />
+                    <p class="ga-field-hint">Where the NGO is based.</p>
+                </div>
+                <div class="ga-field ga-admin-form-grid__full">
+                    <label class="ga-label" for="probe-description">Description</label>
+                    <textarea class="ga-control" id="probe-description" name="description" rows="3"></textarea>
+                </div>
+                <div class="ga-field ga-admin-form-grid__full">
+                    <span class="ga-label">Logo</span>
+                    <div class="ga-admin-image-field">
+                        <span class="ga-admin-image-field__preview">
+                            <img src="~/images/logo.png" alt="" />
+                        </span>
+                        <span class="ga-admin-image-field__body">
+                            <input class="ga-control" id="probe-logo" name="logo" type="file" accept="image/jpeg,image/png,image/webp" />
+                            <span class="ga-field-hint">JPG, PNG, or WebP, up to 2 MB.</span>
+                            <button type="button" class="ga-admin-image-field__remove">Remove</button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </fieldset>
+    </div>
+
+    <div class="ga-admin-actionbar">
+        <button type="button" class="ga-btn ga-btn--outline">Cancel</button>
+        <button type="submit" class="ga-btn ga-btn--primary">Save</button>
+    </div>
+</form>

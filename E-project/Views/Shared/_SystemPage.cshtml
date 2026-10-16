@@ -1,0 +1,21 @@
+@model SystemPageModel
+@*
+    System page card (DESIGN 6.15): the status number and the friendly heading share one <h1>, so the
+    page keeps a single heading, followed by the two approved actions. The shell styling is shared with
+    the newsletter pages (.ga-message / .ga-message-card in site.css Section 9). No technical detail is
+    shown: there is no request id, no exception message, and no stack trace. P1-09 renders this same
+    partial inside the Admin layout.
+*@
+<div class="ga-message">
+    <div class="ga-message-card">
+        <h1 class="ga-system__heading">
+            <span class="ga-system__code">@Model.StatusCode</span>
+            <span class="ga-system__title">@Model.Heading</span>
+        </h1>
+
+        <div class="ga-message-card__actions">
+            <a class="ga-btn ga-btn--primary ga-btn--lg ga-btn--pill" asp-controller="Home" asp-action="Index">Back to Home</a>
+            <a class="ga-btn ga-btn--outline ga-btn--lg ga-btn--pill" asp-controller="Contact" asp-action="Index">Contact us</a>
+        </div>
+    </div>
+</div>

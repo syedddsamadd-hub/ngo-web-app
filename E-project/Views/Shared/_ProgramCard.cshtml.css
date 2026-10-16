@@ -1,0 +1,125 @@
+/* Programme card, horizontal (DESIGN 6.8). Token values only; the card shell and chips come from site.css. */
+
+.ga-programcard {
+  display: grid;
+  grid-template-columns: 40% minmax(0, 1fr);
+}
+
+.ga-programcard__media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-top-left-radius: var(--radius-lg);
+  border-bottom-left-radius: var(--radius-lg);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-programcard__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ga-programcard__img-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  color: var(--color-primary);
+}
+
+.ga-programcard__body {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-5);
+}
+
+.ga-programcard__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.ga-programcard__title {
+  margin: 0 0 var(--space-1);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+}
+
+.ga-programcard__ngo {
+  margin: 0 0 var(--space-3);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  color: var(--color-primary-dark);
+}
+
+.ga-programcard__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin: 0 0 var(--space-3);
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+}
+
+.ga-programcard__meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.ga-programcard__desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  margin: 0 0 var(--space-4);
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+}
+
+/* The "View details" button is the card's link and is stretched over the whole card (DESIGN 6.8). */
+.ga-programcard__cta {
+  align-self: flex-start;
+  margin-top: auto;
+}
+
+.ga-programcard__cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.ga-programcard {
+  transition: transform var(--transition-base), border-color var(--transition-base);
+}
+
+.ga-programcard:hover,
+.ga-programcard:focus-within {
+  transform: translateY(var(--lift));
+  border-color: var(--color-primary);
+}
+
+.ga-programcard:hover .ga-programcard__cta,
+.ga-programcard:focus-within .ga-programcard__cta {
+  color: var(--color-on-dark);
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+/* Below 768px the card stacks with the image on top (DESIGN 6.8). */
+@media (max-width: 767.98px) {
+  .ga-programcard {
+    grid-template-columns: 1fr;
+  }
+
+  .ga-programcard__media {
+    border-top-left-radius: var(--radius-lg);
+    border-top-right-radius: var(--radius-lg);
+    border-bottom-left-radius: 0;
+  }
+}

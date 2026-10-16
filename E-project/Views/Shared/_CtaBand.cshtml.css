@@ -1,0 +1,77 @@
+/* CTA Band (DESIGN 4). Token values only. */
+
+.ga-ctaband {
+  position: relative;
+  overflow: hidden;
+  padding-block: var(--section-py);
+  background-color: var(--color-surface-dark);
+}
+
+.ga-ctaband__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ga-ctaband__overlay {
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-overlay);
+}
+
+.ga-ctaband__inner {
+  position: relative;
+  z-index: 1;
+  /* The design gives the band's content a measure of about 720px; a ratio of the container keeps it
+     token-only (RULES 6) while staying close to the approved width. */
+  max-width: calc(var(--container-max) * 0.63);
+  margin-inline: auto;
+  text-align: center;
+}
+
+.ga-ctaband__title {
+  margin: 0 0 var(--space-3);
+  color: var(--color-on-dark);
+}
+
+.ga-ctaband__text {
+  margin: 0 0 var(--space-5);
+  font-size: var(--fs-md);
+  color: var(--color-on-dark-muted);
+}
+
+.ga-ctaband__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+/* Focus on the dark band uses the light focus colour (DESIGN 4). */
+.ga-ctaband__actions :focus-visible {
+  outline-color: var(--color-focus-on-dark);
+}
+
+.ga-ctaband__card {
+  margin-top: var(--space-5);
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  text-align: left;
+  background-color: var(--color-surface);
+}
+
+@media (max-width: 767.98px) {
+  .ga-ctaband__card {
+    padding: var(--space-5);
+  }
+
+  .ga-ctaband__actions {
+    flex-direction: column;
+  }
+
+  .ga-ctaband__actions .ga-btn {
+    width: 100%;
+  }
+}

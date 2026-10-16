@@ -1,0 +1,18 @@
+/* Newsletter unsubscribe card (DESIGN 6.15). Token values only; the card shell comes from site.css. */
+
+.ga-unsubscribe__icon {
+  display: inline-flex;
+  margin-bottom: var(--space-3);
+  color: var(--color-primary);
+}
+
+.ga-unsubscribe__heading {
+  margin: 0 0 var(--space-3);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-semibold);
+}
+
+.ga-unsubscribe__text {
+  margin: 0 0 var(--space-5);
+  color: var(--color-text-muted);
+}

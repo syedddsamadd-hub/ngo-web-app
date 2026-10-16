@@ -1,0 +1,665 @@
+/* ============================================================================
+   Give-AID Admin stylesheet (DESIGN 2.2, 8.2, and 8.3).
+   Loaded by Areas/Admin/Views/Shared/_AdminLayout.cshtml only, after
+   bootstrap.css, tokens.css, and site.css (DESIGN Section 1), and last so the
+   Admin area can adjust a shared rule where its own layout needs to.
+
+   Token-only (DESIGN 1.1): every color, font, size, and spacing value is a
+   var(--token) from tokens.css. The only literals are the ones DESIGN states
+   explicitly (the about-16rem sidebar width in 8.2, the about-1280px content
+   width in 8.3), the allowed 0 / 1px borders, and media-query breakpoints.
+
+   The sidebar, the top bar, the drawer, and the data table are styled here
+   rather than in a view-scoped stylesheet because their links and forms are
+   rendered by tag helpers, and a tag-helper element never receives the CSS
+   isolation scope attribute (dotnet/aspnetcore#41507, the same reason
+   site.css Section 8 exists).
+   ========================================================================== */
+
+/* --- 1. Shell ------------------------------------------------------------- */
+.ga-admin-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* Keeps the page behind an open drawer from scrolling (admin.js toggles it). */
+.ga-admin-drawer-open {
+  overflow: hidden;
+}
+
+/* --- 2. Sidebar and drawer (DESIGN 8.2) ----------------------------------
+   Below 992px the sidebar is an off-canvas drawer; from 992px it is fixed on
+   the left. The z-index order is the drawer above the dimming layer above the
+   content, using the two levels tokens.css defines. */
+.ga-admin-sidebar {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: var(--z-dropdown);
+  display: flex;
+  flex-direction: column;
+  width: 16rem; /* DESIGN 8.2: "width about 16rem" */
+  overflow-y: auto;
+  color: var(--color-on-dark-muted);
+  background-color: var(--color-surface-dark);
+  transform: translateX(-100%);
+  /* The closed drawer keeps its links out of the tab order (visibility is switched back on
+     immediately when it opens, and only after the slide-out finishes when it closes). */
+  visibility: hidden;
+  transition: transform var(--transition-base), visibility var(--transition-base);
+}
+
+.ga-admin-sidebar.is-open {
+  transform: none;
+  visibility: visible;
+}
+
+.ga-admin-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-header);
+  background-color: var(--color-overlay-soft);
+}
+
+.ga-admin-scrim[hidden] {
+  display: none;
+}
+
+/* The dark sidebar needs the focus ring tokens.css defines for dark surfaces
+   (DESIGN 1.2); the shared ring in site.css is tuned for light ones. */
+.ga-admin-sidebar :focus-visible {
+  outline-color: var(--color-focus-on-dark);
+}
+
+.ga-admin-sidebar__head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-5) var(--space-4);
+  border-bottom: 1px solid var(--color-border-on-dark);
+}
+
+.ga-admin-sidebar__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-on-dark);
+  font-family: var(--font-heading);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  text-decoration: none;
+}
+
+.ga-admin-sidebar__brand:hover,
+.ga-admin-sidebar__brand:focus-visible {
+  color: var(--color-on-dark);
+}
+
+/* The owner-supplied logo sits on a surface tile on a dark background, the same
+   treatment the footer gives it (site.css Section 8). */
+.ga-admin-sidebar__brand img {
+  width: var(--space-7);
+  height: var(--space-7);
+  padding: var(--space-1);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface);
+  object-fit: contain;
+}
+
+.ga-admin-sidebar__label {
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--ls-caps);
+  text-transform: uppercase;
+}
+
+.ga-admin-sidebar__nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4);
+}
+
+.ga-admin-sidebar__group {
+  margin: var(--space-3) 0 var(--space-1);
+  font-family: var(--font-body);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-caps);
+  text-transform: uppercase;
+  color: var(--color-on-dark-muted);
+}
+
+.ga-admin-sidebar__group:first-child {
+  margin-top: 0;
+}
+
+.ga-admin-sidebar__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ga-admin-sidebar__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--size-touch);
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: var(--fs-small);
+  text-align: left;
+  color: var(--color-on-dark-muted);
+  background-color: transparent;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.ga-admin-sidebar__item:hover,
+.ga-admin-sidebar__item:focus-visible {
+  color: var(--color-on-dark);
+  background-color: var(--color-border-on-dark);
+}
+
+/* The current module (DESIGN 8.2): primary background, on-dark text, and
+   aria-current from the partial. */
+.ga-admin-sidebar__item[aria-current="page"] {
+  color: var(--color-on-dark);
+  font-weight: var(--fw-medium);
+  background-color: var(--color-primary);
+}
+
+.ga-admin-sidebar__icon {
+  flex: none;
+}
+
+.ga-admin-sidebar__text {
+  min-width: 0;
+}
+
+.ga-admin-sidebar__badge {
+  margin-left: auto;
+  min-width: var(--space-5);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  text-align: center;
+  color: var(--color-on-dark);
+  background-color: var(--color-primary);
+}
+
+/* On the current item the badge would disappear into the primary background, so
+   it swaps to the inverse pair (same contrast as a primary button). */
+.ga-admin-sidebar__item[aria-current="page"] .ga-admin-sidebar__badge {
+  color: var(--color-primary);
+  background-color: var(--color-on-dark);
+}
+
+.ga-admin-sidebar__foot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-top: auto;
+  padding: var(--space-4);
+  border-top: 1px solid var(--color-border-on-dark);
+}
+
+.ga-admin-sidebar__foot form {
+  margin: 0;
+}
+
+/* --- 3. Top bar (DESIGN 8.2) ---------------------------------------------- */
+.ga-admin-topbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--size-touch-lg);
+  padding: var(--space-3) var(--space-5);
+  background-color: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.ga-admin-burger {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--size-touch);
+  min-height: var(--size-touch);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  cursor: pointer;
+}
+
+/* The breadcrumb partial sets its own bottom margin for page headers; inside the
+   top bar it sits in a flex row and needs none. */
+.ga-admin-topbar .ga-breadcrumb {
+  margin-bottom: 0;
+}
+
+.ga-admin-user {
+  position: relative;
+  min-width: 0;
+  margin-left: auto;
+}
+
+.ga-admin-user__summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 100%;
+  min-height: var(--size-touch);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  cursor: pointer;
+  list-style: none;
+}
+
+.ga-admin-user__summary::-webkit-details-marker {
+  display: none;
+}
+
+.ga-admin-user__summary:hover {
+  border-color: var(--color-primary);
+}
+
+.ga-admin-user[open] .ga-admin-user__summary {
+  border-color: var(--color-primary);
+}
+
+.ga-admin-user__avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-5);
+  height: var(--space-5);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-heading);
+  font-weight: var(--fw-semibold);
+  color: var(--color-on-dark);
+  background-color: var(--color-primary);
+}
+
+.ga-admin-user__name {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ga-admin-user__menu {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  z-index: var(--z-dropdown);
+  width: max-content;
+  min-width: 100%;
+  margin: 0;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-md);
+  list-style: none;
+}
+
+.ga-admin-user__link {
+  display: block;
+  width: 100%;
+  min-height: var(--size-touch);
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: var(--fs-small);
+  text-align: left;
+  color: var(--color-text);
+  background-color: transparent;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ga-admin-user__link:hover,
+.ga-admin-user__link:focus-visible {
+  color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+}
+
+/* --- 4. Content area and footer (DESIGN 8.2 and 8.3) --------------------- */
+.ga-admin-content {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 1280px; /* DESIGN 8.3: "max width about 1280px" */
+  margin-inline: auto;
+  padding: var(--space-5);
+}
+
+.ga-admin-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border-top: 1px solid var(--color-border);
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+  background-color: var(--color-surface);
+}
+
+.ga-admin-footer__copy {
+  margin: 0;
+}
+
+.ga-admin-footer__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-touch);
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+}
+
+.ga-admin-footer__link:hover,
+.ga-admin-footer__link:focus-visible {
+  color: var(--color-primary);
+}
+
+/* --- 5. Data table (DESIGN 9.7, used by the Admin list pages) ------------- */
+.ga-admin-table-card {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+.ga-admin-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.ga-admin-table th,
+.ga-admin-table td {
+  padding: var(--space-3) var(--space-4);
+  text-align: left;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.ga-admin-table thead th {
+  position: sticky;
+  top: 0;
+  font-size: var(--fs-small);
+  font-weight: var(--fw-semibold);
+  color: var(--color-heading);
+  background-color: var(--color-bg);
+}
+
+.ga-admin-table tbody tr:hover {
+  background-color: var(--color-primary-soft);
+}
+
+.ga-admin-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Numbers are right aligned (DESIGN 9.7). */
+.ga-admin-table__num {
+  text-align: right;
+}
+
+/* A sortable column header: a button so it works without JavaScript too
+   (DESIGN 9.7 asks for a sort icon and aria-sort on the th). */
+.ga-admin-table__sort {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  border: 0;
+  font-family: var(--font-body);
+  font-size: inherit;
+  font-weight: inherit;
+  color: inherit;
+  background-color: transparent;
+  cursor: pointer;
+}
+
+/* Row actions (DESIGN 8.3): icon buttons with a tooltip (the title attribute,
+   with the same text repeated in aria-label for a screen reader). */
+.ga-admin-table__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.ga-admin-icon-btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-touch);
+  height: var(--size-touch);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  background-color: var(--color-surface);
+  cursor: pointer;
+}
+
+.ga-admin-icon-btn:hover,
+.ga-admin-icon-btn:focus-visible {
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.ga-admin-icon-btn--danger:hover,
+.ga-admin-icon-btn--danger:focus-visible {
+  color: var(--color-error);
+  border-color: var(--color-error);
+}
+
+/* Below 768px each row becomes a card of label and value pairs, never a
+   sideways scroll (DESIGN 9.7). Every <td> carries data-label with the column
+   name, which is what the label below is rendered from. */
+@media (max-width: 767.98px) {
+  .ga-admin-table-card {
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
+  }
+
+  .ga-admin-table,
+  .ga-admin-table tbody,
+  .ga-admin-table tr,
+  .ga-admin-table td {
+    display: block;
+  }
+
+  .ga-admin-table thead {
+    display: none;
+  }
+
+  .ga-admin-table tbody tr {
+    padding: var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface);
+  }
+
+  .ga-admin-table tbody tr + tr {
+    margin-top: var(--space-4);
+  }
+
+  .ga-admin-table td {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-2) 0;
+    border-bottom: 0;
+    text-align: left;
+  }
+
+  .ga-admin-table td::before {
+    content: attr(data-label);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+    color: var(--color-text-muted);
+  }
+
+  .ga-admin-table__num {
+    text-align: right;
+  }
+}
+
+/* --- 6. Forms and the sticky action bar (DESIGN 8.3) ---------------------- */
+.ga-admin-form-card {
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+.ga-admin-form-card + .ga-admin-form-card {
+  margin-top: var(--space-5);
+}
+
+.ga-admin-form-section + .ga-admin-form-section {
+  margin-top: var(--space-6);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-border);
+}
+
+.ga-admin-form-card__heading {
+  margin-bottom: var(--space-4);
+  font-size: var(--fs-h4);
+}
+
+/* One column on mobile, two on desktop (DESIGN 8.3). Fields keep their own
+   bottom margin, so only the column gap is set here. */
+.ga-admin-form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  column-gap: var(--space-5);
+}
+
+.ga-admin-form-grid__full {
+  grid-column: 1 / -1;
+}
+
+.ga-admin-image-field {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+/* Image preview (DESIGN 8.3). --size-avatar is the token for logos and avatars. */
+.ga-admin-image-field__preview {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-avatar);
+  height: var(--size-avatar);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg);
+}
+
+.ga-admin-image-field__preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.ga-admin-image-field__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.ga-admin-image-field__remove {
+  align-self: flex-start;
+  min-height: var(--size-touch);
+  padding: 0;
+  border: 0;
+  font-family: var(--font-body);
+  font-size: var(--fs-small);
+  color: var(--color-error);
+  background-color: transparent;
+  cursor: pointer;
+}
+
+.ga-admin-actionbar {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+@media (min-width: 992px) {
+  /* Desktop (DESIGN 8.2): the sidebar is fixed and the content area is offset
+     by its width; the drawer controls disappear. */
+  .ga-admin-sidebar {
+    transform: none;
+    visibility: visible;
+  }
+
+  .ga-admin-shell {
+    margin-left: 16rem; /* DESIGN 8.2: "width about 16rem" */
+  }
+
+  .ga-admin-burger,
+  .ga-admin-scrim {
+    display: none;
+  }
+
+  .ga-admin-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767.98px) {
+  .ga-admin-content {
+    padding: var(--space-4);
+  }
+
+  .ga-admin-topbar {
+    padding-inline: var(--space-4);
+  }
+
+  .ga-admin-footer {
+    padding-inline: var(--space-4);
+  }
+
+  /* Two equal buttons across the bar on a narrow screen. */
+  .ga-admin-actionbar .ga-btn {
+    flex: 1 1 0;
+  }
+}

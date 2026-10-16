@@ -1,0 +1,83 @@
+@model CauseCardModel
+@*
+    Cause Card (DESIGN 4, "Featured Causes"): image, category pill, title, description, progress bar,
+    the raised/goal row, and the Donate action. The title links to Cause Details and is stretched over
+    the card; Donate is a separate action kept above that overlay (no link nested in a link).
+    Progress is the supplied server-computed percentage, shown inside the fill only when it is wide
+    enough and outside the bar otherwise (DESIGN 4).
+*@
+<article class="ga-card ga-causecard">
+    <div class="ga-causecard__media">
+        @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+        {
+            <img class="ga-causecard__img" src="@Model.ImageUrl" alt="@Model.ImageAlt" loading="lazy" />
+        }
+        else
+        {
+            <span class="ga-causecard__img-empty" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M12 20s-7-4.35-7-9a4 4 0 017-2.65A4 4 0 0119 11c0 4.65-7 9-7 9z" />
+                </svg>
+            </span>
+        }
+    </div>
+
+    <div class="ga-causecard__panel">
+        @if (!string.IsNullOrWhiteSpace(Model.CategoryName) || Model.GoalReached)
+        {
+            <div class="ga-causecard__tags">
+                @if (!string.IsNullOrWhiteSpace(Model.CategoryName))
+                {
+                    <span class="ga-chip">@Model.CategoryName</span>
+                }
+                @if (Model.GoalReached)
+                {
+                    <span class="ga-chip ga-chip--muted">Goal reached</span>
+                }
+            </div>
+        }
+
+        <h3 class="ga-causecard__title">
+            <a class="ga-causecard__link" href="@Model.DetailsUrl">@Model.Title</a>
+        </h3>
+
+        @if (!string.IsNullOrWhiteSpace(Model.Description))
+        {
+            <p class="ga-causecard__desc">@Model.Description</p>
+        }
+
+        <div class="ga-progress">
+            <progress class="ga-progress__bar"
+                      max="100"
+                      value="@Model.Percent"
+                      aria-label="@Model.ProgressLabel">@Model.Percent%</progress>
+
+            @if (Model.ShowPercentInside)
+            {
+                <span class="ga-progress__value ga-progress__value--inside" aria-hidden="true">@Model.Percent%</span>
+            }
+            else
+            {
+                <span class="ga-progress__value ga-progress__value--outside" aria-hidden="true">@Model.Percent%</span>
+            }
+        </div>
+
+        <div class="ga-causecard__amounts">
+            <span class="ga-causecard__amount">
+                <strong>@Money.Format(Model.RaisedAmount)</strong>
+                <span>Raised</span>
+            </span>
+            <span class="ga-causecard__amount ga-causecard__amount--goal">
+                <strong>@Money.Format(Model.GoalAmount)</strong>
+                <span>Goal</span>
+            </span>
+        </div>
+
+        <a class="ga-btn ga-btn--donate ga-causecard__donate" href="@Model.DonateUrl">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 20s-7-4.35-7-9a4 4 0 017-2.65A4 4 0 0119 11c0 4.65-7 9-7 9z" />
+            </svg>
+            <span>Donate</span>
+        </a>
+    </div>
+</article>

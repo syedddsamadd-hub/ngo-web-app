@@ -31,6 +31,12 @@ public sealed record CauseCardModel(
 
     public int Percent => ProgressPercent ?? Progress.Percent(RaisedAmount, GoalAmount);
 
+    /// <summary>
+    /// True when the cause has reached its goal; the Causes page shows a "Goal reached" chip while the
+    /// Donate action stays available (DESIGN 6.10).
+    /// </summary>
+    public bool GoalReached => GoalAmount > 0 && RaisedAmount >= GoalAmount;
+
     /// <summary>True when the percentage fits inside the fill without clipping (DESIGN 4).</summary>
     public bool ShowPercentInside => Percent > InsidePercentFloor;
 

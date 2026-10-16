@@ -1,0 +1,32 @@
+@model ProgramTileModel
+@*
+    Programme tile (DESIGN 4, "Our Programmes"): a 4:3 image, a status chip at the top-left (a date for
+    upcoming programmes or "Completed"), and a centred surface pill carrying the programme name. The whole
+    tile is one link; its accessible name is "{programme name}, {date or Completed}".
+*@
+<a class="ga-tile" href="@Model.Url" aria-label="@Model.AccessibleName">
+    <span class="ga-tile__media">
+        @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+        {
+            <img class="ga-tile__img" src="@Model.ImageUrl" alt="@Model.ImageAlt" loading="lazy" />
+        }
+        else
+        {
+            <span class="ga-tile__img-empty" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="5" width="18" height="16" rx="2" />
+                    <path d="M8 3v4M16 3v4M3 11h18" />
+                </svg>
+            </span>
+        }
+    </span>
+
+    @if (Model.Status is not null)
+    {
+        <span class="ga-tile__chip">
+            <partial name="_StatusBadge" model="Model.Status" />
+        </span>
+    }
+
+    <span class="ga-tile__label">@Model.Name</span>
+</a>

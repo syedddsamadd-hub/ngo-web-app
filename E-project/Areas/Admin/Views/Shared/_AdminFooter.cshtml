@@ -1,0 +1,11 @@
+@{
+    // Admin footer (DESIGN 8.2): a slim bar at the bottom of the content area. The year is generated on
+    // the server, like the public footer's bottom bar.
+    var currentYear = DateTime.UtcNow.Year;
+}
+
+<footer class="ga-admin-footer">
+    <p class="ga-admin-footer__copy">&copy; @currentYear Give-AID Admin</p>
+    @* asp-area="" keeps this on the public site (the ambient area would make it /Admin/Home). *@
+    <a class="ga-admin-footer__link" asp-area="" asp-controller="Home" asp-action="Index">Back to website</a>
+</footer>

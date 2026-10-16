@@ -1,0 +1,176 @@
+/* NGO Card (DESIGN 5). Token values only; the shared card shell and chips come from site.css. */
+
+.ga-ngocard__media {
+  position: relative;
+}
+
+.ga-ngocard__cover {
+  position: relative;
+  aspect-ratio: 16 / 7;
+  overflow: hidden;
+  border-top-left-radius: var(--radius-lg);
+  border-top-right-radius: var(--radius-lg);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-ngocard__cover-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ga-ngocard__cover-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  color: var(--color-primary);
+}
+
+.ga-ngocard__reg {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  color: var(--color-primary-dark);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.ga-ngocard__logo {
+  position: absolute;
+  left: var(--space-5);
+  bottom: 0;
+  transform: translateY(50%);
+  display: grid;
+  place-items: center;
+  width: var(--size-avatar);
+  height: var(--size-avatar);
+  overflow: hidden;
+  border: var(--space-1) solid var(--color-surface);
+  border-radius: var(--radius-pill);
+  font-weight: var(--fw-semibold);
+  color: var(--color-primary-dark);
+  background-color: var(--color-primary-soft);
+  box-shadow: var(--shadow-sm);
+}
+
+.ga-ngocard__logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ga-ngocard__initials {
+  font-size: var(--fs-md);
+}
+
+.ga-ngocard__body {
+  /* Top room for the logo, which overhangs the cover by half its height. */
+  padding: calc(var(--space-5) + var(--size-avatar) / 2) var(--space-5) 0;
+}
+
+.ga-ngocard__name {
+  margin: 0 0 var(--space-1);
+  overflow: hidden;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ga-ngocard__location {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-3);
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+}
+
+.ga-ngocard__desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  margin: 0 0 var(--space-4);
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+}
+
+.ga-ngocard__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-5);
+  padding: 0;
+  list-style: none;
+}
+
+.ga-ngocard__stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0 var(--space-5);
+  padding: 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.ga-ngocard__stat {
+  padding: var(--space-3) var(--space-2);
+  text-align: center;
+}
+
+.ga-ngocard__stat + .ga-ngocard__stat {
+  border-left: 1px solid var(--color-border);
+}
+
+.ga-ngocard__stat dd {
+  margin: 0;
+  font-size: var(--fs-small);
+  font-weight: var(--fw-semibold);
+  color: var(--color-heading);
+}
+
+.ga-ngocard__stat dt {
+  font-size: var(--fs-caption);
+  color: var(--color-text-muted);
+}
+
+/* The CTA is the card's only link and is stretched over the whole card (DESIGN 5). */
+.ga-ngocard__cta {
+  margin: auto var(--space-5) var(--space-5);
+  margin-top: auto;
+}
+
+.ga-ngocard__cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+/* Hover/focus-within: lift and fill the CTA (DESIGN 5); the lift disappears under reduced motion. */
+.ga-ngocard {
+  transition: transform var(--transition-base), border-color var(--transition-base);
+}
+
+.ga-ngocard:hover,
+.ga-ngocard:focus-within {
+  transform: translateY(var(--lift));
+  border-color: var(--color-primary);
+}
+
+.ga-ngocard:hover .ga-ngocard__cta,
+.ga-ngocard:focus-within .ga-ngocard__cta {
+  color: var(--color-on-dark);
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+}

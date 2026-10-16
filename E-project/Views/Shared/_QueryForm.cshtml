@@ -1,0 +1,152 @@
+@model QueryFormModel
+@*
+    Query Form component (DESIGN 6.2 "Still Have Questions?" band, reused by the Contact Us closing band).
+    The component owns the approved structure, copy, honeypot, character counter, and success state. The
+    POST destination (ActionUrl) and the validation rules belong to the pages that host it (P3-12), which
+    pass the current values and any field errors through QueryFormModel. Two instances on one page stay
+    unique through FormId. The <form> element's own layout lives in site.css Section 8 because CSS
+    isolation cannot reach a <form> element (dotnet/aspnetcore#41507).
+*@
+@if (Model.Submitted)
+{
+    <div class="ga-query__success" role="status">
+        <span class="ga-query__success-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M8 12.5l2.5 2.5L16 9.5" />
+            </svg>
+        </span>
+        <h3 class="ga-query__success-title">Query received</h3>
+        <p class="ga-query__success-text">Thank you. We have received your query and will reply to @Model.SubmittedEmail within 24 hours.</p>
+        <a class="ga-btn ga-btn--outline ga-btn--pill" href="@Model.AnotherUrl">Raise another query</a>
+    </div>
+}
+else
+{
+    <form class="ga-query__form" method="post" action="@Model.ActionUrl" data-ga-loading>
+        @Html.AntiForgeryToken()
+
+        <p class="ga-query__pill">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3 2" />
+            </svg>
+            <span>@Model.ReplyTimeText</span>
+        </p>
+
+        @if (Model.HasErrors)
+        {
+            <div class="ga-error-summary" role="alert" tabindex="-1">
+                <p class="ga-query__summary-title">Please fix the following:</p>
+                <ul class="ga-query__summary-list">
+                    @if (Model.ErrorFor("name") is { } nameError)
+                    {
+                        <li><a href="#@Model.NameFieldId">@nameError</a></li>
+                    }
+                    @if (Model.ErrorFor("email") is { } emailError)
+                    {
+                        <li><a href="#@Model.EmailFieldId">@emailError</a></li>
+                    }
+                    @if (Model.ErrorFor("subject") is { } subjectError)
+                    {
+                        <li><a href="#@Model.SubjectFieldId">@subjectError</a></li>
+                    }
+                    @if (Model.ErrorFor("message") is { } messageError)
+                    {
+                        <li><a href="#@Model.MessageFieldId">@messageError</a></li>
+                    }
+                </ul>
+            </div>
+        }
+
+        <div class="ga-query__row">
+            <div class="ga-field">
+                <label class="ga-label" for="@Model.NameFieldId">Your name <span class="ga-required" aria-hidden="true">*</span></label>
+                <input class="ga-control @(Model.ErrorFor("name") is not null ? "ga-control--invalid" : null)"
+                       id="@Model.NameFieldId"
+                       name="name"
+                       type="text"
+                       value="@Model.Name"
+                       autocomplete="name"
+                       required
+                       aria-required="true"
+                       aria-invalid="@(Model.ErrorFor("name") is not null ? "true" : null)"
+                       aria-describedby="@(Model.ErrorFor("name") is not null ? Model.NameFieldId + "-error" : null)" />
+                @if (Model.ErrorFor("name") is { } nameFieldError)
+                {
+                    <span class="ga-field-error" id="@(Model.NameFieldId)-error">@nameFieldError</span>
+                }
+            </div>
+
+            <div class="ga-field">
+                <label class="ga-label" for="@Model.EmailFieldId">Email address <span class="ga-required" aria-hidden="true">*</span></label>
+                <input class="ga-control @(Model.ErrorFor("email") is not null ? "ga-control--invalid" : null)"
+                       id="@Model.EmailFieldId"
+                       name="email"
+                       type="email"
+                       value="@Model.Email"
+                       autocomplete="email"
+                       required
+                       aria-required="true"
+                       aria-invalid="@(Model.ErrorFor("email") is not null ? "true" : null)"
+                       aria-describedby="@(Model.ErrorFor("email") is not null ? Model.EmailFieldId + "-error" : null)" />
+                @if (Model.ErrorFor("email") is { } emailFieldError)
+                {
+                    <span class="ga-field-error" id="@(Model.EmailFieldId)-error">@emailFieldError</span>
+                }
+            </div>
+        </div>
+
+        <div class="ga-field">
+            <label class="ga-label" for="@Model.SubjectFieldId">Subject <span class="ga-required" aria-hidden="true">*</span></label>
+            <input class="ga-control @(Model.ErrorFor("subject") is not null ? "ga-control--invalid" : null)"
+                   id="@Model.SubjectFieldId"
+                   name="subject"
+                   type="text"
+                   value="@Model.Subject"
+                   required
+                   aria-required="true"
+                   aria-invalid="@(Model.ErrorFor("subject") is not null ? "true" : null)"
+                   aria-describedby="@(Model.ErrorFor("subject") is not null ? Model.SubjectFieldId + "-error" : null)" />
+            @if (Model.ErrorFor("subject") is { } subjectFieldError)
+            {
+                <span class="ga-field-error" id="@(Model.SubjectFieldId)-error">@subjectFieldError</span>
+            }
+        </div>
+
+        <div class="ga-field">
+            <label class="ga-label" for="@Model.MessageFieldId">How can we help? <span class="ga-required" aria-hidden="true">*</span></label>
+            <textarea class="ga-control ga-query__textarea @(Model.ErrorFor("message") is not null ? "ga-control--invalid" : null)"
+                      id="@Model.MessageFieldId"
+                      name="message"
+                      rows="6"
+                      maxlength="@Model.MessageMaxLength"
+                      required
+                      aria-required="true"
+                      aria-invalid="@(Model.ErrorFor("message") is not null ? "true" : null)"
+                      aria-describedby="@(Model.ErrorFor("message") is not null ? $"{Model.MessageFieldId}-error {Model.MessageFieldId}-counter" : $"{Model.MessageFieldId}-counter")"
+                      data-ga-counter>@Model.Message</textarea>
+            @if (Model.ErrorFor("message") is { } messageFieldError)
+            {
+                <span class="ga-field-error" id="@(Model.MessageFieldId)-error">@messageFieldError</span>
+            }
+            <span class="ga-query__counter" id="@(Model.MessageFieldId)-counter" data-ga-counter-for="@Model.MessageFieldId">@(Model.Message?.Length ?? 0) / @Model.MessageMaxLength</span>
+        </div>
+
+        <div class="ga-query__footer">
+            <p class="ga-query__privacy">@Model.PrivacyNote</p>
+            <button class="ga-btn ga-btn--primary ga-btn--lg ga-btn--pill ga-query__submit" type="submit">
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M4 12l16-8-6 16-3-6z" />
+                    <path d="M11 14l4-4" />
+                </svg>
+                <span>@Model.SubmitLabel</span>
+            </button>
+        </div>
+
+        <div class="ga-visually-hidden" aria-hidden="true">
+            <label for="@(Model.FormId)-@Model.HoneypotName">Leave this field empty</label>
+            <input id="@(Model.FormId)-@Model.HoneypotName" name="@Model.HoneypotName" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+    </form>
+}

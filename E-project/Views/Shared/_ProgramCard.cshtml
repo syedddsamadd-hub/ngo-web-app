@@ -1,0 +1,80 @@
+@model ProgramCardModel
+@*
+    Programme card (DESIGN 6.8): a horizontal card on desktop and tablet (image at the left, content at
+    the right) that stacks on mobile. It carries the status and category chips, the title, the NGO name,
+    a date/location row, a clamped description, and the "View details" action. Following DESIGN 6.8 the
+    button is the real link and is stretched over the card, with the title in its accessible name.
+*@
+<article class="ga-card ga-programcard">
+    <div class="ga-programcard__media">
+        @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+        {
+            <img class="ga-programcard__img" src="@Model.ImageUrl" alt="@Model.ImageAlt" loading="lazy" />
+        }
+        else
+        {
+            <span class="ga-programcard__img-empty" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="5" width="18" height="16" rx="2" />
+                    <path d="M8 3v4M16 3v4M3 11h18" />
+                </svg>
+            </span>
+        }
+    </div>
+
+    <div class="ga-programcard__body">
+        <div class="ga-programcard__chips">
+            <partial name="_StatusBadge" model="Model.Status" />
+            @if (!string.IsNullOrWhiteSpace(Model.CategoryName))
+            {
+                <span class="ga-chip">@Model.CategoryName</span>
+            }
+        </div>
+
+        <h3 class="ga-programcard__title">@Model.Title</h3>
+
+        @if (!string.IsNullOrWhiteSpace(Model.NgoName))
+        {
+            <p class="ga-programcard__ngo">@Model.NgoName</p>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(Model.DateRangeText) || !string.IsNullOrWhiteSpace(Model.Location))
+        {
+            <p class="ga-programcard__meta">
+                @if (!string.IsNullOrWhiteSpace(Model.DateRangeText))
+                {
+                    <span class="ga-programcard__meta-item">
+                        <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="5" width="18" height="16" rx="2" />
+                            <path d="M8 3v4M16 3v4M3 11h18" />
+                        </svg>
+                        <span>@Model.DateRangeText</span>
+                    </span>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.Location))
+                {
+                    <span class="ga-programcard__meta-item">
+                        <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 21s-6-5.3-6-10a6 6 0 1112 0c0 4.7-6 10-6 10z" />
+                            <circle cx="12" cy="11" r="2.25" />
+                        </svg>
+                        <span>@Model.Location</span>
+                    </span>
+                }
+            </p>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(Model.Description))
+        {
+            <p class="ga-programcard__desc">@Model.Description</p>
+        }
+
+        <a class="ga-btn ga-btn--outline ga-programcard__cta" href="@Model.Url" aria-label="@Model.DetailsLabel">
+            <span>View details</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M7 6l6 6-6 6" />
+                <path d="M13 6l6 6-6 6" />
+            </svg>
+        </a>
+    </div>
+</article>

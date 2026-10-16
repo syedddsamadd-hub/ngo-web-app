@@ -1,10 +1,10 @@
 namespace E_project.ViewModels.Shared;
 
 /// <summary>
-/// One programme card (DESIGN 5): image, status and category chips, title, NGO name, the date and
-/// location row, a clamped description, and the View details action. The address in
-/// <paramref name="Url"/> is a list-row or section target, not the primary card action, so the title
-/// itself is the link rather than a stretched one.
+/// One programme card (DESIGN 6.8): image, status and category chips, title, NGO name, the date and
+/// location row, a clamped description, and the View details action. Following DESIGN 6.8 the
+/// "View details" button is the real link and is stretched over the whole card, with the programme
+/// title in its accessible name; the title is not a second link.
 /// </summary>
 /// <param name="Title">The programme title (<c>h3</c>).</param>
 /// <param name="Url">The programme details destination, built by the caller.</param>
@@ -19,8 +19,12 @@ public sealed record ProgramCardModel(
     string? NgoName = null,
     string? DateRangeText = null,
     string? Location = null,
-    string? Description = null)
+    string? Description = null,
+    string? ImageAlt = null)
 {
+    /// <summary>The accessible name of the stretched "View details" link (DESIGN 6.8).</summary>
+    public string DetailsLabel => $"View details: {Title}";
+
     /// <summary>The status chip (DESIGN 5: Upcoming in the primary soft style, Completed neutral).</summary>
     public StatusBadgeModel Status => IsCompleted
         ? new StatusBadgeModel("Completed", StatusBadgeTone.Neutral)

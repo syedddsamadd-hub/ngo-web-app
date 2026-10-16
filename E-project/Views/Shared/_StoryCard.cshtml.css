@@ -1,0 +1,98 @@
+/* Story card (DESIGN 6.5). Token values only; the card shell and chips come from site.css. */
+
+.ga-storycard__media {
+  position: relative;
+}
+
+.ga-storycard__img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-top-left-radius: var(--radius-lg);
+  border-top-right-radius: var(--radius-lg);
+}
+
+.ga-storycard__img-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-top-left-radius: var(--radius-lg);
+  border-top-right-radius: var(--radius-lg);
+  color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-storycard__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: var(--space-5);
+}
+
+.ga-storycard__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.ga-storycard__date {
+  font-size: var(--fs-caption);
+  color: var(--color-text-muted);
+}
+
+.ga-storycard__title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+}
+
+.ga-storycard__desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  margin: 0 0 var(--space-4);
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+}
+
+/* The Learn more button is the card's link and is stretched over the whole card (DESIGN 6.5). */
+.ga-storycard__cta {
+  align-self: flex-start;
+  min-height: var(--size-touch);
+  margin-top: auto;
+}
+
+.ga-storycard__cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.ga-storycard {
+  transition: transform var(--transition-base), border-color var(--transition-base);
+}
+
+.ga-storycard:hover,
+.ga-storycard:focus-within {
+  transform: translateY(var(--lift));
+  border-color: var(--color-primary);
+}
+
+.ga-storycard:hover .ga-storycard__cta,
+.ga-storycard:focus-within .ga-storycard__cta {
+  color: var(--color-on-dark);
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+}

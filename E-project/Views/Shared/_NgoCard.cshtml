@@ -1,0 +1,105 @@
+@model NgoCardModel
+@*
+    NGO Card (DESIGN 5): a cover image with a "Registered NGO" badge, an overlapping circular logo, the
+    body (name, location, description, cause chips, and the three statistics), and the full-width
+    "View NGO" action. The action is the card's single link and is stretched over the whole card through
+    ::after, so the card is clickable without nesting one link inside another.
+*@
+<article class="ga-card ga-ngocard">
+    <div class="ga-ngocard__media">
+        <div class="ga-ngocard__cover">
+            @if (!string.IsNullOrWhiteSpace(Model.CoverImageUrl))
+            {
+                <img class="ga-ngocard__cover-img" src="@Model.CoverImageUrl" alt="" loading="lazy" />
+            }
+            else
+            {
+                <span class="ga-ngocard__cover-empty" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M4 21V7l8-4 8 4v14" />
+                        <path d="M9 21v-6h6v6" />
+                    </svg>
+                </span>
+            }
+
+            @if (Model.HasRegistration)
+            {
+                <span class="ga-ngocard__reg">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z" />
+                        <path d="M9 12l2 2 4-4" />
+                    </svg>
+                    <span>Registered NGO</span>
+                </span>
+            }
+        </div>
+
+        <span class="ga-ngocard__logo" aria-hidden="true">
+            @if (!string.IsNullOrWhiteSpace(Model.LogoImageUrl))
+            {
+                <img src="@Model.LogoImageUrl" alt="" loading="lazy" />
+            }
+            else
+            {
+                <span class="ga-ngocard__initials">@Model.Initials</span>
+            }
+        </span>
+    </div>
+
+    <div class="ga-ngocard__body">
+        <h3 class="ga-ngocard__name">@Model.Name</h3>
+
+        @if (Model.HasLocation)
+        {
+            <p class="ga-ngocard__location">
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 21s-6-5.3-6-10a6 6 0 1112 0c0 4.7-6 10-6 10z" />
+                    <circle cx="12" cy="11" r="2.25" />
+                </svg>
+                <span>@Model.Location</span>
+            </p>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(Model.Description))
+        {
+            <p class="ga-ngocard__desc">@Model.Description</p>
+        }
+
+        @if (Model.Categories.Count > 0)
+        {
+            <ul class="ga-ngocard__chips">
+                @foreach (var category in Model.VisibleCategories)
+                {
+                    <li class="ga-chip">@category</li>
+                }
+                @if (Model.HiddenCategoryCount > 0)
+                {
+                    <li class="ga-chip ga-chip--muted">+@Model.HiddenCategoryCount</li>
+                }
+            </ul>
+        }
+    </div>
+
+    <dl class="ga-ngocard__stats">
+        <div class="ga-ngocard__stat">
+            <dd>@Money.Format(Model.RaisedAmount)</dd>
+            <dt>Raised</dt>
+        </div>
+        <div class="ga-ngocard__stat">
+            <dd>@Model.CauseCount</dd>
+            <dt>Causes</dt>
+        </div>
+        <div class="ga-ngocard__stat">
+            <dd>@Model.ProgrammeCount</dd>
+            <dt>Programmes</dt>
+        </div>
+    </dl>
+
+    <a class="ga-btn ga-btn--outline ga-ngocard__cta" href="@Model.DetailsUrl">
+        <span>View NGO<span class="ga-visually-hidden"> @Model.Name</span></span>
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M7 6l6 6-6 6" />
+            <path d="M13 6l6 6-6 6" />
+        </svg>
+    </a>
+</article>

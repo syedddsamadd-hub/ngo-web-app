@@ -1,0 +1,36 @@
+@model TestimonialCardModel
+@*
+    Testimonial Card (DESIGN 4, "Testimonials"): a pull quote with a decorative quotation-mark badge
+    overlapping a 64px avatar, the author name, and the role. Cards are not clickable and carry no hover
+    animation. The quote is a blockquote and the author sits in a figcaption.
+*@
+<figure class="ga-card ga-testimonial">
+    <blockquote class="ga-testimonial__quote">@Model.Quote</blockquote>
+
+    <figcaption class="ga-testimonial__author">
+        <span class="ga-testimonial__avatar">
+            @if (!string.IsNullOrWhiteSpace(Model.AvatarImageUrl))
+            {
+                <img src="@Model.AvatarImageUrl" alt="" loading="lazy" />
+            }
+            else
+            {
+                <span class="ga-testimonial__initials">@Model.Initials</span>
+            }
+
+            <span class="ga-testimonial__mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
+                    <path d="M9.5 6C6.5 7.4 5 9.7 5 13v5h5v-6H7.6c.2-1.9 1-3.2 2.7-4zM18.5 6c-3 1.4-4.5 3.7-4.5 7v5h5v-6h-2.4c.2-1.9 1-3.2 2.7-4z" />
+                </svg>
+            </span>
+        </span>
+
+        <span class="ga-testimonial__who">
+            <span class="ga-testimonial__name">@Model.AuthorName</span>
+            @if (!string.IsNullOrWhiteSpace(Model.AuthorRole))
+            {
+                <span class="ga-testimonial__role">@Model.AuthorRole</span>
+            }
+        </span>
+    </figcaption>
+</figure>
