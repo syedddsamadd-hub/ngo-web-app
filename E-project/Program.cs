@@ -69,6 +69,10 @@ builder.Services.AddScoped<IEmailService, EmailService>();
 // Uploaded images live under wwwroot/uploads and are validated by FileService (RULES Section 14).
 builder.Services.AddScoped<IFileService, FileService>();
 
+// One source for the public contact details shown by the navbar and the footer (DESIGN Sections 2.4
+// and 2.5); the Admin edits the single SiteContact record (DESIGN Section 8.9).
+builder.Services.AddScoped<ISiteContactService, SiteContactService>();
+
 // Form submission limits (ARCHITECTURE Section 29). Counters are held in memory and expire with their
 // window, so no IP address or email address is written to the database.
 builder.Services.AddMemoryCache();

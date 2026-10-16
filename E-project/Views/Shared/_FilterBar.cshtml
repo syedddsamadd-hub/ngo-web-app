@@ -1,0 +1,84 @@
+@model FilterBarModel
+@*
+    Filter bar (DESIGN 9.2). A normal GET form, so every result page works without JavaScript. From
+    768px up the controls sit in one row; below that the search stays visible and the rest moves into the
+    panel opened by the Filters button (site.js, the same data-ga-toggle behaviour as the navbar).
+*@
+<form class="ga-filters" method="get" action="@Model.ActionUrl">
+    <div class="ga-filters__row">
+        <div class="ga-filters__search">
+            <label class="ga-visually-hidden" for="ga-filters-search">@Model.SearchLabel</label>
+            <svg class="ga-filters__search-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="7" />
+                <path d="M16 16l5 5" />
+            </svg>
+            <input class="ga-filters__input"
+                   id="ga-filters-search"
+                   type="search"
+                   name="@Model.SearchName"
+                   value="@Model.SearchValue"
+                   placeholder="@Model.SearchPlaceholder"
+                   autocomplete="off" />
+        </div>
+
+        @if (Model.Selects.Count > 0)
+        {
+            <button type="button"
+                    class="ga-btn ga-btn--outline ga-filters__toggle"
+                    data-ga-toggle="filters"
+                    aria-expanded="false"
+                    aria-controls="ga-filters-panel">
+                <span>Filters</span>
+                @if (Model.ActiveFilterCount > 0)
+                {
+                    <span class="ga-filters__count">@Model.ActiveFilterCount</span>
+                }
+            </button>
+        }
+
+        <div class="ga-filters__panel" id="ga-filters-panel" data-ga-panel="filters">
+            @foreach (var select in Model.Selects)
+            {
+                <div class="ga-filters__field">
+                    <label class="ga-filters__label" for="ga-filters-@select.Name">@select.Label</label>
+                    <select class="ga-filters__select" id="ga-filters-@select.Name" name="@select.Name">
+                        @foreach (var option in select.Options)
+                        {
+                            var isSelected = option.Selected ||
+                                (select.SelectedValue is not null && string.Equals(select.SelectedValue, option.Value, StringComparison.Ordinal));
+
+                            <option value="@option.Value" selected="@(isSelected ? "selected" : null)">@option.Text</option>
+                        }
+                    </select>
+                </div>
+            }
+
+            @if (Model.Selects.Count > 0)
+            {
+                <button type="submit" class="ga-btn ga-btn--primary ga-filters__apply">Apply filters</button>
+            }
+
+            @if (Model.HasActiveFilters)
+            {
+                <a class="ga-filters__clear" href="@Model.ClearUrl">Clear filters</a>
+            }
+        </div>
+    </div>
+
+    @if (Model.ActiveFilterCount > 0)
+    {
+        <ul class="ga-filters__chips">
+            @foreach (var chip in Model.ActiveFilters)
+            {
+                <li class="ga-filters__chip">
+                    <span>@chip.Text</span>
+                    <a class="ga-filters__chip-remove" href="@chip.RemoveUrl" aria-label="Remove filter: @chip.Text">
+                        <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M6 6l12 12M18 6L6 18" />
+                        </svg>
+                    </a>
+                </li>
+            }
+        </ul>
+    }
+</form>

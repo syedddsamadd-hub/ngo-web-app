@@ -1,0 +1,38 @@
+/* Empty state (DESIGN 9.5): a centred block with an icon tile, heading, one line, and one action. */
+.ga-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-8) var(--space-4);
+  text-align: center;
+}
+
+.ga-empty__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-icon-tile);
+  height: var(--size-icon-tile);
+  border-radius: var(--radius-pill);
+  color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-empty__heading {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-medium);
+  color: var(--color-heading);
+}
+
+.ga-empty__text {
+  max-width: calc(var(--container-max) / 2);
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.ga-empty__action {
+  margin-top: var(--space-2);
+}

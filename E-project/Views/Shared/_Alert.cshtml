@@ -1,0 +1,57 @@
+@model AlertModel
+@*
+    Inline alert (DESIGN 9.8): icon, text, and an optional close button. Errors are announced with
+    role="alert"; every other tone uses role="status". The close button is wired up in site.js.
+*@
+@{
+    var role = Model.Tone == AlertTone.Error ? "alert" : "status";
+    var toneClass = Model.Tone switch
+    {
+        AlertTone.Success => "ga-alert--success",
+        AlertTone.Warning => "ga-alert--warning",
+        AlertTone.Error => "ga-alert--error",
+        _ => "ga-alert--info"
+    };
+}
+
+<div class="ga-alert @toneClass" role="@role">
+    <svg class="ga-alert__icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+        @if (Model.Tone == AlertTone.Success)
+        {
+            <circle cx="12" cy="12" r="9" />
+            <path d="M8 12.5l2.5 2.5L16 9.5" />
+        }
+        else if (Model.Tone == AlertTone.Warning)
+        {
+            <path d="M12 4l9 16H3z" />
+            <path d="M12 10v4m0 2.5h.01" />
+        }
+        else if (Model.Tone == AlertTone.Error)
+        {
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 8v4.5m0 2.5h.01" />
+        }
+        else
+        {
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 11v5.5m0-9h.01" />
+        }
+    </svg>
+
+    <div class="ga-alert__body">
+        @if (!string.IsNullOrWhiteSpace(Model.Heading))
+        {
+            <p class="ga-alert__heading">@Model.Heading</p>
+        }
+        <p class="ga-alert__text">@Model.Text</p>
+    </div>
+
+    @if (Model.Dismissible)
+    {
+        <button type="button" class="ga-alert__close" data-ga-alert-close aria-label="Close message">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+        </button>
+    }
+</div>

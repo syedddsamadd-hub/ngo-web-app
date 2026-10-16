@@ -56,7 +56,7 @@
         @* Row 1 (desktop 992px and above): logo, contact details, actions. *@
         <div class="ga-header__row ga-header__row--top">
             <a class="ga-logo" asp-controller="Home" asp-action="Index">
-                <span class="ga-logo__text">Give-<span class="ga-logo__word">AID</span></span>
+                <img class="ga-logo__img" src="~/images/logo.png" alt="Give-AID" />
             </a>
 
             @if (contact is not null && (!string.IsNullOrWhiteSpace(contact.Email) || !string.IsNullOrWhiteSpace(contact.Phone)))
@@ -173,7 +173,7 @@
         @* Compact row (below 992px): logo, Donate Now, hamburger. *@
         <div class="ga-header__row ga-header__row--compact">
             <a class="ga-logo" asp-controller="Home" asp-action="Index">
-                <span class="ga-logo__text">Give-<span class="ga-logo__word">AID</span></span>
+                <img class="ga-logo__img" src="~/images/logo.png" alt="Give-AID" />
             </a>
             <div class="ga-header__actions">
                 <a class="ga-btn ga-btn--donate ga-btn--pill ga-btn--compact" asp-controller="Cause" asp-action="Index">

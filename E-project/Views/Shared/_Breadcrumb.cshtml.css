@@ -1,0 +1,50 @@
+/* Breadcrumb trail (DESIGN 9.9). Every value is a token from tokens.css. */
+.ga-breadcrumb {
+  margin-bottom: var(--space-3);
+}
+
+.ga-breadcrumb__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ga-breadcrumb__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.ga-breadcrumb__link {
+  color: var(--color-primary);
+  font-size: var(--fs-small);
+  text-decoration: none;
+}
+
+.ga-breadcrumb__link:hover,
+.ga-breadcrumb__link:focus-visible {
+  color: var(--color-primary-dark);
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+}
+
+.ga-breadcrumb__current {
+  color: var(--color-text-muted);
+  font-size: var(--fs-small);
+}
+
+.ga-breadcrumb__separator {
+  flex: none;
+  color: var(--color-text-muted);
+}
+
+/* On mobile the middle items are truncated so the trail keeps one line (DESIGN 9.9). */
+@media (max-width: 767px) {
+  .ga-breadcrumb__item:not(:first-child):not(:last-child) {
+    display: none;
+  }
+}

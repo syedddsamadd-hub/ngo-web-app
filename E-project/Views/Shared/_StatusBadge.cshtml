@@ -1,0 +1,35 @@
+@model StatusBadgeModel
+@*
+    Status pill (DESIGN 9.4). The text always carries the meaning, so the badge never relies on colour
+    alone; the warning and error tones add an icon as well.
+*@
+@{
+    var toneClass = Model.Tone switch
+    {
+        StatusBadgeTone.Success => "ga-badge--success",
+        StatusBadgeTone.Warning => "ga-badge--warning",
+        StatusBadgeTone.Error => "ga-badge--error",
+        StatusBadgeTone.Info => "ga-badge--info",
+        StatusBadgeTone.Upcoming => "ga-badge--upcoming",
+        _ => "ga-badge--neutral"
+    };
+}
+
+<span class="ga-badge @toneClass">
+    @if (Model.Tone == StatusBadgeTone.Warning)
+    {
+        <svg class="ga-badge__icon" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 4l9 16H3z" />
+            <path d="M12 10v4m0 2.5h.01" />
+        </svg>
+    }
+    else if (Model.Tone == StatusBadgeTone.Error)
+    {
+        <svg class="ga-badge__icon" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 8v4.5m0 2.5h.01" />
+        </svg>
+    }
+
+    <span>@Model.Text</span>
+</span>

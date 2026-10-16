@@ -413,7 +413,7 @@ Language selector, "Be a Sponsor" button or link, cart icon, WhatsApp number, an
 
 ## 2.5 Public Footer (`_Footer.cshtml`)
 
-**Status:** Designed from the owner's answers (dark green background, four columns, newsletter signup). The newsletter feature itself is **not approved for implementation** (see "Newsletter signup" below).
+**Status:** Designed from the owner's answers (dark green background, four columns, newsletter signup). Newsletter signup is approved for implementation (see "Newsletter signup" below).
 
 ### Overall
 - `<footer>` landmark at the end of every public page, outside `<main>`.

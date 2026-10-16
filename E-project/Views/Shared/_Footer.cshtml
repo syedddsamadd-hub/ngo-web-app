@@ -1,1 +1,117 @@
-@* Placeholder partial. The public footer is built in P1-05 (DESIGN 2.5). *@
+@using E_project.Models
+@{
+    var contact = ViewData["SiteContact"] as SiteContact;
+    var currentYear = DateTime.UtcNow.Year;
+
+    var aboutPages = new (string Slug, string Title)[]
+    {
+        ("what-we-do", "What We Do"),
+        ("our-mission", "Our Mission"),
+        ("our-team", "Our Team"),
+        ("career-with-us", "Career With Us"),
+        ("our-achievements", "Our Achievements"),
+        ("our-supporters", "Our Supporters"),
+        ("read-about-us", "Read About Us")
+    };
+}
+
+<footer class="ga-footer">
+    <div class="ga-container">
+        <section class="ga-footer__newsletter" aria-labelledby="ga-footer-newsletter-heading">
+            <div class="ga-footer__newsletter-copy">
+                <h2 class="ga-footer__newsletter-heading" id="ga-footer-newsletter-heading">Stay in touch</h2>
+                <p>Give-AID brings partner NGOs together so helping people in need is simple and transparent.</p>
+            </div>
+            <form class="ga-footer__newsletter-form" method="post" asp-antiforgery="true"
+                  asp-controller="Newsletter" asp-action="Subscribe">
+                <div class="ga-footer__newsletter-field">
+                    <label class="ga-visually-hidden" for="ga-footer-email">Email address</label>
+                    <input class="ga-footer__email" id="ga-footer-email" name="Email" type="email"
+                           autocomplete="email" maxlength="254" placeholder="Email address" required />
+                    <div class="ga-footer__honeypot" aria-hidden="true">
+                        <label for="ga-footer-website">Leave this field empty</label>
+                        <input id="ga-footer-website" name="Website" type="text" tabindex="-1" autocomplete="off" />
+                    </div>
+                </div>
+                <button class="ga-btn ga-btn--light ga-btn--lg ga-btn--pill" type="submit">Subscribe</button>
+                <p class="ga-visually-hidden" aria-live="polite" data-ga-newsletter-message></p>
+            </form>
+        </section>
+
+        <div class="ga-footer__columns">
+            <section class="ga-footer__brand" aria-labelledby="ga-footer-brand-heading">
+                <h2 class="ga-footer__brand-heading" id="ga-footer-brand-heading">
+                    <a class="ga-footer__brand-link" asp-controller="Home" asp-action="Index">
+                        <img src="~/images/logo.png" alt="" />
+                        <span>Give-AID</span>
+                    </a>
+                </h2>
+                <p>Give-AID brings partner NGOs together so helping people in need is simple and transparent.</p>
+            </section>
+
+            <nav class="ga-footer__nav" aria-label="About Us">
+                <h2>About Us</h2>
+                <ul>
+                    @foreach (var aboutPage in aboutPages)
+                    {
+                        <li><a asp-controller="About" asp-action="Index" asp-route-page="@aboutPage.Slug">@aboutPage.Title</a></li>
+                    }
+                </ul>
+            </nav>
+
+            <nav class="ga-footer__nav" aria-label="Explore">
+                <h2>Explore</h2>
+                <ul>
+                    <li><a asp-controller="Ngo" asp-action="Index">NGOs</a></li>
+                    <li><a asp-controller="Program" asp-action="Index">Programmes</a></li>
+                    <li><a asp-controller="Gallery" asp-action="Index">Gallery</a></li>
+                    <li><a asp-controller="Partner" asp-action="Index">Our Partners</a></li>
+                    <li><a asp-controller="Help" asp-action="Index">Help Centre</a></li>
+                    <li><a asp-controller="Contact" asp-action="Index">Contact Us</a></li>
+                </ul>
+            </nav>
+
+            <section class="ga-footer__contact" aria-labelledby="ga-footer-contact-heading">
+                <h2 id="ga-footer-contact-heading">Contact</h2>
+                @if (contact is not null)
+                {
+                    <address>
+                        @if (!string.IsNullOrWhiteSpace(contact.Address))
+                        {
+                            <p class="ga-footer__contact-item">
+                                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12z" /><circle cx="12" cy="9" r="2.25" /></svg>
+                                <span>@contact.Address</span>
+                            </p>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(contact.Email))
+                        {
+                            <p class="ga-footer__contact-item">
+                                <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m4 7 8 6 8-6" /></svg>
+                                <a href="mailto:@contact.Email">@contact.Email</a>
+                            </p>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(contact.Phone))
+                        {
+                            <p class="ga-footer__contact-item">
+                                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z" /></svg>
+                                <a href="tel:@contact.Phone">@contact.Phone</a>
+                            </p>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(contact.OfficeHours))
+                        {
+                            <p class="ga-footer__contact-item">
+                                <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+                                <span>@contact.OfficeHours</span>
+                            </p>
+                        }
+                    </address>
+                }
+            </section>
+        </div>
+
+        <div class="ga-footer__bottom">
+            <p>&copy; @currentYear Give-AID. All rights reserved.</p>
+            <p>Demo project: donations on this site are for testing only.</p>
+        </div>
+    </div>
+</footer>

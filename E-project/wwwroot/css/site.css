@@ -144,7 +144,7 @@ img {
   padding-inline: 0;
   color: var(--color-primary);
   background-color: transparent;
-  text-decoration: underline;
+  text-decoration: none;
 }
 
 .ga-btn--link:hover {
@@ -300,5 +300,93 @@ textarea.ga-control {
 
   * {
     scroll-behavior: auto;
+  }
+}
+
+/* --- 8. Shared public layout (navbar and footer) --------------------------
+   An element that a tag helper renders (<a asp-action>, <form asp-*>, or
+   <img src="~/...">) never receives the CSS-isolation scope attribute, so a
+   view-scoped stylesheet cannot reach it (dotnet/aspnetcore#41507; the
+   .NET team's workaround is to style such a tag from a non-scoped place).
+   Those rules therefore live here, beside the other shared component styles;
+   every rule that can be scoped stays in _Navbar.cshtml.css /
+   _Footer.cshtml.css. Values are tokens only. */
+
+/* Navbar logo (DESIGN 2.4): the owner-supplied file at wwwroot/images/logo.png. */
+.ga-logo {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.ga-logo__img {
+  display: block;
+  width: auto;
+  height: var(--size-logo-h);
+}
+
+/* Footer newsletter form (DESIGN 2.5): field above the button on small screens,
+   one row from 992px up. */
+.ga-footer__newsletter-form {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-3);
+}
+
+.ga-footer__newsletter-form > .ga-btn {
+  min-height: var(--size-touch-lg);
+}
+
+/* Footer brand link (DESIGN 2.5). */
+.ga-footer__brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--size-touch);
+  margin-bottom: var(--space-3);
+  color: var(--color-on-dark);
+  font-family: var(--font-heading);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  text-decoration: none;
+}
+
+.ga-footer__brand-link:hover,
+.ga-footer__brand-link:focus-visible {
+  color: var(--color-on-dark);
+}
+
+.ga-footer__brand-link img {
+  width: var(--space-7);
+  height: var(--space-7);
+  padding: var(--space-1);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface);
+  object-fit: contain;
+}
+
+/* Footer About Us and Explore links (DESIGN 2.5): at least --size-touch tall. */
+.ga-footer__nav a {
+  display: flex;
+  align-items: center;
+  min-height: var(--size-touch);
+  color: var(--color-on-dark-muted);
+  font-size: var(--fs-small);
+  text-decoration: none;
+}
+
+.ga-footer__nav a:hover,
+.ga-footer__nav a:focus-visible {
+  color: var(--color-on-dark);
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+}
+
+@media (min-width: 992px) {
+  .ga-footer__newsletter-form {
+    flex-direction: row;
+    align-items: flex-start;
+    min-width: 40%;
   }
 }

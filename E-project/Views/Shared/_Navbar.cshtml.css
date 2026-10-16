@@ -36,17 +36,8 @@
   margin-left: auto;
 }
 
-/* Logo: wordmark until the owner supplies the logo file. */
-.ga-logo {
-  font-family: var(--font-heading);
-  font-size: var(--fs-lg);
-  color: var(--color-primary);
-  text-decoration: none;
-}
-
-.ga-logo__word {
-  font-weight: var(--fw-semibold);
-}
+/* The logo link and its image are rendered by tag helpers, so their styles live in
+   wwwroot/css/site.css (Section 8) — see the note there. */
 
 /* Contact details (values come from SiteContact, never hardcoded). */
 .ga-header__contact {

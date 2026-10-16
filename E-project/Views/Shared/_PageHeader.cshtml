@@ -1,0 +1,27 @@
+@model PageHeaderModel
+@*
+    Inner page header (DESIGN 9.1): breadcrumb, heading, optional subtitle, and an optional right-aligned
+    action. Pages that have their own hero (Help Centre, Contact Us, Gallery) do not use this partial.
+*@
+<header class="ga-page-header">
+    <div class="ga-container ga-page-header__inner">
+        <div class="ga-page-header__text">
+            @if (Model.Breadcrumbs is { Count: > 0 })
+            {
+                <partial name="_Breadcrumb" model="Model.Breadcrumbs" />
+            }
+
+            <h1 class="ga-page-header__title">@Model.Title</h1>
+
+            @if (!string.IsNullOrWhiteSpace(Model.Subtitle))
+            {
+                <p class="ga-page-header__subtitle">@Model.Subtitle</p>
+            }
+        </div>
+
+        @if (Model.Action is not null)
+        {
+            <a class="ga-btn ga-page-header__action @Model.Action.CssClass" href="@Model.Action.Url">@Model.Action.Label</a>
+        }
+    </div>
+</header>

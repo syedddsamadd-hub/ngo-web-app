@@ -1,0 +1,78 @@
+/* Pagination (DESIGN 9.3). Touch-sized steps, the current page filled with --color-primary. */
+.ga-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+}
+
+.ga-pagination__list {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ga-pagination__step,
+.ga-pagination__page {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--size-touch);
+  min-height: var(--size-touch);
+  padding-inline: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-primary);
+  background-color: var(--color-surface);
+  font-size: var(--fs-small);
+  text-decoration: none;
+}
+
+.ga-pagination__step:hover,
+.ga-pagination__page:hover {
+  background-color: var(--color-primary-soft);
+}
+
+.ga-pagination__page.is-current {
+  border-color: var(--color-primary);
+  color: var(--color-on-dark);
+  background-color: var(--color-primary);
+  font-weight: var(--fw-medium);
+}
+
+.ga-pagination__ellipsis {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--size-touch);
+  color: var(--color-text-muted);
+}
+
+.ga-pagination__step.is-disabled {
+  color: var(--color-text-muted);
+  background-color: var(--color-bg);
+  opacity: 50%;
+}
+
+/* The compact layout shows Previous, "Page X of Y", and Next (DESIGN 9.3). */
+.ga-pagination__status {
+  display: none;
+  align-items: center;
+  color: var(--color-text-muted);
+  font-size: var(--fs-small);
+}
+
+@media (max-width: 767px) {
+  .ga-pagination__list {
+    display: none;
+  }
+
+  .ga-pagination__status {
+    display: inline-flex;
+  }
+}

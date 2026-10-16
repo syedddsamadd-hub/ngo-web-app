@@ -1,8 +1,8 @@
 // Give-AID public site behaviour.
-// Only the navbar interactions of DESIGN 2.4 live here (the About Us panel, the
-// signed-in user menu, and the mobile panel). It is a plain external file on
-// purpose: the security policy is script-src 'self', so inline scripts and
-// inline event attributes are not allowed.
+// Two blocks: the navbar interactions of DESIGN 2.4 (the About Us panel, the signed-in user menu, the
+// mobile panel, and the filter bar's panel, which shares the same toggle) and the shared UI patterns of
+// DESIGN Section 9 (alerts, toasts, and confirmation modals). It is a plain external file on purpose:
+// the security policy is script-src 'self', so inline scripts and inline event attributes are not allowed.
 (function () {
     "use strict";
 
@@ -118,6 +118,9 @@
     register("mobile");
     register("mobile-about");
 
+    // The filter bar's panel uses exactly the same toggle (DESIGN 9.2).
+    register("filters");
+
     // Tapping a link inside the mobile panel closes it (DESIGN 2.4).
     var mobilePanel = panelFor("mobile");
     var mobileTrigger = triggerFor("mobile");
@@ -145,4 +148,103 @@
     } else if (desktop.addListener) {
         desktop.addListener(onBreakpoint);
     }
+})();
+
+// Shared UI patterns from DESIGN Section 9: inline alerts, toasts, and confirmation modals. The filter
+// bar's panel is handled above, because it reuses the navbar toggle. Everything here is progressive:
+// without JavaScript an alert simply stays visible, a toast stays until the page changes, and the modal
+// stays closed (its trigger is a button, so nothing else happens).
+(function () {
+    "use strict";
+
+    // --- Inline alerts (DESIGN 9.8) -------------------------------------------
+    // The close button takes the alert out of the page; the server renders it again if it is needed.
+    document.addEventListener("click", function (event) {
+        var button = event.target.closest("[data-ga-alert-close]");
+        if (!button) {
+            return;
+        }
+
+        var alert = button.closest(".ga-alert");
+        if (alert) {
+            alert.remove();
+        }
+    });
+
+    // --- Toasts (DESIGN 9.8) --------------------------------------------------
+    // A toast with a duration closes itself; the timer pauses while the pointer or the keyboard focus is
+    // inside it. A toast without a duration (an error, for example) waits for its close button.
+    Array.prototype.forEach.call(document.querySelectorAll("[data-ga-toast]"), function (toast) {
+        var closeButton = toast.querySelector("[data-ga-toast-close]");
+        if (closeButton) {
+            closeButton.addEventListener("click", function () {
+                toast.remove();
+            });
+        }
+
+        var duration = parseInt(toast.getAttribute("data-ga-toast-autoclose") || "", 10);
+        if (isNaN(duration) || duration <= 0) {
+            return;
+        }
+
+        var remaining = duration;
+        var startedAt = 0;
+        var timer = null;
+
+        var pause = function () {
+            if (timer === null) {
+                return;
+            }
+
+            window.clearTimeout(timer);
+            timer = null;
+            remaining -= Date.now() - startedAt;
+            if (remaining < 0) {
+                remaining = 0;
+            }
+        };
+
+        var resume = function () {
+            if (timer !== null || remaining <= 0) {
+                return;
+            }
+
+            startedAt = Date.now();
+            timer = window.setTimeout(function () {
+                toast.remove();
+            }, remaining);
+        };
+
+        resume();
+        toast.addEventListener("pointerenter", pause);
+        toast.addEventListener("pointerleave", resume);
+        toast.addEventListener("focusin", pause);
+        toast.addEventListener("focusout", resume);
+    });
+
+    // --- Confirmation modals (DESIGN 9.6) -------------------------------------
+    // The dialog element itself traps focus, closes on Esc, and returns focus to the trigger; JavaScript
+    // only opens and closes it.
+    document.addEventListener("click", function (event) {
+        var opener = event.target.closest("[data-ga-modal-open]");
+        if (opener) {
+            event.preventDefault();
+
+            var dialog = document.getElementById(opener.getAttribute("data-ga-modal-open"));
+            if (dialog && typeof dialog.showModal === "function") {
+                dialog.showModal();
+            }
+            return;
+        }
+
+        var closer = event.target.closest("[data-ga-modal-close]");
+        if (!closer) {
+            return;
+        }
+
+        var open = closer.closest("dialog");
+        if (open) {
+            open.close();
+        }
+    });
 })();

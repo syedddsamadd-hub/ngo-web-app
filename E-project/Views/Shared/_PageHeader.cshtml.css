@@ -1,0 +1,39 @@
+/* Inner page header (DESIGN 9.1): cream band, breadcrumb, heading, optional subtitle and action. */
+.ga-page-header {
+  padding-block: var(--space-7) var(--space-5);
+  background-color: var(--color-bg);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.ga-page-header__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.ga-page-header__text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ga-page-header__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--fs-h1);
+  font-weight: var(--fw-medium);
+  color: var(--color-heading);
+}
+
+.ga-page-header__subtitle {
+  /* The design gives the subtitle a measure of about 640px; half the container keeps it token-only. */
+  max-width: calc(var(--container-max) / 2);
+  margin: var(--space-3) 0 0;
+  font-size: var(--fs-md);
+  color: var(--color-text-muted);
+}
+
+.ga-page-header__action {
+  flex: none;
+}

@@ -1,0 +1,49 @@
+/* Confirmation modal (DESIGN 9.6): centred surface over the dimming layer, about 28rem wide. */
+.ga-modal {
+  width: min(28rem, calc(100% - (var(--space-5) * 2)));
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-lg);
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-md);
+}
+
+.ga-modal::backdrop {
+  background-color: var(--color-overlay-soft);
+}
+
+/* The inner form is styled from site.css Section 8, because a <form> never receives the CSS-isolation
+   scope attribute. */
+
+.ga-modal__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  color: var(--color-heading);
+}
+
+.ga-modal__message {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.ga-modal__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+/* A destructive action uses the error colour as an outline (DESIGN 9.6). */
+.ga-modal__confirm--danger {
+  border-color: var(--color-error);
+  color: var(--color-error);
+  background-color: transparent;
+}
+
+.ga-modal__confirm--danger:hover {
+  color: var(--color-surface);
+  background-color: var(--color-error);
+}

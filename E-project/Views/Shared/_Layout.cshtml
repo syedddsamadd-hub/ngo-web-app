@@ -1,5 +1,15 @@
+@using E_project.Services
+@inject ISiteContactService SiteContactService
 @{
     var pageTitle = ViewData["Title"] as string;
+
+    // The navbar and the footer share one contact source (DESIGN Sections 2.4 and 2.5): the single
+    // Admin-editable SiteContact record. A page may supply its own value; otherwise it is read once here
+    // and both partials hide their contact details when it is missing.
+    if (ViewData["SiteContact"] is null)
+    {
+        ViewData["SiteContact"] = await SiteContactService.GetAsync();
+    }
 }
 <!DOCTYPE html>
 <html lang="en">

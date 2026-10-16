@@ -1,0 +1,158 @@
+/* Filter bar (DESIGN 9.2): search, selects, Apply, Clear filters, and the active-filter chips.
+   From 768px up everything is in one row; below that the controls sit in the toggled panel.
+   The form element itself is styled from site.css Section 8, because a <form> never receives the
+   CSS-isolation scope attribute. */
+.ga-filters__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.ga-filters__search {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ga-filters__search-icon {
+  position: absolute;
+  top: 50%;
+  left: var(--space-4);
+  transform: translateY(-50%);
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.ga-filters__input {
+  width: 100%;
+  min-height: var(--size-touch);
+  padding-inline: var(--space-8) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  font: inherit;
+}
+
+.ga-filters__input:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: 2px;
+}
+
+.ga-filters__toggle {
+  display: inline-flex;
+  gap: var(--space-2);
+}
+
+.ga-filters__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--size-touch);
+  min-height: var(--space-5);
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-pill);
+  color: var(--color-on-dark);
+  background-color: var(--color-primary);
+  font-size: var(--fs-caption);
+}
+
+.ga-filters__panel {
+  display: none;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.ga-filters__panel.is-open {
+  display: flex;
+}
+
+.ga-filters__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.ga-filters__label {
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  color: var(--color-heading);
+}
+
+.ga-filters__select {
+  min-height: var(--size-touch);
+  padding-inline: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  font: inherit;
+}
+
+.ga-filters__select:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: 2px;
+}
+
+.ga-filters__clear {
+  align-self: center;
+  color: var(--color-primary);
+  font-size: var(--fs-small);
+}
+
+.ga-filters__clear:hover,
+.ga-filters__clear:focus-visible {
+  color: var(--color-primary-dark);
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+}
+
+.ga-filters__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ga-filters__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  color: var(--color-primary-dark);
+  background-color: var(--color-primary-soft);
+  font-size: var(--fs-caption);
+}
+
+.ga-filters__chip-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-5);
+  height: var(--space-5);
+  border-radius: var(--radius-pill);
+  color: inherit;
+}
+
+.ga-filters__chip-remove:hover {
+  background-color: var(--color-surface);
+}
+
+@media (min-width: 768px) {
+  /* One row on tablet and desktop: the panel is always open and the Filters button is hidden. */
+  .ga-filters__panel {
+    display: flex;
+    flex-basis: auto;
+  }
+
+  .ga-filters__toggle {
+    display: none;
+  }
+}

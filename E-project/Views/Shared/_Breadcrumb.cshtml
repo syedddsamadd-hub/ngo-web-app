@@ -1,0 +1,36 @@
+@model IReadOnlyList<BreadcrumbItem>
+@*
+    Breadcrumb trail (DESIGN 9.9). The last item, or any item without a URL, is the current page.
+    Links use a plain href: the caller builds every URL, so no route is guessed here.
+*@
+@if (Model is { Count: > 0 })
+{
+    <nav class="ga-breadcrumb" aria-label="Breadcrumb">
+        <ol class="ga-breadcrumb__list">
+            @for (var index = 0; index < Model.Count; index++)
+            {
+                var item = Model[index];
+                var isLast = index == Model.Count - 1;
+                var isCurrent = isLast || item.Url is null;
+
+                <li class="ga-breadcrumb__item">
+                    @if (isCurrent)
+                    {
+                        <span class="ga-breadcrumb__current" aria-current="@(isLast ? "page" : null)">@item.Text</span>
+                    }
+                    else
+                    {
+                        <a class="ga-breadcrumb__link" href="@item.Url">@item.Text</a>
+                    }
+
+                    @if (!isLast)
+                    {
+                        <svg class="ga-breadcrumb__separator" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 6l6 6-6 6" />
+                        </svg>
+                    }
+                </li>
+            }
+        </ol>
+    </nav>
+}

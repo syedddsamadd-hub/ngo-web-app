@@ -1,0 +1,73 @@
+/* Inline alerts (DESIGN 9.8): a soft tinted background with a matching 1px border.
+   Success uses the --color-primary-soft tint; the other tones derive their tint from their own
+   token with color-mix, so no colour is written outside tokens.css. */
+.ga-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid currentColor;
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+}
+
+.ga-alert__icon {
+  flex: none;
+  margin-top: var(--space-1);
+}
+
+.ga-alert__body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ga-alert__heading {
+  margin: 0 0 var(--space-1);
+  font-weight: var(--fw-semibold);
+  color: inherit;
+}
+
+.ga-alert__text {
+  margin: 0;
+  color: var(--color-text);
+}
+
+.ga-alert__close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--size-touch);
+  min-height: var(--size-touch);
+  margin: calc(var(--space-2) * -1) calc(var(--space-2) * -1) 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: inherit;
+  background: none;
+  cursor: pointer;
+}
+
+.ga-alert__close:hover {
+  background-color: var(--color-bg);
+}
+
+.ga-alert--success {
+  color: var(--color-success);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-alert--warning {
+  color: var(--color-warning);
+  background-color: color-mix(in srgb, var(--color-warning) 8%, var(--color-surface));
+}
+
+.ga-alert--error {
+  color: var(--color-error);
+  background-color: color-mix(in srgb, var(--color-error) 8%, var(--color-surface));
+}
+
+.ga-alert--info {
+  color: var(--color-info);
+  background-color: color-mix(in srgb, var(--color-info) 8%, var(--color-surface));
+}
