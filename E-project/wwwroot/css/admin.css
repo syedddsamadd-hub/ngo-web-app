@@ -54,6 +54,11 @@
 .ga-admin-sidebar.is-open {
   transform: none;
   visibility: visible;
+  /* The drawer must be visible in the same frame it opens: leaving `visibility` on the base
+     transition kept it hidden until the first frame, so admin.js could not move focus into the
+     drawer (the focus call was ignored on a hidden element). Closing still uses the base
+     transition, which keeps the drawer visible until the slide-out finishes. */
+  transition: transform var(--transition-base), visibility 0s;
 }
 
 .ga-admin-scrim {

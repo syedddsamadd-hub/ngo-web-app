@@ -1,0 +1,117 @@
+@model E_project.ViewModels.Account.LoginViewModel
+@{
+    ViewData["Title"] = "Login";
+
+    var emailInvalid = ViewData.ModelState[nameof(Model.Email)]?.Errors.Count > 0;
+    var passwordInvalid = ViewData.ModelState[nameof(Model.Password)]?.Errors.Count > 0;
+    var fieldErrors = ViewData.ModelState
+        .Where(entry => entry.Key != string.Empty && entry.Value.Errors.Count > 0)
+        .ToList();
+
+    // Sign-in failures are model-level (no field is named), shown as the approved alert; DESIGN 6.4
+    // never says which part was wrong.
+    var loginError = ViewData.ModelState[string.Empty]?.Errors.FirstOrDefault()?.ErrorMessage
+        ?? ViewData["LoginError"] as string;
+}
+@*
+    Login page (DESIGN 6.4; PRD 8.1; ARCHITECTURE 25.4).
+    The Google divider/button is added by P2-03 (hidden while Google is not configured). There is no
+    "Keep me signed in" option by owner decision. The shared tab strip sits above the card.
+*@
+<section class="ga-account">
+    <div class="ga-account__shell ga-account__shell--narrow">
+        <partial name="_AccountTabs" />
+
+        <div class="ga-account__card">
+            <h1 class="ga-account__title">Login</h1>
+            <p class="ga-account__description">Enter your email and password to sign in to your account.</p>
+
+            @if (!string.IsNullOrEmpty(loginError))
+            {
+                <partial name="_Alert" model="@(new AlertModel(AlertTone.Error, loginError!, Dismissible: false))" />
+            }
+
+            @if (fieldErrors.Count > 0)
+            {
+                <div class="ga-error-summary" role="alert" tabindex="-1" autofocus>
+                    <p class="ga-account__summary-title">Please fix the following:</p>
+                    <ul class="ga-account__summary-list">
+                        @foreach (var entry in fieldErrors)
+                        {
+                            foreach (var error in entry.Value.Errors)
+                            {
+                                <li><a href="#@entry.Key">@error.ErrorMessage</a></li>
+                            }
+                        }
+                    </ul>
+                </div>
+            }
+
+            <form class="ga-account__form" method="post" asp-controller="Account" asp-action="Login" data-ga-loading>
+                @* Explicit value, not asp-for: the input tag helper echoes the raw query value from
+                   ModelState even when it was rejected, and only the normalized value may reach the
+                   page (ARCHITECTURE Section 30). *@
+                <input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl" />
+
+                <div class="ga-field">
+                    <label class="ga-label" asp-for="Email">Email address <span class="ga-required" aria-hidden="true">*</span></label>
+                    <input class="ga-control @(emailInvalid ? "ga-control--invalid" : null)"
+                           asp-for="Email"
+                           type="email"
+                           autocomplete="email"
+                           required
+                           aria-required="true"
+                           aria-invalid="@(emailInvalid ? "true" : null)"
+                           aria-describedby="@(emailInvalid ? "Email-error" : null)" />
+                    @if (emailInvalid)
+                    {
+                        <span class="ga-field-error" id="Email-error" asp-validation-for="Email"></span>
+                    }
+                </div>
+
+                <div class="ga-field">
+                    <label class="ga-label" asp-for="Password">Password <span class="ga-required" aria-hidden="true">*</span></label>
+                    <div class="ga-password">
+                        <input class="ga-control @(passwordInvalid ? "ga-control--invalid" : null)"
+                               asp-for="Password"
+                               autocomplete="current-password"
+                               required
+                               aria-required="true"
+                               aria-invalid="@(passwordInvalid ? "true" : null)"
+                               aria-describedby="@(passwordInvalid ? "Password-error" : null)" />
+                        <button type="button" class="ga-password__toggle" data-ga-password-toggle="Password"
+                                aria-pressed="false" aria-label="Show password">
+                            <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z" />
+                                <circle cx="12" cy="12" r="2.5" />
+                            </svg>
+                        </button>
+                    </div>
+                    @if (passwordInvalid)
+                    {
+                        <span class="ga-field-error" id="Password-error" asp-validation-for="Password"></span>
+                    }
+                    <a class="ga-account__forgot" asp-controller="Account" asp-action="ForgotPassword">Forgot your password?</a>
+                </div>
+
+                <button class="ga-btn ga-btn--primary ga-btn--lg ga-btn--pill ga-btn--block" type="submit">Login</button>
+            </form>
+
+            @if ((bool?)ViewData["GoogleEnabled"] == true)
+            {
+                <partial name="_GoogleButton" model="Model.ReturnUrl" />
+            }
+
+            <div class="ga-account__note">
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 11v5" />
+                    <path d="M12 8h.01" />
+                </svg>
+                <p>Your donation history is linked to your email address. Please use the same email each time so all your donations stay in one place.</p>
+            </div>
+
+            <p class="ga-account__footer">New to Give-AID? <a asp-controller="Account" asp-action="Register">Register</a></p>
+        </div>
+    </div>
+</section>

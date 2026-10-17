@@ -2,6 +2,7 @@ using E_project.Data;
 using E_project.Models;
 using E_project.Options;
 using E_project.Services;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -25,6 +26,27 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
     .AddDefaultTokenProviders();
 
 builder.Services.AddAuthorization();
+
+// Google sign-in (ARCHITECTURE Section 25.6). The scheme is registered only when both secrets are
+// present, so a missing key simply hides the button and divider (DESIGN 6.4) and no broken scheme can
+// be challenged. The callback path is the ASP.NET Core default that the Google console redirect URI
+// uses (https://localhost:7213/signin-google).
+var googleOptions = builder.Configuration.GetSection(GoogleOptions.SectionName).Get<GoogleOptions>()
+    ?? new GoogleOptions();
+if (googleOptions.IsConfigured)
+{
+    builder.Services.AddAuthentication()
+        .AddGoogle(options =>
+        {
+            options.ClientId = googleOptions.ClientId!;
+            options.ClientSecret = googleOptions.ClientSecret!;
+            options.CallbackPath = "/signin-google";
+            options.SignInScheme = IdentityConstants.ExternalScheme;
+            // Google's "email_verified" flag decides whether an existing local account may be linked
+            // (ARCHITECTURE Section 25.6); the handler does not map it by default.
+            options.ClaimActions.MapJsonKey("email_verified", "email_verified");
+        });
+}
 
 // Password policy and lockout (PRD Section 8.1; ARCHITECTURE Section 29).
 builder.Services.Configure<IdentityOptions>(options =>

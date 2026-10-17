@@ -596,3 +596,223 @@ textarea.ga-control {
     width: 100%;
   }
 }
+
+/* --- 10. Account pages (DESIGN 6.4) --------------------------------------
+   Shared by Register (P2-01), Login/Forgot Password/Reset Password (P2-02,
+   P2-04, P2-05), and Complete Profile (P2-06). The card measure follows the
+   same token-only approach as the message card: half the container is about
+   the approved 560px. The <form> and the tab links are tag-helper elements, so
+   their rules live here rather than in a view-scoped stylesheet
+   (dotnet/aspnetcore#41507). Values are tokens only. */
+.ga-account {
+  padding-block: var(--section-py);
+  padding-inline: var(--container-pad);
+  background-color: var(--color-bg);
+}
+
+.ga-account__card {
+  width: 100%;
+  max-width: calc(var(--container-max) / 2);
+  margin-inline: auto;
+  padding: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+.ga-account__title {
+  margin-bottom: var(--space-2);
+  font-size: var(--fs-xl);
+}
+
+.ga-account__description {
+  margin-bottom: var(--space-5);
+  color: var(--color-text-muted);
+}
+
+.ga-account__form {
+  margin: 0;
+}
+
+/* Two fields per row from 768px up, one column below (DESIGN 6.4). The fields
+   carry their own bottom margin, so the grid only needs a column gap. */
+.ga-account__row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0 var(--space-4);
+}
+
+.ga-account__footer {
+  margin: var(--space-4) 0 0;
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.ga-account__footer a {
+  font-weight: var(--fw-medium);
+}
+
+.ga-account__summary-title {
+  margin-bottom: var(--space-2);
+  font-weight: var(--fw-semibold);
+}
+
+.ga-account__summary-list {
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+@media (min-width: 768px) {
+  .ga-account__row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767.98px) {
+  .ga-account__card {
+    padding: var(--space-5);
+  }
+}
+
+/* Show/hide password (DESIGN 6.4): an icon button inside the field with a
+   --size-touch target and a changing accessible name (site.js). */
+.ga-password {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.ga-password .ga-control {
+  padding-right: var(--space-8);
+}
+
+.ga-password__toggle {
+  position: absolute;
+  right: var(--space-1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-touch);
+  height: var(--size-touch);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  background-color: transparent;
+  cursor: pointer;
+}
+
+.ga-password__toggle:hover {
+  color: var(--color-primary);
+}
+
+/* Tab strip (DESIGN 6.4): three real links above the card, aligned with its
+   left edge; the current page's tab joins the card. Three equal segments on
+   mobile and natural widths from 768px up. The links are tag-helper anchors,
+   so the rules must live here (dotnet/aspnetcore#41507). */
+.ga-account__shell {
+  max-width: calc(var(--container-max) / 2);
+  margin-inline: auto;
+}
+
+/* Login, Forgot Password, and Reset Password use the narrower approved card
+   ("about 460px" in DESIGN 6.4); 40% of the container is about 456px. */
+.ga-account__shell--narrow {
+  max-width: calc(var(--container-max) * 0.4);
+}
+
+.ga-account__tabs {
+  display: flex;
+  margin-bottom: -1px;
+}
+
+.ga-account__tab {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--size-touch);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-bottom: 0;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  text-align: center;
+  text-decoration: none;
+  color: var(--color-text-muted);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-account__tab:hover {
+  color: var(--color-primary-dark);
+}
+
+.ga-account__tab[aria-current="page"] {
+  color: var(--color-primary);
+  font-weight: var(--fw-semibold);
+  background-color: var(--color-surface);
+}
+
+@media (min-width: 768px) {
+  .ga-account__tabs {
+    display: inline-flex;
+  }
+
+  .ga-account__tab {
+    flex: 0 0 auto;
+    padding-inline: var(--space-5);
+  }
+}
+
+/* "Forgot your password?" under the password field (DESIGN 6.4). */
+.ga-account__forgot {
+  align-self: flex-end;
+  font-size: var(--fs-small);
+}
+
+/* Donation-history info note (DESIGN 6.4). */
+.ga-account__note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg);
+}
+
+.ga-account__note svg {
+  flex: 0 0 auto;
+  color: var(--color-info);
+}
+
+.ga-account__note p {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+}
+
+/* "or" divider and the Continue with Google form (DESIGN 6.4). The form is
+   tag-helper rendered, so its rule lives here. */
+.ga-or {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-block: var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--fs-small);
+}
+
+.ga-or::before,
+.ga-or::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--color-border);
+}
+
+.ga-account__google {
+  margin: 0;
+}

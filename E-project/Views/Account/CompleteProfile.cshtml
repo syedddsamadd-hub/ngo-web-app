@@ -1,0 +1,18 @@
+@{
+    ViewData["Title"] = "Complete your profile";
+}
+@*
+    Temporary stand-in owned by P2-01 so registration does not land on a 404 (owner decision,
+    17 Oct 2026). P2-06 replaces this page with the approved form (phone and address required;
+    date of birth and profession optional; no Skip option) and its redirect rules.
+*@
+<section class="ga-account">
+    <div class="ga-account__card">
+        <h1 class="ga-account__title">Complete your profile</h1>
+        <p class="ga-account__description">Add a few details to finish setting up your account.</p>
+
+        <partial name="_Alert" model="@(new AlertModel(AlertTone.Info, "This step is not available yet.", Dismissible: false))" />
+
+        <a class="ga-btn ga-btn--outline ga-btn--lg ga-btn--pill ga-btn--block" asp-controller="Home" asp-action="Index">Back to Home</a>
+    </div>
+</section>

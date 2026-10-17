@@ -1,0 +1,16 @@
+@{
+    // Account tab strip (DESIGN 6.4): three real links above the card, the current page marked with
+    // aria-current. It sits on Register, Login, and (from P2-04) Forgot Password, and is not shown on
+    // Reset Password or Complete Profile. The active page is taken from the route, so every page that
+    // includes the partial marks itself. The links are tag-helper anchors, so their styles live in
+    // site.css Section 10 (CSS isolation cannot reach them; dotnet/aspnetcore#41507).
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+
+    string? Current(string action) =>
+        string.Equals(currentAction, action, StringComparison.OrdinalIgnoreCase) ? "page" : null;
+}
+<nav class="ga-account__tabs" aria-label="Account">
+    <a class="ga-account__tab" asp-controller="Account" asp-action="Login" aria-current="@Current("Login")">Login</a>
+    <a class="ga-account__tab" asp-controller="Account" asp-action="Register" aria-current="@Current("Register")">Register</a>
+    <a class="ga-account__tab" asp-controller="Account" asp-action="ForgotPassword" aria-current="@Current("ForgotPassword")">Forgot Password?</a>
+</nav>

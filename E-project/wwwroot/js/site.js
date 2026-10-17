@@ -254,6 +254,24 @@
 (function () {
     "use strict";
 
+    // Show/hide password (DESIGN 6.4): the button flips the input type and keeps aria-pressed and
+    // its accessible name in step. Used by Register (P2-01), Login (P2-02), and Reset Password
+    // (P2-05). The field stays a password input for assistive technology toggles itself; nothing is
+    // logged.
+    Array.prototype.forEach.call(document.querySelectorAll("[data-ga-password-toggle]"), function (button) {
+        var field = document.getElementById(button.getAttribute("data-ga-password-toggle"));
+        if (!field) {
+            return;
+        }
+
+        button.addEventListener("click", function () {
+            var show = field.type === "password";
+            field.type = show ? "text" : "password";
+            button.setAttribute("aria-pressed", show ? "true" : "false");
+            button.setAttribute("aria-label", show ? "Hide password" : "Show password");
+        });
+    });
+
     // Query Form character counter (DESIGN 6.2): the "{count} / {max}" text follows the textarea value.
     Array.prototype.forEach.call(document.querySelectorAll("[data-ga-counter]"), function (field) {
         var counter = document.querySelector('[data-ga-counter-for="' + field.id + '"]');
