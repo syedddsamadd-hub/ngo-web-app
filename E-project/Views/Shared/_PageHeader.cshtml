@@ -17,6 +17,11 @@
             {
                 <p class="ga-page-header__subtitle">@Model.Subtitle</p>
             }
+
+            @if (!string.IsNullOrWhiteSpace(Model.Meta))
+            {
+                <p class="ga-page-header__meta">@Model.Meta</p>
+            }
         </div>
 
         @if (Model.Action is not null)

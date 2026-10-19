@@ -1,0 +1,49 @@
+/* NGO listing page (DESIGN 6.6). Token values only; the card shell, filter bar, pagination, and empty
+   state come from site.css and the shared partials. */
+
+.ga-ngos {
+  padding-block: var(--space-7) var(--space-8);
+  background-color: var(--color-bg);
+}
+
+.ga-ngos__filters {
+  margin-bottom: var(--space-5);
+}
+
+/* The muted "Showing 12 of 24 NGOs" line (DESIGN 6.6). */
+.ga-ngos__count {
+  margin: 0 0 var(--space-5);
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+}
+
+.ga-ngos__grid {
+  margin-bottom: var(--space-7);
+}
+
+/* List your NGO band (DESIGN 6.6): soft panel with one heading, one line, and an outline action. */
+.ga-ngos__band {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-7);
+  padding: var(--space-6) var(--space-5);
+  border-radius: var(--radius-lg);
+  text-align: center;
+  background-color: var(--color-primary-soft);
+}
+
+.ga-ngos__band-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-medium);
+  color: var(--color-heading);
+}
+
+.ga-ngos__band-text {
+  max-width: calc(var(--container-max) / 2);
+  margin: 0;
+  font-size: var(--fs-md);
+  color: var(--color-text-muted);
+}

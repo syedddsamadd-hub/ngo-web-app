@@ -1,0 +1,395 @@
+@model E_project.ViewModels.Donations.DonationFormViewModel
+@using E_project.Models
+@using E_project.ViewModels.Shared
+@*
+    Donation page (DESIGN 6.12; PRD Section 9): page header, numbered form sections in a card, and the
+    sticky donation summary. The cause summary row replaces the category/cause selects when a cause came
+    from the cause page. The amount control, the card formatting, and the mobile summary behave through
+    site.js; without JavaScript everything still posts, with the amount typed in the field.
+*@
+@{
+    ViewData["Title"] = "Make a donation";
+
+    var causeInvalid = ViewData.ModelState["CauseId"]?.Errors.Count > 0;
+    var amountInvalid = ViewData.ModelState["Amount"]?.Errors.Count > 0;
+    var methodInvalid = ViewData.ModelState["PaymentMethod"]?.Errors.Count > 0;
+    var cardNumberInvalid = ViewData.ModelState["CardNumber"]?.Errors.Count > 0;
+    var cardholderInvalid = ViewData.ModelState["CardholderName"]?.Errors.Count > 0;
+    var expiryInvalid = ViewData.ModelState["Expiry"]?.Errors.Count > 0;
+    var cvvInvalid = ViewData.ModelState["Cvv"]?.Errors.Count > 0;
+    var creditChecked = Model.PaymentMethod != PaymentMethod.Debit;
+    var debitChecked = Model.PaymentMethod == PaymentMethod.Debit;
+}
+
+<partial name="_PageHeader" model="Model.Header" />
+
+<section class="ga-donate">
+    <div class="ga-container">
+        <div class="ga-donate__layout">
+
+            <aside class="ga-donate__aside">
+                <details class="ga-card ga-donate__summary" open data-ga-summary>
+                    <summary class="ga-donate__summary-head">
+                        <span>Total</span>
+                        <strong data-ga-total>@Model.TotalLabel</strong>
+                    </summary>
+
+                    <div class="ga-donate__summary-body">
+                        <div class="ga-donate__summary-cause">
+                            @if (Model.Cause is not null)
+                            {
+                                @if (!string.IsNullOrWhiteSpace(Model.Cause.ImageUrl))
+                                {
+                                    <img class="ga-donate__thumb" src="@Model.Cause.ImageUrl" alt="" loading="lazy" />
+                                }
+                                else
+                                {
+                                    <span class="ga-donate__thumb ga-donate__thumb--empty" aria-hidden="true">@Model.Cause.Initials</span>
+                                }
+                                <span class="ga-donate__summary-names">
+                                    <span class="ga-donate__summary-cause-name" data-ga-summary-cause>@Model.Cause.Name</span>
+                                    <span class="ga-donate__summary-ngo" data-ga-summary-ngo>@Model.Cause.NgoName</span>
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="ga-donate__summary-names">
+                                    <span class="ga-donate__summary-cause-name" data-ga-summary-cause>No cause selected</span>
+                                    <span class="ga-donate__summary-ngo" data-ga-summary-ngo>Choose a cause to continue</span>
+                                </span>
+                            }
+                        </div>
+
+                        <dl class="ga-donate__summary-lines">
+                            <div>
+                                <dt>Amount</dt>
+                                <dd data-ga-summary-amount>@Model.TotalLabel</dd>
+                            </div>
+                            <div class="ga-donate__summary-total-row">
+                                <dt>Total</dt>
+                                <dd data-ga-total>@Model.TotalLabel</dd>
+                            </div>
+                        </dl>
+
+                        <p class="ga-donate__summary-demo">
+                            <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <rect x="4" y="10" width="16" height="10" rx="2" />
+                                <path d="M8 10V7a4 4 0 018 0v3" />
+                            </svg>
+                            <span>Demo payment</span>
+                        </p>
+
+                        <a class="ga-donate__help" href="@Model.HelpUrl">Need help? Raise a query</a>
+                    </div>
+                </details>
+            </aside>
+
+            <div class="ga-donate__main">
+                <form method="post"
+                      asp-controller="Donate"
+                      asp-action="Create"
+                      data-ga-loading
+                      data-ga-donation>
+                    <div class="ga-card ga-donate__card">
+
+                        @if (!ViewData.ModelState.IsValid)
+                        {
+                            <div class="ga-error-summary" role="alert" tabindex="-1" autofocus>
+                                <p class="ga-donate__summary-title">Please fix the following:</p>
+                                <ul class="ga-donate__summary-list">
+                                    @foreach (var entry in ViewData.ModelState)
+                                    {
+                                        foreach (var error in entry.Value.Errors)
+                                        {
+                                            if (string.IsNullOrEmpty(entry.Key))
+                                            {
+                                                <li>@error.ErrorMessage</li>
+                                            }
+                                            else
+                                            {
+                                                var anchor = entry.Key == "PaymentMethod" ? "PaymentMethodCredit" : entry.Key;
+                                                <li><a href="#@anchor">@error.ErrorMessage</a></li>
+                                            }
+                                        }
+                                    }
+                                </ul>
+                            </div>
+                        }
+
+                        <section class="ga-donate__section" aria-labelledby="donate-cause">
+                            <h2 class="ga-donate__section-title" id="donate-cause">
+                                <span class="ga-donate__step" aria-hidden="true">1</span>
+                                <span>Cause</span>
+                            </h2>
+
+                            @if (Model.Cause is not null)
+                            {
+                                <input type="hidden" asp-for="CauseId" />
+                                <div class="ga-donate__cause">
+                                    @if (!string.IsNullOrWhiteSpace(Model.Cause.ImageUrl))
+                                    {
+                                        <img class="ga-donate__thumb" src="@Model.Cause.ImageUrl" alt="" loading="lazy" />
+                                    }
+                                    else
+                                    {
+                                        <span class="ga-donate__thumb ga-donate__thumb--empty" aria-hidden="true">@Model.Cause.Initials</span>
+                                    }
+                                    <span class="ga-donate__cause-names">
+                                        <span class="ga-donate__cause-name">@Model.Cause.Name</span>
+                                        <span class="ga-donate__cause-ngo">@Model.Cause.NgoName</span>
+                                    </span>
+                                    <a class="ga-donate__change" href="@Model.ChangeCauseUrl">Change</a>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="ga-donate__row">
+                                    <div class="ga-field">
+                                        <label class="ga-label" for="cause-category">Category</label>
+                                        <select class="ga-control" id="cause-category" data-ga-category>
+                                            <option value="">All categories</option>
+                                            @foreach (var group in Model.CauseGroups)
+                                            {
+                                                <option value="@group.CategoryId">@group.CategoryName</option>
+                                            }
+                                        </select>
+                                    </div>
+
+                                    <div class="ga-field">
+                                        <label class="ga-label" asp-for="CauseId">Cause <span class="ga-required" aria-hidden="true">*</span></label>
+                                        <select class="ga-control @(causeInvalid ? "ga-control--invalid" : null)"
+                                                asp-for="CauseId"
+                                                required
+                                                aria-required="true"
+                                                aria-invalid="@(causeInvalid ? "true" : null)"
+                                                aria-describedby="@(causeInvalid ? "CauseId-error" : null)"
+                                                data-ga-cause-select>
+                                            <option value="">Choose a cause</option>
+                                            @foreach (var group in Model.CauseGroups)
+                                            {
+                                                <optgroup label="@group.CategoryName">
+                                                    @foreach (var cause in group.Causes)
+                                                    {
+                                                        <option value="@cause.Id"
+                                                                data-category="@group.CategoryId"
+                                                                data-name="@cause.Name"
+                                                                data-ngo="@cause.NgoName">@cause.Name — @cause.NgoName</option>
+                                                    }
+                                                </optgroup>
+                                            }
+                                        </select>
+                                        @if (causeInvalid)
+                                        {
+                                            <span class="ga-field-error" id="CauseId-error" asp-validation-for="CauseId"></span>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </section>
+
+                        <section class="ga-donate__section" aria-labelledby="donate-amount">
+                            <h2 class="ga-donate__section-title" id="donate-amount">
+                                <span class="ga-donate__step" aria-hidden="true">2</span>
+                                <span>Amount</span>
+                            </h2>
+
+                            @if (Model.Presets.Count > 0)
+                            {
+                                <div class="ga-donate__presets">
+                                    @foreach (var preset in Model.Presets)
+                                    {
+                                        var selected = Model.Amount == preset.Amount;
+                                        <button type="button"
+                                                class="ga-donate__preset@(selected ? " is-selected" : null)"
+                                                data-ga-amount="@preset.Amount"
+                                                aria-pressed="@(selected ? "true" : "false")">@preset.Label</button>
+                                    }
+                                </div>
+                            }
+
+                            <div class="ga-field">
+                                <label class="ga-label" asp-for="Amount">Custom amount <span class="ga-required" aria-hidden="true">*</span></label>
+                                <span class="ga-donate__amount-field">
+                                    <span class="ga-donate__prefix" aria-hidden="true">Rs.</span>
+                                    <input class="ga-control @(amountInvalid ? "ga-control--invalid" : null)"
+                                           asp-for="Amount"
+                                           type="number"
+                                           inputmode="numeric"
+                                           min="@Model.MinAmountValue"
+                                           max="@Model.MaxAmountValue"
+                                           step="1"
+                                           required
+                                           aria-required="true"
+                                           aria-invalid="@(amountInvalid ? "true" : null)"
+                                           aria-describedby="@($"Amount-hint{(amountInvalid ? " Amount-error" : string.Empty)}")"
+                                           data-ga-amount-input />
+                                </span>
+                                <span class="ga-field-hint" id="Amount-hint">Between @Model.AmountLimitsLabel.</span>
+                                @if (amountInvalid)
+                                {
+                                    <span class="ga-field-error" id="Amount-error" asp-validation-for="Amount"></span>
+                                }
+                            </div>
+                        </section>
+
+                        <section class="ga-donate__section" aria-labelledby="donate-method">
+                            <h2 class="ga-donate__section-title" id="donate-method">
+                                <span class="ga-donate__step" aria-hidden="true">3</span>
+                                <span>Payment method</span>
+                            </h2>
+
+                            <fieldset class="ga-donate__methods">
+                                <legend class="ga-visually-hidden">Payment method</legend>
+
+                                <label class="ga-donate__method">
+                                    <input type="radio" name="PaymentMethod" id="PaymentMethodCredit" value="Credit"
+                                           checked="@creditChecked" data-ga-method />
+                                    <span class="ga-donate__method-card">
+                                        <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6">
+                                            <rect x="3" y="5" width="18" height="14" rx="2" />
+                                            <path d="M3 10h18" />
+                                        </svg>
+                                        <span>Credit card</span>
+                                    </span>
+                                </label>
+
+                                <label class="ga-donate__method">
+                                    <input type="radio" name="PaymentMethod" id="PaymentMethodDebit" value="Debit"
+                                           checked="@debitChecked" data-ga-method />
+                                    <span class="ga-donate__method-card">
+                                        <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6">
+                                            <rect x="3" y="5" width="18" height="14" rx="2" />
+                                            <path d="M3 10h18M7 15h4" />
+                                        </svg>
+                                        <span>Debit card</span>
+                                    </span>
+                                </label>
+                            </fieldset>
+
+                            @if (methodInvalid)
+                            {
+                                <span class="ga-field-error" asp-validation-for="PaymentMethod"></span>
+                            }
+                        </section>
+
+                        <section class="ga-donate__section" aria-labelledby="donate-card">
+                            <h2 class="ga-donate__section-title" id="donate-card">
+                                <span class="ga-donate__step" aria-hidden="true">4</span>
+                                <span>Card details</span>
+                            </h2>
+
+                            <partial name="_Alert" model='@(new AlertModel(
+                                AlertTone.Info,
+                                "This is a demo payment. No real money is charged and your card details are not stored.",
+                                Dismissible: false))' />
+
+                            <div class="ga-field">
+                                <label class="ga-label" asp-for="CardNumber">Card number <span class="ga-required" aria-hidden="true">*</span></label>
+                                <input class="ga-control @(cardNumberInvalid ? "ga-control--invalid" : null)"
+                                       asp-for="CardNumber"
+                                       type="text"
+                                       inputmode="numeric"
+                                       autocomplete="cc-number"
+                                       maxlength="23"
+                                       required
+                                       aria-required="true"
+                                       aria-invalid="@(cardNumberInvalid ? "true" : null)"
+                                       aria-describedby="@(cardNumberInvalid ? "CardNumber-error" : null)"
+                                       data-ga-card-number />
+                                @if (cardNumberInvalid)
+                                {
+                                    <span class="ga-field-error" id="CardNumber-error" asp-validation-for="CardNumber"></span>
+                                }
+                            </div>
+
+                            <div class="ga-field">
+                                <label class="ga-label" asp-for="CardholderName">Name on card <span class="ga-required" aria-hidden="true">*</span></label>
+                                <input class="ga-control @(cardholderInvalid ? "ga-control--invalid" : null)"
+                                       asp-for="CardholderName"
+                                       type="text"
+                                       autocomplete="cc-name"
+                                       maxlength="100"
+                                       required
+                                       aria-required="true"
+                                       aria-invalid="@(cardholderInvalid ? "true" : null)"
+                                       aria-describedby="@(cardholderInvalid ? "CardholderName-error" : null)" />
+                                @if (cardholderInvalid)
+                                {
+                                    <span class="ga-field-error" id="CardholderName-error" asp-validation-for="CardholderName"></span>
+                                }
+                            </div>
+
+                            <div class="ga-donate__row">
+                                <div class="ga-field">
+                                    <label class="ga-label" asp-for="Expiry">Expiry (MM/YY) <span class="ga-required" aria-hidden="true">*</span></label>
+                                    <input class="ga-control @(expiryInvalid ? "ga-control--invalid" : null)"
+                                           asp-for="Expiry"
+                                           type="text"
+                                           inputmode="numeric"
+                                           autocomplete="cc-exp"
+                                           maxlength="7"
+                                           placeholder="MM/YY"
+                                           required
+                                           aria-required="true"
+                                           aria-invalid="@(expiryInvalid ? "true" : null)"
+                                           aria-describedby="@(expiryInvalid ? "Expiry-error" : null)"
+                                           data-ga-expiry />
+                                    @if (expiryInvalid)
+                                    {
+                                        <span class="ga-field-error" id="Expiry-error" asp-validation-for="Expiry"></span>
+                                    }
+                                </div>
+
+                                <div class="ga-field">
+                                    <label class="ga-label" asp-for="Cvv">CVV <span class="ga-required" aria-hidden="true">*</span></label>
+                                    <input class="ga-control @(cvvInvalid ? "ga-control--invalid" : null)"
+                                           asp-for="Cvv"
+                                           type="password"
+                                           inputmode="numeric"
+                                           autocomplete="cc-csc"
+                                           maxlength="4"
+                                           required
+                                           aria-required="true"
+                                           aria-invalid="@(cvvInvalid ? "true" : null)"
+                                           aria-describedby="@($"Cvv-hint{(cvvInvalid ? " Cvv-error" : string.Empty)}")"
+                                           data-ga-cvv />
+                                    <span class="ga-field-hint" id="Cvv-hint">3 or 4 digits.</span>
+                                    @if (cvvInvalid)
+                                    {
+                                        <span class="ga-field-error" id="Cvv-error" asp-validation-for="Cvv"></span>
+                                    }
+                                </div>
+                            </div>
+
+                            <details class="ga-donate__testcards">
+                                <summary>Test card numbers</summary>
+                                <ul>
+                                    <li><strong>4242 4242 4242 4242</strong> — success</li>
+                                    <li><strong>4000 0000 0000 0002</strong> — payment fails</li>
+                                    <li><strong>4000 0000 0000 0010</strong> — payment pending</li>
+                                    <li>Any future expiry and any 3-digit CVV; any other valid card number succeeds.</li>
+                                </ul>
+                            </details>
+                        </section>
+
+                        <section class="ga-donate__section" aria-labelledby="donate-options">
+                            <h2 class="ga-donate__section-title" id="donate-options">
+                                <span class="ga-donate__step" aria-hidden="true">5</span>
+                                <span>Options</span>
+                            </h2>
+
+                            <div class="ga-donate__check">
+                                <input type="checkbox" asp-for="IsAnonymous" id="IsAnonymous" />
+                                <label class="ga-label" for="IsAnonymous">Make this donation anonymous</label>
+                            </div>
+                        </section>
+
+                        <button class="ga-btn ga-btn--donate ga-btn--lg ga-btn--pill ga-btn--block" type="submit" data-ga-submit>
+                            @Model.SubmitLabel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>

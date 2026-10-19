@@ -1,0 +1,92 @@
+/* Causes page (DESIGN 6.10). Token values only; the card shell, chips, progress bar, filter bar,
+   pagination, and empty state come from site.css and the shared partials. */
+
+.ga-causes {
+  padding-block: var(--space-7) var(--space-8);
+  background-color: var(--color-bg);
+}
+
+/* Category tiles: two columns on mobile and tablet, four on desktop (DESIGN 6.10). */
+.ga-cattiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+
+.ga-cattiles__tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-height: var(--size-touch-lg);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  text-decoration: none;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.ga-cattiles__tile:hover {
+  border-color: var(--color-primary);
+}
+
+.ga-cattiles__tile:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.ga-cattiles__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-7);
+  height: var(--space-7);
+  border-radius: var(--radius-pill);
+  color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-cattiles__name {
+  font-family: var(--font-heading);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-semibold);
+  color: var(--color-text);
+}
+
+.ga-cattiles__count {
+  font-size: var(--fs-caption);
+  color: var(--color-text-muted);
+}
+
+/* The selected tile is highlighted and carries aria-current, so the state is not colour-only. */
+.ga-cattiles__tile.is-selected {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-cattiles__tile.is-selected .ga-cattiles__name,
+.ga-cattiles__tile.is-selected .ga-cattiles__count {
+  color: var(--color-primary);
+}
+
+.ga-causes__filters {
+  margin-bottom: var(--space-6);
+}
+
+.ga-causes__grid {
+  margin-bottom: var(--space-7);
+}
+
+@media (min-width: 992px) {
+  .ga-cattiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ga-cattiles__tile {
+    transition: none;
+  }
+}

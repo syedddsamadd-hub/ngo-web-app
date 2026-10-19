@@ -1,0 +1,156 @@
+/* Donation result (DESIGN 6.12). A centered card about 560px wide; the measure follows the same
+   token-only approach as the account and message cards (half the container). Token values only. */
+
+.ga-result {
+  padding-block: var(--space-8);
+  background-color: var(--color-bg);
+}
+
+.ga-result__card {
+  max-width: calc(var(--container-max) / 2);
+  margin-inline: auto;
+  padding: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  text-align: center;
+  background-color: var(--color-surface);
+}
+
+.ga-result__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-icon-tile);
+  height: var(--size-icon-tile);
+  margin-bottom: var(--space-4);
+  border-radius: var(--radius-pill);
+}
+
+.ga-result__icon--success {
+  color: var(--color-on-dark);
+  background-color: var(--color-success);
+}
+
+.ga-result__icon--pending {
+  color: var(--color-on-dark);
+  background-color: var(--color-info);
+}
+
+.ga-result__icon--failed {
+  color: var(--color-on-dark);
+  background-color: var(--color-error);
+}
+
+.ga-result__title {
+  margin-bottom: var(--space-2);
+  font-size: var(--fs-2xl);
+}
+
+.ga-result__message,
+.ga-result__email {
+  margin-bottom: var(--space-4);
+  color: var(--color-text-muted);
+}
+
+.ga-result__receipt {
+  margin-block: var(--space-5);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  text-align: left;
+  background-color: var(--color-bg);
+}
+
+.ga-result__receipt-title {
+  margin-bottom: var(--space-3);
+  font-size: var(--fs-md);
+}
+
+.ga-result__rows {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.ga-result__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.ga-result__row dt {
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+}
+
+.ga-result__row dd {
+  margin: 0;
+  font-weight: var(--fw-medium);
+  color: var(--color-heading);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.ga-result__row a {
+  color: var(--color-primary-dark);
+}
+
+.ga-result__status {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+}
+
+.ga-result__status--success {
+  color: var(--color-success);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-result__status--pending {
+  color: var(--color-info);
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+}
+
+.ga-result__status--failed {
+  color: var(--color-error);
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+}
+
+.ga-result__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+.ga-result__demo {
+  margin-top: var(--space-4);
+  margin-bottom: 0;
+  font-size: var(--fs-caption);
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 767.98px) {
+  .ga-result {
+    padding-block: var(--space-6);
+  }
+
+  .ga-result__card {
+    padding: var(--space-5);
+  }
+
+  .ga-result__actions {
+    flex-direction: column;
+  }
+
+  .ga-result__actions .ga-btn {
+    width: 100%;
+  }
+}

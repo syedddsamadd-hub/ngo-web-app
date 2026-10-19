@@ -5,6 +5,7 @@ using E_project.Models;
 using E_project.Options;
 using E_project.Services;
 using E_project.Services.Email;
+using E_project.Services.RateLimiting;
 using E_project.ViewModels.Account;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -14,9 +15,10 @@ using Microsoft.Extensions.Options;
 namespace E_project.Controllers;
 
 /// <summary>
-/// Account pages (ARCHITECTURE Section 25.1): Register (P2-01) and the temporary Complete Profile
-/// stand-in. Login, password reset, Google sign-in, and the real Complete Profile step belong to
-/// P2-02 to P2-06. State-changing posts are protected by the global anti-forgery filter (P0-03).
+/// Account pages (ARCHITECTURE Section 25.1): Register (P2-01), Login (P2-02), Google sign-in
+/// (P2-03), Forgot Password (P2-04), Reset Password (P2-05), and Complete Profile (P2-06, the
+/// one-time step after the first local or Google sign-in). State-changing posts are protected by
+/// the global anti-forgery filter (P0-03).
 /// </summary>
 public class AccountController : Controller
 {
@@ -27,6 +29,7 @@ public class AccountController : Controller
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly SignInManager<ApplicationUser> _signInManager;
     private readonly IEmailService _emailService;
+    private readonly IRateLimitService _rateLimitService;
     private readonly AppOptions _appOptions;
     private readonly GoogleOptions _googleOptions;
     private readonly ILogger<AccountController> _logger;
@@ -35,6 +38,7 @@ public class AccountController : Controller
         UserManager<ApplicationUser> userManager,
         SignInManager<ApplicationUser> signInManager,
         IEmailService emailService,
+        IRateLimitService rateLimitService,
         IOptions<AppOptions> appOptions,
         IOptions<GoogleOptions> googleOptions,
         ILogger<AccountController> logger)
@@ -42,6 +46,7 @@ public class AccountController : Controller
         _userManager = userManager;
         _signInManager = signInManager;
         _emailService = emailService;
+        _rateLimitService = rateLimitService;
         _appOptions = appOptions.Value;
         _googleOptions = googleOptions.Value;
         _logger = logger;
@@ -150,6 +155,7 @@ public class AccountController : Controller
 
         ViewData["GoogleEnabled"] = _googleOptions.IsConfigured;
         ViewData["LoginError"] = TempData["LoginError"] as string;
+        ViewData["LoginNotice"] = TempData["LoginNotice"] as string;
 
         return View(new LoginViewModel
         {
@@ -213,6 +219,162 @@ public class AccountController : Controller
         {
             return Redirect(model.ReturnUrl);
         }
+
+        return RedirectToAction("Index", "Home");
+    }
+
+    /// <summary>
+    /// Forgot Password page (DESIGN 6.4). A signed-in visitor is sent Home, because password reset is
+    /// for people who cannot sign in. The success state is shown after the POST redirects back here.
+    /// </summary>
+    [HttpGet]
+    public IActionResult ForgotPassword()
+    {
+        if (User.Identity?.IsAuthenticated == true)
+        {
+            return RedirectToAction("Index", "Home");
+        }
+
+        ViewData["ResetLinkSentTo"] = TempData["ResetLinkSentTo"] as string;
+
+        return View(new ForgotPasswordViewModel());
+    }
+
+    /// <summary>
+    /// Requests a password reset link (ARCHITECTURE Section 25.5; DESIGN 6.4): the response is identical
+    /// whether or not the email belongs to an account, the approved per-email and per-IP limits apply,
+    /// and a blocked request neither sends mail nor changes the page.
+    /// </summary>
+    [HttpPost]
+    public async Task<IActionResult> ForgotPassword(ForgotPasswordViewModel model)
+    {
+        if (User.Identity?.IsAuthenticated == true)
+        {
+            return RedirectToAction("Index", "Home");
+        }
+
+        model.Email = model.Email?.Trim() ?? string.Empty;
+
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        // Per-email and per-IP limits together (ARCHITECTURE Section 29). A refused attempt must not
+        // reveal whether the address is registered, so it still shows the same success state below.
+        var limit = _rateLimitService.TryConsume(new[]
+        {
+            new RateLimitRequest(RateLimitPolicy.PasswordResetPerEmailAddress, model.Email),
+            new RateLimitRequest(
+                RateLimitPolicy.PasswordResetPerIpAddress,
+                HttpContext.Connection.RemoteIpAddress?.ToString())
+        });
+
+        if (!limit.Allowed)
+        {
+            // No address, IP, token, or link in the log (ARCHITECTURE Section 30).
+            _logger.LogInformation(
+                "A password reset request was not processed because the {Policy} limit was reached.",
+                limit.PolicyName);
+        }
+        else
+        {
+            var user = await _userManager.FindByEmailAsync(model.Email);
+
+            // An unknown address sends nothing; the page looks exactly the same either way.
+            if (user is not null)
+            {
+                await SendPasswordResetEmailAsync(user);
+            }
+        }
+
+        TempData["ResetLinkSentTo"] = model.Email;
+
+        return RedirectToAction(nameof(ForgotPassword));
+    }
+
+    /// <summary>
+    /// Reset Password page (DESIGN 6.4; ARCHITECTURE Section 25.5), reached from the emailed link. A
+    /// signed-in visitor is sent Home like the other account pages. A link with no token or an unknown
+    /// account shows the approved invalid-link state instead of a form.
+    /// </summary>
+    [HttpGet]
+    public async Task<IActionResult> ResetPassword(string? userId = null, string? token = null)
+    {
+        if (User.Identity?.IsAuthenticated == true)
+        {
+            return RedirectToAction("Index", "Home");
+        }
+
+        var user = string.IsNullOrWhiteSpace(userId) ? null : await _userManager.FindByIdAsync(userId);
+
+        if (user is null || string.IsNullOrWhiteSpace(token))
+        {
+            return ShowInvalidResetLink();
+        }
+
+        return View(new ResetPasswordViewModel
+        {
+            UserId = userId,
+            Token = token
+        });
+    }
+
+    /// <summary>
+    /// Sets the new password (ARCHITECTURE Section 25.5). Identity validates the token and its 5-minute
+    /// lifetime, and the security stamp change ends existing sessions and invalidates other reset
+    /// tokens. Success returns to Login with the approved success alert; an expired or tampered token
+    /// shows the approved invalid-link state. Tokens and passwords are never logged.
+    /// </summary>
+    [HttpPost]
+    public async Task<IActionResult> ResetPassword(ResetPasswordViewModel model)
+    {
+        if (User.Identity?.IsAuthenticated == true)
+        {
+            return RedirectToAction("Index", "Home");
+        }
+
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        var user = string.IsNullOrWhiteSpace(model.UserId) ? null : await _userManager.FindByIdAsync(model.UserId);
+
+        if (user is null || string.IsNullOrWhiteSpace(model.Token))
+        {
+            return ShowInvalidResetLink();
+        }
+
+        var result = await _userManager.ResetPasswordAsync(user, model.Token, model.Password);
+
+        if (result.Succeeded)
+        {
+            TempData["LoginNotice"] = "Your password has been reset. Please log in.";
+            return RedirectToAction(nameof(Login));
+        }
+
+        // The default provider reports an expired, tampered, or already-used token as InvalidToken
+        // (DESIGN 6.4's approved invalid-link state). Everything else is the password policy.
+        if (result.Errors.Any(error => error.Code == "InvalidToken"))
+        {
+            return ShowInvalidResetLink();
+        }
+
+        AddResetPasswordErrors(result);
+        return View(model);
+    }
+
+    /// <summary>
+    /// Signs the user out (P2-07; DESIGN 2.4 and 7.1). Logout is a POST carrying the global
+    /// anti-forgery token (RULES Section 8), so neither a link nor a cross-site GET can sign anyone
+    /// out. There is no confirmation dialog and no message (DESIGN 7.1): the navbar simply returns
+    /// to its guest state. A guest who posts here is already signed out and still goes Home.
+    /// </summary>
+    [HttpPost]
+    public async Task<IActionResult> Logout()
+    {
+        await _signInManager.SignOutAsync();
 
         return RedirectToAction("Index", "Home");
     }
@@ -343,14 +505,89 @@ public class AccountController : Controller
     }
 
     /// <summary>
-    /// Temporary stand-in for the Complete Profile step (P2-06). It exists so a new account is not
-    /// sent to a 404 after registration; P2-06 replaces it with the real form and rules.
+    /// Complete Profile page (DESIGN 6.4; PRD Section 8.1; ARCHITECTURE Section 25.3). It is shown
+    /// only while the profile is incomplete; a user who already saved it goes to the safe local
+    /// return URL or Home, so the step never appears twice. Any saved values are filled in, so a
+    /// retried save does not lose them.
     /// </summary>
     [Authorize]
     [HttpGet]
-    public IActionResult CompleteProfile()
+    public async Task<IActionResult> CompleteProfile(string? returnUrl = null)
     {
-        return View();
+        var user = await _userManager.GetUserAsync(User);
+        if (user is null)
+        {
+            return Challenge();
+        }
+
+        var safeReturnUrl = NormalizeReturnUrl(returnUrl);
+
+        if (user.ProfileCompletedAtUtc is not null)
+        {
+            return RedirectToSafeReturnUrl(safeReturnUrl);
+        }
+
+        return View(new CompleteProfileViewModel
+        {
+            PhoneNumber = user.PhoneNumber ?? string.Empty,
+            DateOfBirth = user.DateOfBirth,
+            Address = user.Address ?? string.Empty,
+            Profession = user.Profession,
+            ReturnUrl = safeReturnUrl
+        });
+    }
+
+    /// <summary>
+    /// Saves the required phone number and address and the optional date of birth and profession,
+    /// then marks the profile complete (ARCHITECTURE Section 25.3). The user is never shown this page
+    /// again; they continue to the safe return URL or Home (ARCHITECTURE Section 30).
+    /// </summary>
+    [Authorize]
+    [HttpPost]
+    public async Task<IActionResult> CompleteProfile(CompleteProfileViewModel model)
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user is null)
+        {
+            return Challenge();
+        }
+
+        model.ReturnUrl = NormalizeReturnUrl(model.ReturnUrl);
+
+        // A repeated POST after the profile is saved neither overwrites it nor shows the page again.
+        if (user.ProfileCompletedAtUtc is not null)
+        {
+            return RedirectToSafeReturnUrl(model.ReturnUrl);
+        }
+
+        model.PhoneNumber = model.PhoneNumber?.Trim() ?? string.Empty;
+        model.Address = model.Address?.Trim() ?? string.Empty;
+        model.Profession = string.IsNullOrWhiteSpace(model.Profession) ? null : model.Profession.Trim();
+
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        user.PhoneNumber = model.PhoneNumber;
+        user.Address = model.Address;
+        user.DateOfBirth = model.DateOfBirth;
+        user.Profession = model.Profession;
+        user.ProfileCompletedAtUtc = DateTimeOffset.UtcNow;
+
+        var result = await _userManager.UpdateAsync(user);
+        if (!result.Succeeded)
+        {
+            // Codes only: the profile fields and the address never reach the log (ARCHITECTURE 30).
+            _logger.LogError(
+                "The profile could not be saved: {ErrorCodes}.",
+                string.Join(", ", result.Errors.Select(error => error.Code)));
+
+            ModelState.AddModelError(string.Empty, "We could not save your profile. Please try again.");
+            return View(model);
+        }
+
+        return RedirectToSafeReturnUrl(model.ReturnUrl);
     }
 
     /// <summary>Keeps a return URL only when it is local (ARCHITECTURE Section 30).</summary>
@@ -374,6 +611,12 @@ public class AccountController : Controller
                 : RedirectToAction(nameof(CompleteProfile), new { returnUrl });
         }
 
+        return RedirectToSafeReturnUrl(returnUrl);
+    }
+
+    /// <summary>Follows an already-normalized local return URL, or goes Home.</summary>
+    private IActionResult RedirectToSafeReturnUrl(string? returnUrl)
+    {
         return string.IsNullOrEmpty(returnUrl) ? RedirectToAction("Index", "Home") : Redirect(returnUrl);
     }
 
@@ -419,6 +662,81 @@ public class AccountController : Controller
         {
             // No address, password, or token in the log (ARCHITECTURE Section 30).
             _logger.LogWarning("The welcome email was not sent for a new registration.");
+        }
+    }
+
+    /// <summary>
+    /// Sends the password reset email (ARCHITECTURE Section 25.5; DESIGN 6.4). The token comes from the
+    /// default Identity provider, whose lifetime is set once to 5 minutes in <c>Program.cs</c>; the link
+    /// is built from the configured public base URL, never from the request host. The token and the
+    /// link are never logged.
+    /// </summary>
+    private async Task SendPasswordResetEmailAsync(ApplicationUser user)
+    {
+        if (string.IsNullOrWhiteSpace(user.Email))
+        {
+            return;
+        }
+
+        var baseUrl = _appOptions.PublicBaseUrl.TrimEnd('/');
+        if (baseUrl.Length == 0)
+        {
+            _logger.LogWarning(
+                "The password reset email was not sent because App:PublicBaseUrl is not set.");
+            return;
+        }
+
+        var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+        var link = $"{baseUrl}/Account/ResetPassword"
+            + $"?userId={Uri.EscapeDataString(user.Id)}"
+            + $"&token={Uri.EscapeDataString(token)}";
+
+        var message = new EmailMessage
+        {
+            ToEmail = user.Email,
+            ToName = user.FullName,
+            Subject = "Reset your Give-AID password",
+            Heading = "Reset your password",
+            Paragraphs = new[]
+            {
+                "We received a request to reset the password for your Give-AID account.",
+                "Use the button below to choose a new password."
+            },
+            Action = new EmailAction("Reset your password", link),
+            Note = "This link is valid for 5 minutes. If you did not request a password reset, "
+                + "you can ignore this email."
+        };
+
+        if (!await _emailService.SendAsync(message))
+        {
+            _logger.LogWarning("The password reset email was not sent.");
+        }
+    }
+
+    /// <summary>
+    /// The approved invalid or expired link state (DESIGN 6.4): the form is replaced by the error alert
+    /// and a link to request a new one. The submitted token is not kept or shown again.
+    /// </summary>
+    private IActionResult ShowInvalidResetLink()
+    {
+        ViewData["ResetLinkInvalid"] = true;
+
+        return View("ResetPassword", new ResetPasswordViewModel());
+    }
+
+    /// <summary>Attaches Identity's password-policy messages to the new-password field.</summary>
+    private void AddResetPasswordErrors(IdentityResult result)
+    {
+        foreach (var error in result.Errors)
+        {
+            var field = error.Code switch
+            {
+                "PasswordTooShort" or "PasswordRequiresNonAlphanumeric" or "PasswordRequiresDigit"
+                    or "PasswordRequiresLower" or "PasswordRequiresUpper" => nameof(ResetPasswordViewModel.Password),
+                _ => string.Empty
+            };
+
+            ModelState.AddModelError(field, error.Description);
         }
     }
 

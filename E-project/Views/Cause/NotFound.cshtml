@@ -1,0 +1,18 @@
+@*
+    The Cause Details state for a missing, deactivated, or inactive-NGO cause (DESIGN 6.11: "Cause not
+    found" with a link to the Causes page). The action returns it with HTTP 404, so a direct URL and a
+    search engine see the same state. It reuses the shared message card of the system and newsletter pages.
+*@
+@{
+    ViewData["Title"] = "Cause not found";
+}
+
+<div class="ga-message">
+    <div class="ga-message-card">
+        <h1 class="ga-cause__notfound-title">Cause not found</h1>
+
+        <div class="ga-message-card__actions">
+            <a class="ga-btn ga-btn--primary ga-btn--lg ga-btn--pill" asp-controller="Cause" asp-action="Index">Causes</a>
+        </div>
+    </div>
+</div>

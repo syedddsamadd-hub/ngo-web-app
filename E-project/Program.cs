@@ -25,6 +25,11 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
     .AddEntityFrameworkStores<AppDbContext>()
     .AddDefaultTokenProviders();
 
+// Password reset links are valid for 5 minutes (PRD Section 8.1; ARCHITECTURE Section 25.5). The
+// lifetime is set once, on the default token provider registered above.
+builder.Services.Configure<DataProtectionTokenProviderOptions>(options =>
+    options.TokenLifespan = TimeSpan.FromMinutes(5));
+
 builder.Services.AddAuthorization();
 
 // Google sign-in (ARCHITECTURE Section 25.6). The scheme is registered only when both secrets are
@@ -94,6 +99,16 @@ builder.Services.AddScoped<IFileService, FileService>();
 // One source for the public contact details shown by the navbar and the footer (DESIGN Sections 2.4
 // and 2.5); the Admin edits the single SiteContact record (DESIGN Section 8.9).
 builder.Services.AddScoped<ISiteContactService, SiteContactService>();
+
+// Public cause queries for the Causes page (P3-01; ARCHITECTURE 27).
+builder.Services.AddScoped<ICauseService, CauseService>();
+
+// Public NGO listing (P3-04; DESIGN 6.6; ARCHITECTURE 27). Only active NGOs and computed figures.
+builder.Services.AddScoped<INgoService, NgoService>();
+
+// The dummy donation flow (P3-03; ARCHITECTURE 14; RULES 15). The service owns the demo card rules and
+// never stores card data.
+builder.Services.AddScoped<IDonationService, DonationService>();
 
 // Form submission limits (ARCHITECTURE Section 29). Counters are held in memory and expire with their
 // window, so no IP address or email address is written to the database.
@@ -170,16 +185,18 @@ app.Logger.LogInformation(
 
 // Log the resolved Identity policy (non-secret) so the configured policy can be verified.
 var identityOptions = app.Services.GetRequiredService<IOptions<IdentityOptions>>().Value;
+var tokenProviderOptions = app.Services.GetRequiredService<IOptions<DataProtectionTokenProviderOptions>>().Value;
 
 app.Logger.LogInformation(
-    "Identity policy: PasswordLength={PasswordLength}; RequireUppercase={RequireUppercase}; RequireLowercase={RequireLowercase}; RequireDigit={RequireDigit}; RequireNonAlphanumeric={RequireNonAlphanumeric}; LockoutMaxAttempts={LockoutMaxAttempts}; LockoutMinutes={LockoutMinutes}",
+    "Identity policy: PasswordLength={PasswordLength}; RequireUppercase={RequireUppercase}; RequireLowercase={RequireLowercase}; RequireDigit={RequireDigit}; RequireNonAlphanumeric={RequireNonAlphanumeric}; LockoutMaxAttempts={LockoutMaxAttempts}; LockoutMinutes={LockoutMinutes}; ResetTokenMinutes={ResetTokenMinutes}",
     identityOptions.Password.RequiredLength,
     identityOptions.Password.RequireUppercase,
     identityOptions.Password.RequireLowercase,
     identityOptions.Password.RequireDigit,
     identityOptions.Password.RequireNonAlphanumeric,
     identityOptions.Lockout.MaxFailedAccessAttempts,
-    identityOptions.Lockout.DefaultLockoutTimeSpan.TotalMinutes);
+    identityOptions.Lockout.DefaultLockoutTimeSpan.TotalMinutes,
+    tokenProviderOptions.TokenLifespan.TotalMinutes);
 
 // Idempotent seed data (ARCHITECTURE Sections 8 and 28.5): roles, the seeded Admin, the cause and
 // programme categories, the single DonationSetting and SiteContact records, and the ContentPage

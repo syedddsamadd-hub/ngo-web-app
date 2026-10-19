@@ -419,6 +419,140 @@ textarea.ga-control {
   }
 }
 
+/* Navbar menu links, dropdown panels, and mobile links (DESIGN 2.4; TASKS P1-04).
+   Every class below sits on an element the tag helpers render (the menu anchors,
+   the About Us panel items, the account links in the user menu, the Logout form
+   buttons, the mobile links and sublinks, and the compact Donate Now pill), so a
+   view-scoped stylesheet can never reach them (dotnet/aspnetcore#41507). They
+   live here for the same reason as the logo above; the panel and menu containers
+   are plain elements and stay in _Navbar.cshtml.css. Moved on 20 Oct 2026. */
+
+.ga-menu__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--size-touch-lg);
+  padding-inline: var(--space-2);
+  border: 0;
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
+  color: var(--color-text-muted);
+  background-color: transparent;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.ga-menu__link:hover,
+.ga-menu__link:focus-visible {
+  color: var(--color-primary);
+}
+
+.ga-menu__link[aria-current="page"] {
+  color: var(--color-primary);
+  font-weight: var(--fw-medium);
+  text-decoration-line: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: var(--space-1);
+}
+
+/* About Us panel items (DESIGN 2.4): the seven links. */
+.ga-panel__item {
+  display: block;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+}
+
+.ga-panel__item:hover,
+.ga-panel__item:focus-visible {
+  background-color: var(--color-primary-soft);
+}
+
+.ga-panel__item-title {
+  display: block;
+  font-size: var(--fs-base);
+  font-weight: var(--fw-medium);
+  color: var(--color-heading);
+}
+
+.ga-panel__item:hover .ga-panel__item-title {
+  color: var(--color-primary);
+}
+
+.ga-panel__item-text {
+  display: block;
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+}
+
+/* Signed-in user menu (DESIGN 2.4 and 7.1) and its Logout button. */
+.ga-panel__list a,
+.ga-panel__link-button {
+  display: block;
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
+  text-align: left;
+  color: var(--color-text);
+  background-color: transparent;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ga-panel__list a:hover,
+.ga-panel__link-button:hover {
+  color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+}
+
+/* Compact row Donate Now pill (DESIGN 2.4). */
+.ga-btn--compact {
+  padding-inline: var(--space-4);
+  font-size: var(--fs-small);
+}
+
+/* Mobile panel links and the About Us sublinks (DESIGN 2.4): each row at least
+   --size-touch-lg high so the panel is usable with touch. */
+.ga-mobile__link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: var(--size-touch-lg);
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
+  text-align: left;
+  color: var(--color-text);
+  background-color: transparent;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.ga-mobile__link:hover,
+.ga-mobile__link[aria-current="page"] {
+  color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-mobile__sublink {
+  display: block;
+  min-height: var(--size-touch);
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+
+.ga-mobile__sublink:hover {
+  color: var(--color-primary);
+}
+
 /* --- 9. Shared card components (DESIGN 9.10) -----------------------------
    The card shell, chips, progress bar, and card grids reused by the NGO Card,
    Cause Card, Programme tile and card, and Story card (TASKS P1-07). These are

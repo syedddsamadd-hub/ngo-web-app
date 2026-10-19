@@ -304,3 +304,211 @@
         }
     });
 })();
+
+// Donation page (DESIGN 6.12, TASKS P3-03): the quick amount buttons, the live total and submit label, the
+// card formatting, the no-cause category filter, and the collapsed summary on mobile. Progressive: with
+// no JavaScript the amount is typed in the field, the card is validated on the server, and the summary
+// stays expanded.
+(function () {
+    "use strict";
+
+    Array.prototype.forEach.call(document.querySelectorAll("[data-ga-donation]"), function (form) {
+        var amountInput = form.querySelector("[data-ga-amount-input]");
+        var presets = Array.prototype.slice.call(form.querySelectorAll("[data-ga-amount]"));
+        var submit = form.querySelector("[data-ga-submit]");
+        var totals = document.querySelectorAll("[data-ga-total]");
+        var summaryAmount = document.querySelector("[data-ga-summary-amount]");
+
+        var formatMoney = function (value) {
+            return "Rs. " + Math.round(value).toLocaleString("en-US");
+        };
+
+        var syncAmount = function () {
+            var value = amountInput ? Math.round(Number(amountInput.value)) : 0;
+            var valid = isFinite(value) && value > 0;
+            var text = formatMoney(valid ? value : 0);
+
+            if (submit) {
+                submit.textContent = valid ? "Donate " + text : "Donate";
+            }
+
+            Array.prototype.forEach.call(totals, function (node) {
+                node.textContent = text;
+            });
+
+            if (summaryAmount) {
+                summaryAmount.textContent = text;
+            }
+
+            presets.forEach(function (preset) {
+                var selected = valid
+                    && Math.round(Number(preset.getAttribute("data-ga-amount"))) === value;
+                preset.classList.toggle("is-selected", selected);
+                preset.setAttribute("aria-pressed", selected ? "true" : "false");
+            });
+        };
+
+        presets.forEach(function (preset) {
+            preset.addEventListener("click", function () {
+                if (!amountInput) {
+                    return;
+                }
+
+                amountInput.value = preset.getAttribute("data-ga-amount");
+                syncAmount();
+            });
+        });
+
+        if (amountInput) {
+            amountInput.addEventListener("input", syncAmount);
+        }
+
+        syncAmount();
+
+        // Card number: digits only, grouped in fours.
+        var card = form.querySelector("[data-ga-card-number]");
+        if (card) {
+            card.addEventListener("input", function () {
+                var digits = card.value.replace(/\D/g, "").slice(0, 19);
+                card.value = digits.replace(/(.{4})/g, "$1 ").trim();
+            });
+        }
+
+        // Expiry: digits only, with the slash after the month.
+        var expiry = form.querySelector("[data-ga-expiry]");
+        if (expiry) {
+            expiry.addEventListener("input", function () {
+                var digits = expiry.value.replace(/\D/g, "").slice(0, 4);
+                expiry.value = digits.length > 2
+                    ? digits.slice(0, 2) + "/" + digits.slice(2)
+                    : digits;
+            });
+        }
+
+        // CVV: digits only.
+        var cvv = form.querySelector("[data-ga-cvv]");
+        if (cvv) {
+            cvv.addEventListener("input", function () {
+                cvv.value = cvv.value.replace(/\D/g, "").slice(0, 4);
+            });
+        }
+
+        // No-cause mode: the category select narrows the cause options. Every cause stays available
+        // without JavaScript, because the server only ever trusts the posted cause id.
+        var category = form.querySelector("[data-ga-category]");
+        var causeSelect = form.querySelector("[data-ga-cause-select]");
+        var summaryCause = document.querySelector("[data-ga-summary-cause]");
+        var summaryNgo = document.querySelector("[data-ga-summary-ngo]");
+
+        if (category && causeSelect) {
+            var causeOptions = Array.prototype.slice.call(
+                causeSelect.querySelectorAll("option[data-category]"));
+
+            category.addEventListener("change", function () {
+                var wanted = category.value;
+                causeOptions.forEach(function (option) {
+                    var matches = !wanted || option.getAttribute("data-category") === wanted;
+                    option.hidden = !matches;
+                    option.disabled = !matches;
+                });
+                causeSelect.value = "";
+            });
+        }
+
+        if (causeSelect && summaryCause) {
+            causeSelect.addEventListener("change", function () {
+                var option = causeSelect.options[causeSelect.selectedIndex];
+                var chosen = causeSelect.value && option;
+                summaryCause.textContent = chosen ? option.getAttribute("data-name") : "No cause selected";
+                if (summaryNgo) {
+                    summaryNgo.textContent = chosen ? option.getAttribute("data-ngo") : "Choose a cause to continue";
+                }
+            });
+        }
+
+        // The summary is a collapsed panel on mobile and a plain sticky card on desktop (DESIGN 6.12).
+        var summary = document.querySelector("[data-ga-summary]");
+        if (summary) {
+            var compact = window.matchMedia("(max-width: 991.98px)");
+            var syncSummary = function () {
+                if (compact.matches) {
+                    summary.removeAttribute("open");
+                } else {
+                    summary.setAttribute("open", "");
+                }
+            };
+
+            syncSummary();
+
+            if (compact.addEventListener) {
+                compact.addEventListener("change", syncSummary);
+            } else if (compact.addListener) {
+                compact.addListener(syncSummary);
+            }
+        }
+    });
+})();
+
+// Cause Details amount control (DESIGN 6.11, TASKS P3-02). The preset pills and the custom amount field
+// only rewrite the donate link's amount and label, so the page still works without JavaScript: the link
+// then opens the donation page with the first preset, exactly as the server rendered it.
+(function () {
+    "use strict";
+
+    Array.prototype.forEach.call(document.querySelectorAll("[data-ga-amount-picker]"), function (picker) {
+        var link = picker.querySelector("[data-ga-donate]");
+        var custom = picker.querySelector("[data-ga-custom-amount]");
+        var presets = Array.prototype.slice.call(picker.querySelectorAll("[data-ga-preset]"));
+        if (!link) {
+            return;
+        }
+
+        // The base is the donation URL with only the cause attached; the amount is appended below.
+        var base = link.getAttribute("data-ga-donate-base") || "";
+        var fallback = presets.length > 0 ? presets[0] : null;
+
+        var formatMoney = function (amount) {
+            return "Rs. " + Math.round(amount).toLocaleString("en-US");
+        };
+
+        var apply = function (amount) {
+            var value = Math.round(Number(amount));
+
+            if (!isFinite(value) || value <= 0) {
+                link.textContent = "Donate";
+                link.setAttribute("href", base);
+                return;
+            }
+
+            link.textContent = "Donate " + formatMoney(value);
+            link.setAttribute("href", base + (base.indexOf("?") >= 0 ? "&" : "?") + "amount=" + value);
+        };
+
+        presets.forEach(function (preset) {
+            preset.addEventListener("change", function () {
+                if (!preset.checked) {
+                    return;
+                }
+                if (custom) {
+                    custom.value = "";
+                }
+                apply(preset.value);
+            });
+        });
+
+        if (custom) {
+            custom.addEventListener("input", function () {
+                if (custom.value) {
+                    // A typed amount wins over the pills; clearing it returns to the first preset.
+                    presets.forEach(function (preset) {
+                        preset.checked = false;
+                    });
+                } else if (fallback) {
+                    fallback.checked = true;
+                }
+
+                apply(custom.value || (fallback ? fallback.value : 0));
+            });
+        }
+    });
+})();

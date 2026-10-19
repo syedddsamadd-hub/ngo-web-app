@@ -1,0 +1,101 @@
+@model E_project.ViewModels.Donations.DonationResultViewModel
+@using E_project.Models
+@*
+    Donation result (DESIGN 6.12; PRD Section 9): one centered card for success, failed, or pending, with
+    the receipt and the approved actions. Success and pending are announced politely (role="status"); a
+    failed payment uses role="alert". No card value is ever echoed back.
+*@
+@{
+    ViewData["Title"] = Model.DocumentTitle;
+
+    var isFailed = Model.Status == DonationStatus.Failed;
+    var isPending = Model.Status == DonationStatus.Pending;
+}
+
+<section class="ga-result">
+    <div class="ga-container">
+        <div class="ga-result__card" role="@(isFailed ? "alert" : "status")">
+
+            <span class="ga-result__icon ga-result__icon--@(Model.Status.ToString().ToLowerInvariant())" aria-hidden="true">
+                @if (Model.Status == DonationStatus.Success)
+                {
+                    <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 6L9 17l-5-5" />
+                    </svg>
+                }
+                else if (isPending)
+                {
+                    <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M12 7v5l3 2" />
+                    </svg>
+                }
+                else
+                {
+                    <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M15 9l-6 6M9 9l6 6" />
+                    </svg>
+                }
+            </span>
+
+            <h1 class="ga-result__title">@Model.Heading</h1>
+
+            @if (!string.IsNullOrWhiteSpace(Model.Message))
+            {
+                <p class="ga-result__message">@Model.Message</p>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(Model.ConfirmationEmail))
+            {
+                <p class="ga-result__email">A confirmation has been sent to @Model.ConfirmationEmail.</p>
+            }
+
+            <div class="ga-result__receipt">
+                <h2 class="ga-result__receipt-title">Receipt</h2>
+                <dl class="ga-result__rows">
+                    <div class="ga-result__row">
+                        <dt>Reference</dt>
+                        <dd>@Model.Reference</dd>
+                    </div>
+                    <div class="ga-result__row">
+                        <dt>Date and time</dt>
+                        <dd>@Model.CreatedAtLabel</dd>
+                    </div>
+                    <div class="ga-result__row">
+                        <dt>Cause</dt>
+                        <dd><a href="@Model.CauseUrl">@Model.CauseName</a></dd>
+                    </div>
+                    <div class="ga-result__row">
+                        <dt>NGO</dt>
+                        <dd><a href="@Model.NgoUrl">@Model.NgoName</a></dd>
+                    </div>
+                    <div class="ga-result__row">
+                        <dt>Amount</dt>
+                        <dd>@Model.AmountLabel</dd>
+                    </div>
+                    <div class="ga-result__row">
+                        <dt>Payment method</dt>
+                        <dd>@Model.PaymentMethodLabel</dd>
+                    </div>
+                    <div class="ga-result__row">
+                        <dt>Status</dt>
+                        <dd>
+                            <span class="ga-result__status ga-result__status--@(Model.Status.ToString().ToLowerInvariant())">@Model.StatusLabel</span>
+                        </dd>
+                    </div>
+                </dl>
+            </div>
+
+            <div class="ga-result__actions">
+                <a class="ga-btn ga-btn--primary ga-btn--lg ga-btn--pill" href="@Model.PrimaryActionUrl">@Model.PrimaryActionLabel</a>
+                @if (!string.IsNullOrWhiteSpace(Model.SecondaryActionLabel) && !string.IsNullOrWhiteSpace(Model.SecondaryActionUrl))
+                {
+                    <a class="ga-btn ga-btn--outline ga-btn--lg ga-btn--pill" href="@Model.SecondaryActionUrl">@Model.SecondaryActionLabel</a>
+                }
+            </div>
+
+            <p class="ga-result__demo">This is a demo payment. No real money was charged.</p>
+        </div>
+    </div>
+</section>

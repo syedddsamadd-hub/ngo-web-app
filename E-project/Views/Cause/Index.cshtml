@@ -1,0 +1,59 @@
+@model E_project.ViewModels.Causes.CauseListViewModel
+@*
+    Causes page (DESIGN 6.10): page header, category tiles, filter bar, Cause Cards (9 per page), and
+    pagination or the empty state. It is a normal GET page: every control works without JavaScript and the
+    controller supplies every URL. Tile icons are one shared heart for now, because DESIGN 6.10 names an
+    icon per category but no icon set is approved yet (see TASKS Section 4).
+*@
+@{
+    ViewData["Title"] = "Causes";
+}
+
+<partial name="_PageHeader" model="Model.Header" />
+
+<section class="ga-causes">
+    <div class="ga-container">
+
+        <nav class="ga-cattiles" aria-label="Cause categories">
+            @foreach (var tile in Model.CategoryTiles.Prepend(Model.AllTile))
+            {
+                <a class="ga-cattiles__tile@(tile.IsSelected ? " is-selected" : null)"
+                   href="@tile.Url"
+                   aria-current="@(tile.IsSelected ? "true" : null)">
+                    <span class="ga-cattiles__icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M12 20s-7-4.35-7-9a4 4 0 017-2.65A4 4 0 0119 11c0 4.65-7 9-7 9z" />
+                        </svg>
+                    </span>
+                    <span class="ga-cattiles__name">@tile.Name</span>
+                    <span class="ga-cattiles__count">
+                        @tile.Count<span class="ga-visually-hidden"> causes</span>
+                    </span>
+                </a>
+            }
+        </nav>
+
+        <div class="ga-causes__filters">
+            <partial name="_FilterBar" model="Model.Filters" />
+        </div>
+
+        @if (Model.EmptyState is not null)
+        {
+            <partial name="_EmptyState" model="Model.EmptyState" />
+        }
+        else
+        {
+            <div class="ga-card-grid ga-causes__grid">
+                @foreach (var cause in Model.Causes)
+                {
+                    <partial name="_CauseCard" model="cause" />
+                }
+            </div>
+
+            @if (Model.Pagination is not null)
+            {
+                <partial name="_Pagination" model="Model.Pagination" />
+            }
+        }
+    </div>
+</section>

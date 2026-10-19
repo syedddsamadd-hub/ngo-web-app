@@ -31,6 +31,12 @@
                 <partial name="_Alert" model="@(new AlertModel(AlertTone.Error, loginError!, Dismissible: false))" />
             }
 
+            @* Shown after a successful password reset (DESIGN 6.4: "Your password has been reset. Please log in."). *@
+            @if (ViewData["LoginNotice"] is string loginNotice && !string.IsNullOrEmpty(loginNotice))
+            {
+                <partial name="_Alert" model="@(new AlertModel(AlertTone.Success, loginNotice, Dismissible: false))" />
+            }
+
             @if (fieldErrors.Count > 0)
             {
                 <div class="ga-error-summary" role="alert" tabindex="-1" autofocus>

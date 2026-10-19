@@ -1,0 +1,194 @@
+@model E_project.ViewModels.Causes.CauseDetailsViewModel
+@*
+    Cause Details (DESIGN 6.11): breadcrumb and title block, the story and progress in the main column,
+    the sticky donate card in the aside (first under the title block on mobile), and three related Cause
+    Cards. Every number and URL comes from the controller; the amount control in site.js only rewrites the
+    donate link, so the page still works without JavaScript (it opens with the first preset).
+*@
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<div class="ga-cause">
+    <div class="ga-container">
+        <partial name="_Breadcrumb" model="Model.Breadcrumbs" />
+
+        <header class="ga-cause__head">
+            <span class="ga-chip">@Model.CategoryName</span>
+            <h1 class="ga-cause__title">@Model.Name</h1>
+
+            <a class="ga-cause__ngo-link" href="@Model.NgoUrl">
+                @if (!string.IsNullOrWhiteSpace(Model.NgoLogoUrl))
+                {
+                    <img class="ga-cause__ngo-logo" src="@Model.NgoLogoUrl" alt="" loading="lazy" />
+                }
+                else
+                {
+                    <span class="ga-cause__ngo-initials" aria-hidden="true">@Model.NgoInitials</span>
+                }
+                <span class="ga-cause__ngo-name">@Model.NgoName</span>
+                @if (!string.IsNullOrWhiteSpace(Model.NgoCity))
+                {
+                    <span class="ga-cause__ngo-city">@Model.NgoCity</span>
+                }
+            </a>
+        </header>
+
+        <div class="ga-cause__layout">
+
+            <aside class="ga-cause__aside">
+                <div class="ga-card ga-cause__donate"
+                     data-ga-amount-picker
+                     data-ga-default-amount="@Model.DefaultAmount">
+                    <h2 class="ga-cause__donate-title">Donate to this cause</h2>
+
+                    @if (Model.Presets.Count > 0)
+                    {
+                        <fieldset class="ga-cause__presets">
+                            <legend class="ga-label">Choose an amount</legend>
+                            <div class="ga-cause__preset-list">
+                                @foreach (var preset in Model.Presets)
+                                {
+                                    <label class="ga-cause__preset">
+                                        <input type="radio"
+                                               name="cause-amount"
+                                               value="@preset.Amount"
+                                               checked="@preset.IsSelected"
+                                               data-ga-preset />
+                                        <span>@preset.Label</span>
+                                    </label>
+                                }
+                            </div>
+                        </fieldset>
+                    }
+
+                    <div class="ga-field ga-cause__custom">
+                        <label class="ga-label" for="custom-amount">Custom amount</label>
+                        <span class="ga-cause__amount-field">
+                            <span class="ga-cause__amount-prefix" aria-hidden="true">Rs.</span>
+                            <input class="ga-control"
+                                   id="custom-amount"
+                                   type="number"
+                                   inputmode="numeric"
+                                   min="1"
+                                   step="1"
+                                   placeholder="Enter an amount"
+                                   data-ga-custom-amount />
+                        </span>
+                    </div>
+
+                    <a class="ga-btn ga-btn--donate ga-btn--pill ga-btn--block ga-cause__donate-action"
+                       href="@Model.DonateUrl"
+                       data-ga-donate
+                       data-ga-donate-base="@Model.DonateUrlBase">@Model.DonateLabel</a>
+
+                    <p class="ga-cause__demo-note">This is a demo payment. No real money is charged.</p>
+                </div>
+            </aside>
+
+            <div class="ga-cause__main">
+
+                <div class="ga-cause__media">
+                    @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+                    {
+                        <img class="ga-cause__image" src="@Model.ImageUrl" alt="" loading="lazy" />
+                    }
+                    else
+                    {
+                        <span class="ga-cause__image-empty" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M12 20s-7-4.35-7-9a4 4 0 017-2.65A4 4 0 0119 11c0 4.65-7 9-7 9z" />
+                            </svg>
+                        </span>
+                    }
+                </div>
+
+                <div class="ga-card ga-cause__progress">
+                    <div class="ga-cause__amounts">
+                        <span class="ga-cause__amount">
+                            <strong>@Money.Format(Model.RaisedAmount)</strong>
+                            <span>Raised</span>
+                        </span>
+                        <span class="ga-cause__amount ga-cause__amount--goal">
+                            <strong>@Money.Format(Model.GoalAmount)</strong>
+                            <span>Goal</span>
+                        </span>
+                    </div>
+
+                    <div class="ga-progress">
+                        <progress class="ga-progress__bar"
+                                  max="100"
+                                  value="@Model.Percent"
+                                  aria-label="@Model.ProgressLabel">@Model.Percent%</progress>
+
+                        @if (Model.ShowPercentInside)
+                        {
+                            <span class="ga-progress__value ga-progress__value--inside" aria-hidden="true">@Model.Percent%</span>
+                        }
+                        else
+                        {
+                            <span class="ga-progress__value ga-progress__value--outside" aria-hidden="true">@Model.Percent%</span>
+                        }
+                    </div>
+
+                    @if (Model.DonationCount > 0)
+                    {
+                        <p class="ga-cause__donations">@Model.DonationCountLabel</p>
+                    }
+                </div>
+
+                <section class="ga-cause__section">
+                    <h2 class="ga-cause__section-title">About this cause</h2>
+                    <p class="ga-cause__text">@Model.Description</p>
+                </section>
+
+                @if (Model.HowItHelps.Count > 0)
+                {
+                    <section class="ga-cause__section">
+                        <h2 class="ga-cause__section-title">How your donation helps</h2>
+                        <ul class="ga-cause__helps">
+                            @foreach (var point in Model.HowItHelps)
+                            {
+                                <li>@point</li>
+                            }
+                        </ul>
+                    </section>
+                }
+
+                <div class="ga-card ga-cause__ngo-card">
+                    @if (!string.IsNullOrWhiteSpace(Model.NgoLogoUrl))
+                    {
+                        <img class="ga-cause__ngo-card-logo" src="@Model.NgoLogoUrl" alt="" loading="lazy" />
+                    }
+                    else
+                    {
+                        <span class="ga-cause__ngo-card-initials" aria-hidden="true">@Model.NgoInitials</span>
+                    }
+
+                    <span class="ga-cause__ngo-card-details">
+                        <span class="ga-cause__ngo-card-name">@Model.NgoName</span>
+                        @if (!string.IsNullOrWhiteSpace(Model.NgoCity))
+                        {
+                            <span class="ga-cause__ngo-card-city">@Model.NgoCity</span>
+                        }
+                    </span>
+
+                    <a class="ga-btn ga-btn--outline ga-btn--pill ga-cause__ngo-card-action" href="@Model.NgoUrl">View NGO</a>
+                </div>
+            </div>
+        </div>
+
+        @if (Model.RelatedCauses.Count > 0)
+        {
+            <section class="ga-cause__related">
+                <h2 class="ga-cause__section-title">More causes you may like</h2>
+                <div class="ga-card-grid">
+                    @foreach (var cause in Model.RelatedCauses)
+                    {
+                        <partial name="_CauseCard" model="cause" />
+                    }
+                </div>
+            </section>
+        }
+    </div>
+</div>

@@ -81,33 +81,9 @@
   position: relative;
 }
 
-.ga-menu__link {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  min-height: var(--size-touch-lg);
-  padding-inline: var(--space-2);
-  border: 0;
-  font-family: var(--font-body);
-  font-size: var(--fs-base);
-  color: var(--color-text-muted);
-  background-color: transparent;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.ga-menu__link:hover,
-.ga-menu__link:focus-visible {
-  color: var(--color-primary);
-}
-
-.ga-menu__link[aria-current="page"] {
-  color: var(--color-primary);
-  font-weight: var(--fw-medium);
-  text-decoration-line: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: var(--space-1);
-}
+/* Menu links are rendered by the anchor tag helper, so their styles live in
+   wwwroot/css/site.css (Section 8) - the same reason the logo moved there.
+   The list, item, and chevron below are plain elements and stay scoped. */
 
 .ga-menu__chevron {
   transition: transform var(--transition-fast);
@@ -164,34 +140,8 @@
   gap: var(--space-3) var(--space-6);
 }
 
-.ga-panel__item {
-  display: block;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-sm);
-  text-decoration: none;
-}
-
-.ga-panel__item:hover,
-.ga-panel__item:focus-visible {
-  background-color: var(--color-primary-soft);
-}
-
-.ga-panel__item-title {
-  display: block;
-  font-size: var(--fs-base);
-  font-weight: var(--fw-medium);
-  color: var(--color-heading);
-}
-
-.ga-panel__item:hover .ga-panel__item-title {
-  color: var(--color-primary);
-}
-
-.ga-panel__item-text {
-  display: block;
-  font-size: var(--fs-small);
-  color: var(--color-text-muted);
-}
+/* Panel items and their text are anchors rendered by tag helpers, so their
+   styles live in wwwroot/css/site.css (Section 8). */
 
 .ga-panel__list {
   display: flex;
@@ -202,28 +152,8 @@
   list-style: none;
 }
 
-.ga-panel__list a,
-.ga-panel__link-button {
-  display: block;
-  width: 100%;
-  padding: var(--space-2) var(--space-3);
-  border: 0;
-  border-radius: var(--radius-sm);
-  font-family: var(--font-body);
-  font-size: var(--fs-base);
-  text-align: left;
-  color: var(--color-text);
-  background-color: transparent;
-  text-decoration: none;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.ga-panel__list a:hover,
-.ga-panel__link-button:hover {
-  color: var(--color-primary);
-  background-color: var(--color-primary-soft);
-}
+/* The account links inside the panels and the Logout button are styled in
+   wwwroot/css/site.css (Section 8). */
 
 /* Signed-in trigger. */
 .ga-usermenu {
@@ -248,12 +178,8 @@
   color: var(--color-primary);
 }
 
-/* Compact row controls. */
-.ga-btn--compact {
-  padding-inline: var(--space-4);
-  font-size: var(--fs-small);
-}
-
+/* Compact row controls. The Donate Now pill is a tag-helper anchor, so
+   .ga-btn--compact lives in wwwroot/css/site.css (Section 8). */
 .ga-nav-toggle {
   display: inline-flex;
   align-items: center;
@@ -299,29 +225,9 @@
   list-style: none;
 }
 
-.ga-mobile__link {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  min-height: var(--size-touch-lg);
-  padding: var(--space-2) var(--space-3);
-  border: 0;
-  border-radius: var(--radius-sm);
-  font-family: var(--font-body);
-  font-size: var(--fs-base);
-  text-align: left;
-  color: var(--color-text);
-  background-color: transparent;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.ga-mobile__link:hover,
-.ga-mobile__link[aria-current="page"] {
-  color: var(--color-primary);
-  background-color: var(--color-primary-soft);
-}
+/* The mobile panel's links and sublinks are tag-helper anchors, so their styles
+   live in wwwroot/css/site.css (Section 8). The list and the accordion sublist
+   are plain elements and stay scoped. */
 
 .ga-mobile__sublist {
   display: none;
@@ -333,18 +239,6 @@
 
 .ga-mobile__sublist.is-open {
   display: flex;
-}
-
-.ga-mobile__sublink {
-  display: block;
-  min-height: var(--size-touch);
-  padding: var(--space-2) var(--space-3);
-  color: var(--color-text-muted);
-  text-decoration: none;
-}
-
-.ga-mobile__sublink:hover {
-  color: var(--color-primary);
 }
 
 .ga-mobile__contact {

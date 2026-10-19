@@ -1,0 +1,47 @@
+@model E_project.ViewModels.Ngos.NgoListViewModel
+@*
+    NGO listing (DESIGN 6.6): page header with the total count, filter bar, results line, NGO Cards
+    (12 per page), pagination or the empty state, and the List your NGO band. It is a normal GET page:
+    every control works without JavaScript and the controller supplies every URL.
+*@
+@{
+    ViewData["Title"] = "NGOs";
+}
+
+<partial name="_PageHeader" model="Model.Header" />
+
+<section class="ga-ngos">
+    <div class="ga-container">
+
+        <div class="ga-ngos__filters">
+            <partial name="_FilterBar" model="Model.Filters" />
+        </div>
+
+        @if (Model.EmptyState is not null)
+        {
+            <partial name="_EmptyState" model="Model.EmptyState" />
+        }
+        else
+        {
+            <p class="ga-ngos__count">@Model.ResultsLine</p>
+
+            <div class="ga-card-grid ga-ngos__grid">
+                @foreach (var ngo in Model.Ngos)
+                {
+                    <partial name="_NgoCard" model="ngo" />
+                }
+            </div>
+
+            @if (Model.Pagination is not null)
+            {
+                <partial name="_Pagination" model="Model.Pagination" />
+            }
+        }
+
+        <aside class="ga-ngos__band" aria-labelledby="ga-ngos-band-title">
+            <h2 class="ga-ngos__band-title" id="ga-ngos-band-title">Is your organization working for those in need?</h2>
+            <p class="ga-ngos__band-text">Raise a query and our team will tell you how to join Give-AID.</p>
+            <a class="ga-btn ga-btn--outline" href="@Model.RaiseQueryUrl">Raise a query</a>
+        </aside>
+    </div>
+</section>

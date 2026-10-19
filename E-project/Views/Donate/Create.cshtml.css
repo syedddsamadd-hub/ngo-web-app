@@ -1,0 +1,440 @@
+/* Donation page (DESIGN 6.12). Token values only; the card shell, buttons, alerts, and form fields come
+   from site.css. The <form> element itself is tag-helper rendered and never receives the isolation
+   attribute, so every layout rule targets the plain wrapper elements inside it. */
+
+.ga-donate {
+  padding-block: var(--space-6) var(--space-8);
+  background-color: var(--color-bg);
+}
+
+.ga-donate__layout {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.ga-donate__aside {
+  order: 1;
+  min-width: 0;
+}
+
+.ga-donate__main {
+  order: 2;
+  min-width: 0;
+}
+
+/* The numbered sections of the form card. */
+.ga-donate__card {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-5);
+}
+
+.ga-donate__section {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.ga-donate__section + .ga-donate__section {
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-border);
+}
+
+.ga-donate__section-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--fs-md);
+}
+
+.ga-donate__step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-6);
+  height: var(--space-6);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-semibold);
+  color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+}
+
+/* Error summary (DESIGN 6.4's form pattern; the shell is shared, the list is local). */
+.ga-donate__summary-title {
+  margin-bottom: var(--space-2);
+  font-weight: var(--fw-semibold);
+}
+
+.ga-donate__summary-list {
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+.ga-donate__summary-list a {
+  color: var(--color-primary-dark);
+}
+
+/* Chosen cause summary row, and the compact one in the aside. */
+.ga-donate__cause,
+.ga-donate__summary-cause {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.ga-donate__cause {
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg);
+}
+
+.ga-donate__thumb {
+  width: var(--size-icon-tile);
+  height: var(--size-icon-tile);
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  flex: none;
+}
+
+.ga-donate__thumb--empty {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--fs-small);
+  font-weight: var(--fw-semibold);
+  color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-donate__cause-names,
+.ga-donate__summary-names {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.ga-donate__cause-name,
+.ga-donate__summary-cause-name {
+  font-weight: var(--fw-semibold);
+  color: var(--color-heading);
+}
+
+.ga-donate__cause-ngo,
+.ga-donate__summary-ngo {
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+}
+
+.ga-donate__change {
+  margin-left: auto;
+  min-height: var(--size-touch);
+  display: inline-flex;
+  align-items: center;
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  color: var(--color-primary);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.ga-donate__change:hover {
+  color: var(--color-primary-dark);
+  text-decoration: underline;
+}
+
+.ga-donate__change:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* Two fields per row from 768px up. */
+.ga-donate__row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0 var(--space-4);
+}
+
+/* Quick amount buttons: outline pills that show the selected amount (DESIGN 6.12). */
+.ga-donate__presets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.ga-donate__preset {
+  min-height: var(--size-touch);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-body);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  cursor: pointer;
+}
+
+.ga-donate__preset:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary-dark);
+}
+
+.ga-donate__preset.is-selected {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-donate__preset:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* "Rs." prefix inside the amount field. */
+.ga-donate__amount-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.ga-donate__prefix {
+  position: absolute;
+  left: var(--space-3);
+  font-weight: var(--fw-medium);
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.ga-donate__amount-field .ga-control {
+  padding-left: var(--space-7);
+}
+
+/* Payment method radio cards. The radio stays focusable; the card shows the state. */
+.ga-donate__methods {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.ga-donate__method {
+  position: relative;
+  display: flex;
+  cursor: pointer;
+}
+
+.ga-donate__method input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+}
+
+.ga-donate__method-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--size-touch-lg);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  color: var(--color-text);
+  background-color: var(--color-surface);
+}
+
+.ga-donate__method:hover .ga-donate__method-card {
+  border-color: var(--color-primary);
+}
+
+.ga-donate__method input:checked + .ga-donate__method-card {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-donate__method input:focus-visible + .ga-donate__method-card {
+  box-shadow: var(--focus-ring);
+}
+
+/* Anonymous option. */
+.ga-donate__check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--size-touch);
+}
+
+.ga-donate__check input {
+  width: var(--space-5);
+  height: var(--space-5);
+  accent-color: var(--color-primary);
+}
+
+/* Test card disclosure (DESIGN 6.12). */
+.ga-donate__testcards {
+  margin-top: var(--space-2);
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+}
+
+.ga-donate__testcards summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-touch);
+  font-weight: var(--fw-medium);
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
+.ga-donate__testcards ul {
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-5);
+  display: grid;
+  gap: var(--space-1);
+}
+
+/* Donation summary card: a collapsed panel on mobile, the sticky aside from 992px up. */
+.ga-donate__summary {
+  padding: 0;
+  overflow: hidden;
+}
+
+.ga-donate__summary-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--size-touch-lg);
+  padding: var(--space-4);
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  list-style: none;
+}
+
+.ga-donate__summary-head::-webkit-details-marker {
+  display: none;
+}
+
+.ga-donate__summary-head strong {
+  font-family: var(--font-heading);
+  font-size: var(--fs-lg);
+  color: var(--color-heading);
+}
+
+.ga-donate__summary-body {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border-top: 1px solid var(--color-border);
+}
+
+.ga-donate__summary-lines {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.ga-donate__summary-lines div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.ga-donate__summary-lines dt {
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+}
+
+.ga-donate__summary-lines dd {
+  margin: 0;
+  font-weight: var(--fw-semibold);
+  color: var(--color-heading);
+}
+
+.ga-donate__summary-demo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--fs-caption);
+  color: var(--color-text-muted);
+}
+
+.ga-donate__help {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-touch);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.ga-donate__help:hover {
+  text-decoration: underline;
+}
+
+@media (min-width: 768px) {
+  .ga-donate__row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ga-donate__presets {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 992px) {
+  .ga-donate__layout {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .ga-donate__main {
+    order: 1;
+  }
+
+  .ga-donate__aside {
+    order: 2;
+    position: sticky;
+    top: calc(var(--size-touch-lg) * 2);
+  }
+
+  /* The summary is a normal card on desktop: the collapse row is redundant. */
+  .ga-donate__summary-head {
+    display: none;
+  }
+
+  .ga-donate__summary-body {
+    border-top: 0;
+  }
+}
+
+@media (max-width: 991.98px) {
+  /* The collapsed panel already shows the total, so the row inside the body is redundant. */
+  .ga-donate__summary-total-row {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ga-donate__preset,
+  .ga-donate__method-card {
+    transition: none;
+  }
+}

@@ -8,11 +8,13 @@ namespace E_project.ViewModels.Shared;
 /// <param name="Subtitle">An optional one-line description (about 640px wide in the design).</param>
 /// <param name="Breadcrumbs">An optional trail; the last item is the current page (DESIGN 9.9).</param>
 /// <param name="Action">An optional right-aligned action.</param>
+/// <param name="Meta">An optional small muted line under the subtitle, such as the total count ("24 NGOs").</param>
 public sealed record PageHeaderModel(
     string Title,
     string? Subtitle = null,
     IReadOnlyList<BreadcrumbItem>? Breadcrumbs = null,
-    PageHeaderAction? Action = null);
+    PageHeaderAction? Action = null,
+    string? Meta = null);
 
 /// <summary>The optional right-aligned action in a page header (DESIGN 9.1).</summary>
 /// <param name="Label">The button label.</param>
