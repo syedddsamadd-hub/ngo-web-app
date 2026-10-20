@@ -3,8 +3,8 @@ using E_project.Services.Ngos;
 namespace E_project.Services;
 
 /// <summary>
-/// The public NGO listing query (DESIGN 6.6; ARCHITECTURE Section 27). Only active NGOs are listed, and
-/// the card figures are computed from active causes and successful donations; nothing is stored.
+/// The public NGO queries (DESIGN 6.6 and 6.7; ARCHITECTURE Section 27). Only active NGOs are listed or
+/// shown, and every figure is computed from active causes and successful donations; nothing is stored.
 /// </summary>
 public interface INgoService
 {
@@ -16,4 +16,10 @@ public interface INgoService
     /// sort, and page values in <paramref name="query"/>.
     /// </summary>
     Task<NgoListing> GetListingAsync(NgoQuery query, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// One active NGO with its figures, active causes, active programmes, gallery photos, and three other
+    /// active NGOs. A missing or inactive NGO returns <c>null</c>, so the page can answer 404.
+    /// </summary>
+    Task<NgoDetails?> GetDetailsAsync(int id, CancellationToken cancellationToken = default);
 }

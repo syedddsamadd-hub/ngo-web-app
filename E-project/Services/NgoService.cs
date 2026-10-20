@@ -1,6 +1,7 @@
 using E_project.Data;
 using E_project.Helpers;
 using E_project.Models;
+using E_project.Services.Causes;
 using E_project.Services.Ngos;
 using Microsoft.EntityFrameworkCore;
 
@@ -15,6 +16,15 @@ public sealed class NgoService : INgoService
 {
     /// <summary>How many lines of description the card shows (DESIGN 5), so no more is sent to the page.</summary>
     private const int CardDescriptionLength = 240;
+
+    /// <summary>The causes shown on the NGO details page before "View all causes" (DESIGN 6.7).</summary>
+    private const int DetailsCauseCount = 4;
+
+    /// <summary>The photos shown in the NGO details "Moments" grid (DESIGN 6.7).</summary>
+    private const int DetailsPhotoCount = 6;
+
+    /// <summary>The other NGOs shown under the details page (DESIGN 6.7).</summary>
+    private const int OtherNgoCount = 3;
 
     private readonly AppDbContext _context;
 
@@ -54,6 +64,144 @@ public sealed class NgoService : INgoService
             selectedCategory,
             selectedCity,
             page);
+    }
+
+    /// <inheritdoc />
+    public async Task<NgoDetails?> GetDetailsAsync(int id, CancellationToken cancellationToken = default)
+    {
+        if (id <= 0)
+        {
+            return null;
+        }
+
+        // One projection for the header, the key figures, and the contact card (DESIGN 6.7). Only an
+        // active NGO renders; a soft-deleted one answers 404 (ARCHITECTURE Section 27).
+        var ngo = await _context.Ngos
+            .AsNoTracking()
+            .Where(ngo => ngo.IsActive && ngo.Id == id)
+            .Select(ngo => new
+            {
+                ngo.Id,
+                ngo.Name,
+                ngo.Description,
+                ngo.LogoPath,
+                ngo.CoverImagePath,
+                ngo.RegistrationNumber,
+                ngo.ContactEmail,
+                ngo.ContactPhone,
+                ngo.Address,
+                ngo.City,
+                ngo.Province,
+                ngo.WebsiteUrl,
+                CauseCount = ngo.Causes.Count(cause => cause.IsActive),
+                ProgrammeCount = ngo.Programs.Count(programme => programme.IsActive),
+                PhotoCount = ngo.GalleryItems.Count(),
+                RaisedAmount = ngo.Causes
+                    .Where(cause => cause.IsActive)
+                    .SelectMany(cause => cause.Donations)
+                    .Where(donation => donation.Status == DonationStatus.Success)
+                    .Sum(donation => (decimal?)donation.Amount) ?? 0m
+            })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (ngo is null)
+        {
+            return null;
+        }
+
+        // Upcoming means the start date is today or later in the site's local date (ARCHITECTURE 27).
+        var today = PakistanTime.TodayInPakistan();
+
+        var causes = await _context.Causes
+            .AsNoTracking()
+            .Where(cause => cause.IsActive && cause.NgoId == id)
+            .OrderByDescending(cause => cause.IsFeatured)
+            .ThenByDescending(cause => cause.CreatedAtUtc)
+            .ThenBy(cause => cause.Name)
+            .Take(DetailsCauseCount)
+            .Select(cause => new CauseListItem(
+                cause.Id,
+                cause.Name,
+                cause.Description,
+                cause.ImagePath,
+                cause.CauseCategory.Name,
+                cause.Ngo.Name,
+                cause.TargetAmount,
+                cause.Donations
+                    .Where(donation => donation.Status == DonationStatus.Success)
+                    .Sum(donation => (decimal?)donation.Amount) ?? 0m,
+                cause.CreatedAtUtc))
+            .ToListAsync(cancellationToken);
+
+        var programmeRows = await _context.Programs
+            .AsNoTracking()
+            .Where(programme => programme.IsActive && programme.NgoId == id)
+            .Select(programme => new
+            {
+                programme.Id,
+                programme.Name,
+                programme.Overview,
+                programme.ImagePath,
+                CategoryName = programme.ProgramCategory.Name,
+                programme.StartDate,
+                programme.EndDate,
+                programme.Location
+            })
+            .ToListAsync(cancellationToken);
+
+        // Upcoming first, soonest first; completed afterwards, most recent first (DESIGN 6.7).
+        var programmes = programmeRows
+            .Where(programme => programme.StartDate >= today)
+            .OrderBy(programme => programme.StartDate)
+            .ThenBy(programme => programme.Name)
+            .Concat(programmeRows
+                .Where(programme => programme.StartDate < today)
+                .OrderByDescending(programme => programme.StartDate)
+                .ThenBy(programme => programme.Name))
+            .Select(programme => new NgoProgrammeSummary(
+                programme.Id,
+                programme.Name,
+                programme.Overview,
+                programme.ImagePath,
+                programme.CategoryName,
+                programme.StartDate,
+                programme.EndDate,
+                programme.Location,
+                programme.StartDate < today))
+            .ToList();
+
+        var photos = await _context.GalleryItems
+            .AsNoTracking()
+            .Where(item => item.NgoId == id)
+            .OrderByDescending(item => item.EventDate)
+            .ThenByDescending(item => item.CreatedAtUtc)
+            .Take(DetailsPhotoCount)
+            .Select(item => new NgoPhoto(item.Id, item.Title, item.ImagePath))
+            .ToListAsync(cancellationToken);
+
+        var otherNgos = await GetOtherNgosAsync(id, cancellationToken);
+
+        return new NgoDetails(
+            ngo.Id,
+            ngo.Name,
+            ngo.Description,
+            ngo.LogoPath,
+            ngo.CoverImagePath,
+            ngo.RegistrationNumber,
+            ngo.ContactEmail,
+            ngo.ContactPhone,
+            ngo.Address,
+            ngo.City,
+            ngo.Province,
+            ngo.WebsiteUrl,
+            ngo.RaisedAmount,
+            ngo.CauseCount,
+            ngo.ProgrammeCount,
+            ngo.PhotoCount,
+            causes,
+            programmes,
+            photos,
+            otherNgos);
     }
 
     /// <summary>
@@ -226,6 +374,60 @@ public sealed class NgoService : INgoService
                     .Select(row => row.Name)
                     .Distinct(StringComparer.Ordinal)
                     .ToList());
+    }
+
+    /// <summary>
+    /// Three other active NGOs for the details page, with the same figures the booking cards show
+    /// (DESIGN 6.7). Alphabetical order keeps the row stable and matches the listing's default order.
+    /// </summary>
+    private async Task<IReadOnlyList<NgoListItem>> GetOtherNgosAsync(
+        int ngoId,
+        CancellationToken cancellationToken)
+    {
+        var rows = await _context.Ngos
+            .AsNoTracking()
+            .Where(ngo => ngo.IsActive && ngo.Id != ngoId)
+            .OrderBy(ngo => ngo.Name)
+            .Take(OtherNgoCount)
+            .Select(ngo => new
+            {
+                ngo.Id,
+                ngo.Name,
+                ngo.Description,
+                ngo.CoverImagePath,
+                ngo.LogoPath,
+                ngo.RegistrationNumber,
+                ngo.City,
+                ngo.Province,
+                CauseCount = ngo.Causes.Count(cause => cause.IsActive),
+                ProgrammeCount = ngo.Programs.Count(programme => programme.IsActive),
+                RaisedAmount = ngo.Causes
+                    .Where(cause => cause.IsActive)
+                    .SelectMany(cause => cause.Donations)
+                    .Where(donation => donation.Status == DonationStatus.Success)
+                    .Sum(donation => (decimal?)donation.Amount) ?? 0m
+            })
+            .ToListAsync(cancellationToken);
+
+        var categoriesByNgo = await GetCategoriesForPageAsync(
+            rows.Select(row => row.Id).ToList(),
+            cancellationToken);
+
+        return rows
+            .Select(row => new NgoListItem(
+                row.Id,
+                row.Name,
+                Shorten(row.Description, CardDescriptionLength),
+                row.CoverImagePath,
+                row.LogoPath,
+                row.RegistrationNumber,
+                row.City,
+                row.Province,
+                categoriesByNgo.TryGetValue(row.Id, out var names) ? names : Array.Empty<string>(),
+                row.RaisedAmount,
+                row.CauseCount,
+                row.ProgrammeCount))
+            .ToList();
     }
 
     /// <summary>

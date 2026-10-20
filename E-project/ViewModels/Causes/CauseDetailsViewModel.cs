@@ -25,7 +25,7 @@ public sealed class CauseDetailsViewModel
 
     public required string NgoName { get; init; }
 
-    /// <summary>The NGO details destination, built by the controller (provisional until P3-05).</summary>
+    /// <summary>The NGO details destination, built by the controller (TASKS P3-05).</summary>
     public required string NgoUrl { get; init; }
 
     public string? NgoLogoUrl { get; init; }

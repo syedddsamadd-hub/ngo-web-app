@@ -512,3 +512,76 @@
         }
     });
 })();
+
+// NGO Details in-page links (DESIGN 6.7, TASKS P3-05). The five links are real anchors and the page
+// works without JavaScript; this block only keeps the section in view highlighted in the sticky row.
+// The offset is the row's own bottom edge, so it follows the navbar at every width.
+(function () {
+    var nav = document.querySelector("[data-ga-ngo-sections]");
+
+    if (!nav) {
+        return;
+    }
+
+    var links = Array.prototype.slice.call(nav.querySelectorAll("a[href^='#']"));
+    var sections = links
+        .map(function (link) {
+            return document.getElementById(link.getAttribute("href").slice(1));
+        })
+        .filter(function (section) {
+            return !!section;
+        });
+
+    if (!sections.length) {
+        return;
+    }
+
+    var setCurrent = function (id) {
+        links.forEach(function (link) {
+            var isCurrent = link.getAttribute("href") === "#" + id;
+            link.classList.toggle("is-current", isCurrent);
+
+            if (isCurrent) {
+                link.setAttribute("aria-current", "location");
+            } else {
+                link.removeAttribute("aria-current");
+            }
+        });
+    };
+
+    var update = function () {
+        var offset = nav.getBoundingClientRect().bottom + 16;
+        var current = sections[0];
+
+        sections.forEach(function (section) {
+            if (section.getBoundingClientRect().top <= offset) {
+                current = section;
+            }
+        });
+
+        // The last section can be shorter than the viewport; at the end of the page it wins.
+        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
+            current = sections[sections.length - 1];
+        }
+
+        setCurrent(current.id);
+    };
+
+    var scheduled = false;
+
+    var schedule = function () {
+        if (scheduled) {
+            return;
+        }
+
+        scheduled = true;
+        window.requestAnimationFrame(function () {
+            scheduled = false;
+            update();
+        });
+    };
+
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    update();
+})();

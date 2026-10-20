@@ -106,6 +106,9 @@ builder.Services.AddScoped<ICauseService, CauseService>();
 // Public NGO listing (P3-04; DESIGN 6.6; ARCHITECTURE 27). Only active NGOs and computed figures.
 builder.Services.AddScoped<INgoService, NgoService>();
 
+// The public Programmes listing (TASKS P3-06; DESIGN 6.8; ARCHITECTURE 22.3 and 27).
+builder.Services.AddScoped<IProgramService, ProgramService>();
+
 // The dummy donation flow (P3-03; ARCHITECTURE 14; RULES 15). The service owns the demo card rules and
 // never stores card data.
 builder.Services.AddScoped<IDonationService, DonationService>();

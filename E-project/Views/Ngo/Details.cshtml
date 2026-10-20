@@ -1,0 +1,277 @@
+@model E_project.ViewModels.Ngos.NgoDetailsViewModel
+@*
+    NGO Details (DESIGN 6.7): cover and logo header, the four key figures, the sticky in-page links, the
+    About, Causes, Programmes, and Gallery sections in the main column, the support and contact cards in
+    the aside, and three other partner NGOs. Sections are hidden when they have no content. Every URL and
+    every number comes from the controller; the only client-side behaviour is the current-section
+    highlight in site.js, and every link still works without JavaScript.
+*@
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<div class="ga-ngo">
+    <div class="ga-container">
+        <partial name="_Breadcrumb" model="Model.Breadcrumbs" />
+
+        <header class="ga-ngo__header">
+            <div class="ga-ngo__cover">
+                @if (!string.IsNullOrWhiteSpace(Model.CoverImageUrl))
+                {
+                    <img class="ga-ngo__cover-img" src="@Model.CoverImageUrl" alt="" loading="lazy" />
+                }
+                else
+                {
+                    <span class="ga-ngo__cover-empty" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M4 21V7l8-4 8 4v14" />
+                            <path d="M9 21v-6h6v6" />
+                        </svg>
+                    </span>
+                }
+            </div>
+
+            <div class="ga-ngo__identity">
+                <span class="ga-ngo__logo" aria-hidden="true">
+                    @if (!string.IsNullOrWhiteSpace(Model.LogoUrl))
+                    {
+                        <img src="@Model.LogoUrl" alt="" loading="lazy" />
+                    }
+                    else
+                    {
+                        <span class="ga-ngo__initials">@Model.Initials</span>
+                    }
+                </span>
+
+                <div class="ga-ngo__identity-body">
+                    <div class="ga-ngo__name-row">
+                        <h1 class="ga-ngo__title">@Model.Name</h1>
+
+                        @if (Model.HasRegistration)
+                        {
+                            <span class="ga-ngo__badge">
+                                <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z" />
+                                    <path d="M9 12l2 2 4-4" />
+                                </svg>
+                                <span>Registered NGO</span>
+                            </span>
+                        }
+                    </div>
+
+                    @if (Model.HasLocation)
+                    {
+                        <p class="ga-ngo__location">
+                            <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 21s-6-5.3-6-10a6 6 0 1112 0c0 4.7-6 10-6 10z" />
+                                <circle cx="12" cy="11" r="2.25" />
+                            </svg>
+                            <span>@Model.Location</span>
+                        </p>
+                    }
+
+                    <div class="ga-ngo__quick">
+                        @if (Model.HasWebsite)
+                        {
+                            <a class="ga-ngo__quick-link"
+                               href="@Model.SafeWebsiteUrl"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               aria-label="Website of @Model.Name (opens in a new tab)">
+                                <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75">
+                                    <circle cx="12" cy="12" r="9" />
+                                    <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z" />
+                                </svg>
+                            </a>
+                        }
+
+                        <a class="ga-ngo__quick-link"
+                           href="@Model.EmailUrl"
+                           aria-label="Email @Model.Name">
+                            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75">
+                                <rect x="3" y="5" width="18" height="14" rx="2" />
+                                <path d="M4 7l8 6 8-6" />
+                            </svg>
+                        </a>
+
+                        <a class="ga-ngo__quick-link"
+                           href="@Model.PhoneUrl"
+                           aria-label="Call @Model.Name">
+                            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75">
+                                <path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z" />
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <dl class="ga-card ga-ngo__figures">
+            <div class="ga-ngo__figure">
+                <dd>@Money.Format(Model.RaisedAmount)</dd>
+                <dt>Raised</dt>
+            </div>
+            <div class="ga-ngo__figure">
+                <dd>@Model.CauseCount</dd>
+                <dt>Active causes</dt>
+            </div>
+            <div class="ga-ngo__figure">
+                <dd>@Model.ProgrammeCount</dd>
+                <dt>Programmes</dt>
+            </div>
+            <div class="ga-ngo__figure">
+                <dd>@Model.PhotoCount</dd>
+                <dt>Photos</dt>
+            </div>
+        </dl>
+
+        <nav class="ga-ngo__jump" aria-label="Sections of this NGO" data-ga-ngo-sections>
+            <a class="ga-ngo__jump-link is-current" href="#about" aria-current="location">About</a>
+            @if (Model.HasCauses)
+            {
+                <a class="ga-ngo__jump-link" href="#causes">Causes</a>
+            }
+            @if (Model.HasProgrammes)
+            {
+                <a class="ga-ngo__jump-link" href="#programmes">Programmes</a>
+            }
+            @if (Model.HasPhotos)
+            {
+                <a class="ga-ngo__jump-link" href="#gallery">Gallery</a>
+            }
+            <a class="ga-ngo__jump-link" href="#contact">Contact</a>
+        </nav>
+
+        <div class="ga-ngo__layout">
+            <div class="ga-ngo__aside">
+                @if (Model.HasCauses)
+                {
+                    <section class="ga-card ga-ngo__support" aria-labelledby="ga-ngo-support-title">
+                        <h2 class="ga-ngo__card-title" id="ga-ngo-support-title">Support the work of @Model.Name</h2>
+                        <a class="ga-btn ga-btn--donate ga-btn--block" href="#causes">Donate to this NGO</a>
+                        <p class="ga-ngo__note">Choose a cause, then donate in a few steps.</p>
+                    </section>
+                }
+
+                <section class="ga-card ga-ngo__contact" id="contact" aria-labelledby="ga-ngo-contact-title">
+                    <h2 class="ga-ngo__card-title" id="ga-ngo-contact-title">Contact</h2>
+
+                    <address class="ga-ngo__address">
+                        @Model.Address
+                        @if (Model.HasLocation)
+                        {
+                            <span class="ga-ngo__address-location">@Model.Location</span>
+                        }
+                    </address>
+
+                    <ul class="ga-ngo__contact-list">
+                        <li>
+                            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75">
+                                <rect x="3" y="5" width="18" height="14" rx="2" />
+                                <path d="M4 7l8 6 8-6" />
+                            </svg>
+                            <a href="@Model.EmailUrl">@Model.ContactEmail</a>
+                        </li>
+                        <li>
+                            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75">
+                                <path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z" />
+                            </svg>
+                            <a href="@Model.PhoneUrl">@Model.ContactPhone</a>
+                        </li>
+                        @if (Model.HasWebsite)
+                        {
+                            <li>
+                                <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75">
+                                    <circle cx="12" cy="12" r="9" />
+                                    <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z" />
+                                </svg>
+                                <a href="@Model.SafeWebsiteUrl" target="_blank" rel="noopener noreferrer">@Model.SafeWebsiteUrl</a>
+                            </li>
+                        }
+                    </ul>
+
+                    <a class="ga-ngo__query-link" href="@Model.RaiseQueryUrl">Raise a query</a>
+                </section>
+            </div>
+
+            <div class="ga-ngo__main">
+                <section class="ga-ngo__section" id="about" aria-labelledby="ga-ngo-about-title">
+                    <h2 class="ga-ngo__section-title" id="ga-ngo-about-title">@Model.AboutHeading</h2>
+
+                    @foreach (var paragraph in Model.AboutParagraphs)
+                    {
+                        <p class="ga-ngo__text">@paragraph</p>
+                    }
+
+                    @if (Model.HasRegistration)
+                    {
+                        <p class="ga-ngo__reg">Registration number: @Model.RegistrationNumber</p>
+                    }
+                </section>
+
+                @if (Model.HasCauses)
+                {
+                    <section class="ga-ngo__section" id="causes" aria-labelledby="ga-ngo-causes-title">
+                        <h2 class="ga-ngo__section-title" id="ga-ngo-causes-title">Causes you can support</h2>
+
+                        <div class="ga-ngo__causes">
+                            @foreach (var cause in Model.Causes)
+                            {
+                                <partial name="_CauseCard" model="cause" />
+                            }
+                        </div>
+
+                        @if (Model.ShowAllCausesLink)
+                        {
+                            <a class="ga-btn ga-btn--outline ga-ngo__more" href="@Model.AllCausesUrl">View all causes</a>
+                        }
+                    </section>
+                }
+
+                @if (Model.HasProgrammes)
+                {
+                    <section class="ga-ngo__section" id="programmes" aria-labelledby="ga-ngo-programmes-title">
+                        <h2 class="ga-ngo__section-title" id="ga-ngo-programmes-title">Programmes</h2>
+
+                        <div class="ga-ngo__programmes">
+                            @foreach (var programme in Model.Programmes)
+                            {
+                                <partial name="_ProgramCard" model="programme" />
+                            }
+                        </div>
+                    </section>
+                }
+
+                @if (Model.HasPhotos)
+                {
+                    <section class="ga-ngo__section" id="gallery" aria-labelledby="ga-ngo-gallery-title">
+                        <h2 class="ga-ngo__section-title" id="ga-ngo-gallery-title">Moments</h2>
+
+                        <div class="ga-ngo__photos">
+                            @foreach (var photo in Model.Photos)
+                            {
+                                <a class="ga-ngo__photo" href="@photo.Url">
+                                    <img src="@photo.ImageUrl" alt="@photo.Title" loading="lazy" />
+                                </a>
+                            }
+                        </div>
+                    </section>
+                }
+            </div>
+        </div>
+
+        @if (Model.HasOtherNgos)
+        {
+            <section class="ga-ngo__others" aria-labelledby="ga-ngo-others-title">
+                <h2 class="ga-ngo__section-title" id="ga-ngo-others-title">Other partner NGOs</h2>
+
+                <div class="ga-card-grid">
+                    @foreach (var ngo in Model.OtherNgos)
+                    {
+                        <partial name="_NgoCard" model="ngo" />
+                    }
+                </div>
+            </section>
+        }
+    </div>
+</div>

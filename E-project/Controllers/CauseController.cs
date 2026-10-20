@@ -212,7 +212,7 @@ public class CauseController : Controller
             },
             CategoryName = details.CategoryName,
             NgoName = details.NgoName,
-            // The NGO details page is P3-05; the route follows the navbar's Ngo/Index target.
+            // The NGO details page exists (TASKS P3-05), so this link resolves to the real page.
             NgoUrl = Url.Action("Details", "Ngo", new { id = details.NgoId })
                 ?? $"/Ngo/Details/{details.NgoId}",
             NgoLogoUrl = details.NgoLogoPath,

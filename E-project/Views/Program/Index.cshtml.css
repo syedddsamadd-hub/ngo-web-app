@@ -1,0 +1,158 @@
+/* Programmes page (DESIGN 6.8). Token values only; the page header, filter bar, programme cards,
+   pagination, empty state, and CTA band come from site.css and the shared partials. The three area tiles
+   scroll sideways on mobile and sit in one row from 768px; the cards are two columns from 992px, one
+   column on tablet, and stack on mobile through the shared card. */
+
+.ga-programs {
+  padding-block: var(--space-7) var(--space-8);
+  background-color: var(--color-bg);
+}
+
+/* Programme areas: a horizontal scroll row on mobile, three equal tiles from 768px. */
+.ga-areas {
+  display: flex;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+  padding-bottom: var(--space-1);
+  overflow-x: auto;
+}
+
+.ga-areas__tile {
+  display: grid;
+  flex: 0 0 80%;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  text-decoration: none;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.ga-areas__tile:hover {
+  border-color: var(--color-primary);
+}
+
+.ga-areas__tile.is-selected {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-areas__tile:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.ga-areas__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-icon-tile);
+  height: var(--size-icon-tile);
+  border-radius: var(--radius-sm);
+  color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-areas__tile.is-selected .ga-areas__icon {
+  background-color: var(--color-surface);
+}
+
+.ga-areas__name {
+  font-family: var(--font-heading);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  color: var(--color-heading);
+}
+
+.ga-areas__tagline {
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+}
+
+.ga-areas__count {
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  color: var(--color-primary-dark);
+}
+
+/* Status control and filter bar. */
+.ga-programs__controls {
+  display: grid;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+.ga-programs__status {
+  display: inline-flex;
+  gap: var(--space-1);
+  justify-self: start;
+  max-width: 100%;
+  padding: var(--space-1);
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface);
+}
+
+.ga-programs__status-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--size-touch);
+  padding-inline: var(--space-4);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  color: var(--color-text-muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.ga-programs__status-link:hover {
+  color: var(--color-primary);
+}
+
+.ga-programs__status-link.is-current {
+  font-weight: var(--fw-semibold);
+  color: var(--color-primary-dark);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-programs__status-link:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* Programme cards: one column on tablet and mobile, two from 992px (DESIGN 6.8). */
+.ga-programs__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  margin-bottom: var(--space-6);
+}
+
+@media (min-width: 768px) {
+  .ga-areas {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    overflow: visible;
+  }
+
+  .ga-areas__tile {
+    flex: 1 1 auto;
+  }
+}
+
+@media (min-width: 992px) {
+  .ga-programs__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ga-areas__tile {
+    transition: none;
+  }
+}

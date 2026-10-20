@@ -1,3 +1,4 @@
+using E_project.Helpers;
 using E_project.Services;
 using E_project.Services.Ngos;
 using E_project.ViewModels.Ngos;
@@ -58,8 +59,7 @@ public class NgoController : Controller
         var cards = listing.Ngos.Items
             .Select(ngo => new NgoCardModel(
                 Name: ngo.Name,
-                // The NGO details page is P3-05; the route follows the card's existing target until then
-                // (recorded in TASKS Section 4 and MEMORY Section 8).
+                // The details route now exists (TASKS P3-05), so the card opens the real page.
                 DetailsUrl: Url.Action("Details", "Ngo", new { id = ngo.Id }) ?? $"/Ngo/Details/{ngo.Id}",
                 CoverImageUrl: ngo.CoverImagePath,
                 LogoImageUrl: ngo.LogoPath,
@@ -147,6 +147,129 @@ public class NgoController : Controller
         };
 
         return View(viewModel);
+    }
+
+    /// <summary>
+    /// One active NGO with its header, key figures, in-page sections, support and contact cards, and three
+    /// other NGOs (DESIGN 6.7; ARCHITECTURE Section 27). A missing or inactive NGO answers with this page's
+    /// own 404 state, so a direct URL and a search engine see the same friendly message.
+    /// </summary>
+    [HttpGet]
+    public async Task<IActionResult> Details(int id, CancellationToken cancellationToken = default)
+    {
+        var details = await _ngoService.GetDetailsAsync(id, cancellationToken);
+
+        if (details is null)
+        {
+            Response.StatusCode = StatusCodes.Status404NotFound;
+            return View("NotFound");
+        }
+
+        // Every destination is built here from routing, so the view guesses nothing. The Gallery and
+        // programme pages belong to P3-08 and P3-07; their conventional routes are used until then.
+        string ProgramUrl(int programId) =>
+            Url.Action("Details", "Program", new { id = programId }) ?? $"/Program/Details/{programId}";
+
+        string GalleryUrl(int galleryItemId) =>
+            Url.Action("Details", "Gallery", new { id = galleryItemId }) ?? $"/Gallery/Details/{galleryItemId}";
+
+        var causes = details.Causes
+            .Select(cause => new CauseCardModel(
+                Title: cause.Name,
+                DetailsUrl: Url.Action("Details", "Cause", new { id = cause.Id }) ?? $"/Cause/Details/{cause.Id}",
+                DonateUrl: Url.Action("Create", "Donate", new { causeId = cause.Id }) ?? "/Donate/Create",
+                ImageUrl: cause.ImagePath,
+                ImageAlt: null,
+                CategoryName: cause.CategoryName,
+                Description: cause.Description,
+                RaisedAmount: cause.RaisedAmount,
+                GoalAmount: cause.TargetAmount))
+            .ToList();
+
+        var programmes = details.Programmes
+            .Select(programme => new ProgramCardModel(
+                Title: programme.Name,
+                Url: ProgramUrl(programme.Id),
+                IsCompleted: programme.IsCompleted,
+                ImageUrl: programme.ImagePath,
+                CategoryName: programme.CategoryName,
+                NgoName: details.Name,
+                DateRangeText: DateRange(programme.StartDate, programme.EndDate),
+                Location: programme.Location,
+                Description: programme.Overview,
+                ImageAlt: null))
+            .ToList();
+
+        var photos = details.Photos
+            .Select(photo => new NgoPhotoModel(photo.Title, photo.ImagePath, GalleryUrl(photo.Id)))
+            .ToList();
+
+        var otherNgos = details.OtherNgos
+            .Select(ngo => new NgoCardModel(
+                Name: ngo.Name,
+                DetailsUrl: Url.Action("Details", "Ngo", new { id = ngo.Id }) ?? $"/Ngo/Details/{ngo.Id}",
+                CoverImageUrl: ngo.CoverImagePath,
+                LogoImageUrl: ngo.LogoPath,
+                RegistrationNumber: ngo.RegistrationNumber,
+                City: ngo.City,
+                Province: ngo.Province,
+                Description: ngo.Description,
+                CauseCategories: ngo.Categories,
+                RaisedAmount: ngo.RaisedAmount,
+                CauseCount: ngo.CauseCount,
+                ProgrammeCount: ngo.ProgrammeCount))
+            .ToList();
+
+        var viewModel = new NgoDetailsViewModel
+        {
+            NgoId = details.Id,
+            Name = details.Name,
+            Breadcrumbs = new[]
+            {
+                new BreadcrumbItem("Home", Url.Action("Index", "Home")),
+                new BreadcrumbItem("NGOs", Url.Action(nameof(Index), "Ngo")),
+                new BreadcrumbItem(details.Name)
+            },
+            Description = details.Description,
+            CoverImageUrl = details.CoverImagePath,
+            LogoUrl = details.LogoPath,
+            RegistrationNumber = details.RegistrationNumber,
+            ContactEmail = details.ContactEmail,
+            ContactPhone = details.ContactPhone,
+            Address = details.Address,
+            City = details.City,
+            Province = details.Province,
+            WebsiteUrl = details.WebsiteUrl,
+            RaisedAmount = details.RaisedAmount,
+            CauseCount = details.CauseCount,
+            ProgrammeCount = details.ProgrammeCount,
+            PhotoCount = details.PhotoCount,
+            Causes = causes,
+            Programmes = programmes,
+            Photos = photos,
+            OtherNgos = otherNgos,
+            RaiseQueryUrl = HelpQueryUrl(),
+            AllCausesUrl = Url.Action("Index", "Cause", new { ngo = details.Id })
+                ?? $"/Causes?ngo={details.Id}"
+        };
+
+        return View(viewModel);
+    }
+
+    /// <summary>
+    /// The programme date range in the approved "12 Mar 2026" format (TASKS P0-09). A single-day or open
+    /// programme shows one date.
+    /// </summary>
+    private static string DateRange(DateOnly start, DateOnly? end)
+    {
+        var startText = PakistanTime.FormatDate(start);
+
+        if (end is not { } endDate || endDate == start)
+        {
+            return startText;
+        }
+
+        return $"{startText} - {PakistanTime.FormatDate(endDate)}";
     }
 
     /// <summary>

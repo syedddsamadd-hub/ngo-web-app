@@ -5,6 +5,11 @@
     panel opened by the Filters button (site.js, the same data-ga-toggle behaviour as the navbar).
 *@
 <form class="ga-filters" method="get" action="@Model.ActionUrl">
+    @foreach (var hidden in Model.HiddenFields)
+    {
+        <input type="hidden" name="@hidden.Name" value="@hidden.Value" />
+    }
+
     <div class="ga-filters__row">
         <div class="ga-filters__search">
             <label class="ga-visually-hidden" for="ga-filters-search">@Model.SearchLabel</label>

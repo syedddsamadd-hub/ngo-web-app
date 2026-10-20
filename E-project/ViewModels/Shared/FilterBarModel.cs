@@ -16,6 +16,10 @@ public sealed class FilterBarModel
     /// <param name="searchPlaceholder">The placeholder hint.</param>
     /// <param name="clearUrl">The Clear filters destination; shown only while a filter is active.</param>
     /// <param name="activeFilters">The active filters as removable chips.</param>
+    /// <param name="hiddenFields">
+    /// Values the page controls outside the form (for example a status segmented control) that the GET
+    /// submission must keep, rendered as hidden inputs.
+    /// </param>
     public FilterBarModel(
         string actionUrl,
         IReadOnlyList<FilterSelect>? selects = null,
@@ -24,7 +28,8 @@ public sealed class FilterBarModel
         string searchLabel = "Search",
         string searchPlaceholder = "Search",
         string? clearUrl = null,
-        IReadOnlyList<FilterChip>? activeFilters = null)
+        IReadOnlyList<FilterChip>? activeFilters = null,
+        IReadOnlyList<FilterHiddenField>? hiddenFields = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(actionUrl);
 
@@ -36,6 +41,7 @@ public sealed class FilterBarModel
         SearchPlaceholder = searchPlaceholder;
         ClearUrl = clearUrl;
         ActiveFilters = activeFilters ?? Array.Empty<FilterChip>();
+        HiddenFields = hiddenFields ?? Array.Empty<FilterHiddenField>();
     }
 
     /// <summary>The GET destination of the form (the partial adds no query string of its own).</summary>
@@ -56,6 +62,9 @@ public sealed class FilterBarModel
 
     public IReadOnlyList<FilterChip> ActiveFilters { get; }
 
+    /// <summary>Inputs submitted with the form even though their control sits outside it.</summary>
+    public IReadOnlyList<FilterHiddenField> HiddenFields { get; }
+
     /// <summary>The count shown on the mobile Filters button.</summary>
     public int ActiveFilterCount => ActiveFilters.Count;
 
@@ -75,3 +84,6 @@ public sealed record FilterOption(string Value, string Text, bool Selected = fal
 
 /// <summary>One active filter, shown as a removable chip (DESIGN 9.2).</summary>
 public sealed record FilterChip(string Text, string RemoveUrl);
+
+/// <summary>A value the filter form must keep but does not own a visible control for (DESIGN 9.2).</summary>
+public sealed record FilterHiddenField(string Name, string Value);

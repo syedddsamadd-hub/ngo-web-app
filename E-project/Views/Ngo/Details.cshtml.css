@@ -1,0 +1,458 @@
+/* NGO Details page (DESIGN 6.7). Token values only; the card shell, chips, buttons, breadcrumb, Cause
+   Cards, Programme Cards, and NGO Cards come from site.css and the shared partials. The header uses a
+   21:6 cover with the logo overlapping its bottom edge, the in-page links stick below the navbar, and the
+   aside is the sticky right-hand column from 992px up. On tablet and mobile the order is support card,
+   sections, contact card (DESIGN 6.7). */
+
+.ga-ngo {
+  padding-block: var(--space-6) var(--space-8);
+  background-color: var(--color-bg);
+}
+
+/* Cover and identity. */
+.ga-ngo__header {
+  margin-block: var(--space-4) var(--space-5);
+}
+
+.ga-ngo__cover {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 21 / 6;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-ngo__cover-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ga-ngo__cover-empty {
+  display: inline-flex;
+}
+
+.ga-ngo__identity {
+  position: relative;
+  padding-top: calc(var(--size-avatar) / 2 + var(--space-3));
+}
+
+.ga-ngo__logo {
+  position: absolute;
+  top: calc(var(--size-avatar) / -2);
+  left: var(--space-4);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-avatar);
+  height: var(--size-avatar);
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface);
+  box-shadow: 0 0 0 var(--space-1) var(--color-surface);
+}
+
+.ga-ngo__logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.ga-ngo__initials {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  font-family: var(--font-heading);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-ngo__identity-body {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.ga-ngo__name-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.ga-ngo__title {
+  margin: 0;
+  font-size: var(--fs-2xl);
+}
+
+/* "Registered NGO" badge: only when a registration number exists (DESIGN 6.7). */
+.ga-ngo__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-primary-soft);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  color: var(--color-primary-dark);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-ngo__location {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+}
+
+.ga-ngo__location svg {
+  flex: none;
+  color: var(--color-primary);
+}
+
+/* Quick links (website, email, phone): icon-only anchors with a 44px target. */
+.ga-ngo__quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.ga-ngo__quick-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-touch);
+  height: var(--size-touch);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-muted);
+  background-color: var(--color-surface);
+  text-decoration: none;
+}
+
+.ga-ngo__quick-link:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.ga-ngo__quick-link:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* Key figures: one bordered card, two by two on mobile and four equal items from 768px. */
+.ga-ngo__figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: 0 0 var(--space-5);
+  padding: var(--space-4);
+}
+
+.ga-ngo__figure {
+  display: grid;
+  gap: var(--space-1);
+  text-align: center;
+}
+
+.ga-ngo__figure dd {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-semibold);
+  color: var(--color-primary);
+}
+
+.ga-ngo__figure dt {
+  font-size: var(--fs-caption);
+  color: var(--color-text-muted);
+}
+
+/* In-page links: sticky below the navbar, horizontally scrollable on small screens. */
+.ga-ngo__jump {
+  position: sticky;
+  top: calc(var(--size-touch-lg) + var(--space-4));
+  z-index: calc(var(--z-header) - 1);
+  display: flex;
+  gap: var(--space-1);
+  margin-bottom: var(--space-5);
+  padding: var(--space-1);
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface);
+}
+
+.ga-ngo__jump-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-touch);
+  padding-inline: var(--space-3);
+  border-bottom: 2px solid transparent;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  color: var(--color-text-muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.ga-ngo__jump-link:hover {
+  color: var(--color-primary);
+}
+
+.ga-ngo__jump-link.is-current {
+  color: var(--color-primary);
+  border-bottom-color: var(--color-primary);
+}
+
+.ga-ngo__jump-link:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* Layout: one column with support, sections, contact; the aside joins the right column from 992px. */
+.ga-ngo__layout {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.ga-ngo__aside {
+  display: contents;
+}
+
+.ga-ngo__support {
+  order: 1;
+}
+
+.ga-ngo__main {
+  order: 2;
+  display: grid;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.ga-ngo__contact {
+  order: 3;
+}
+
+.ga-ngo__support,
+.ga-ngo__contact {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  align-self: start;
+}
+
+.ga-ngo__card-title {
+  margin: 0;
+  font-size: var(--fs-lg);
+}
+
+.ga-ngo__note {
+  margin: 0;
+  font-size: var(--fs-caption);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.ga-ngo__address {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  font-style: normal;
+  color: var(--color-text);
+}
+
+.ga-ngo__address-location {
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+}
+
+.ga-ngo__contact-list {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ga-ngo__contact-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--size-touch);
+  color: var(--color-text-muted);
+}
+
+.ga-ngo__contact-list svg {
+  flex: none;
+  color: var(--color-primary);
+}
+
+.ga-ngo__contact-list a {
+  color: var(--color-primary-dark);
+  font-size: var(--fs-small);
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.ga-ngo__contact-list a:hover {
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+}
+
+.ga-ngo__query-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-touch);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  color: var(--color-primary);
+}
+
+/* Main sections. The scroll margin keeps anchor targets clear of the navbar and the sticky jump row. */
+.ga-ngo__section {
+  display: grid;
+  gap: var(--space-3);
+  /* Clear both the sticky navbar and this page's sticky in-page row when an anchor is followed. */
+  scroll-margin-top: calc(var(--size-touch-lg) + var(--space-4) + var(--size-touch) + var(--space-4));
+}
+
+.ga-ngo__section-title {
+  margin: 0;
+  font-size: var(--fs-xl);
+}
+
+.ga-ngo__text {
+  margin: 0;
+  color: var(--color-text);
+}
+
+.ga-ngo__reg {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+}
+
+/* Causes: one column on mobile, two from 768px inside the main column (DESIGN 6.7). */
+.ga-ngo__causes {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.ga-ngo__more {
+  justify-self: start;
+}
+
+.ga-ngo__programmes {
+  display: grid;
+  gap: var(--space-4);
+}
+
+/* Moments: two photos on mobile, three from 768px; up to six are supplied by the controller. */
+.ga-ngo__photos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.ga-ngo__photo {
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-ngo__photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ga-ngo__photo:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* Other partner NGOs. */
+.ga-ngo__others {
+  margin-top: var(--space-8);
+}
+
+.ga-ngo__others .ga-card-grid {
+  margin-top: var(--space-4);
+}
+
+@media (min-width: 768px) {
+  .ga-ngo__identity-body {
+    padding-left: calc(var(--size-avatar) + var(--space-5));
+  }
+
+  .ga-ngo__figures {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .ga-ngo__causes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ga-ngo__photos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 992px) {
+  .ga-ngo__jump {
+    top: calc(var(--size-touch-lg) * 2 + var(--space-4));
+  }
+
+  .ga-ngo__section {
+    scroll-margin-top: calc(var(--size-touch-lg) * 2 + var(--space-4) + var(--size-touch) + var(--space-4));
+  }
+
+  .ga-ngo__layout {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-areas: "main aside";
+    align-items: start;
+  }
+
+  .ga-ngo__main {
+    grid-area: main;
+  }
+
+  .ga-ngo__aside {
+    grid-area: aside;
+    display: grid;
+    gap: var(--space-4);
+    position: sticky;
+    top: calc(var(--size-touch-lg) * 2 + var(--size-touch) + var(--space-3));
+  }
+
+  .ga-ngo__support,
+  .ga-ngo__contact {
+    order: initial;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ga-ngo__photo img {
+    transition: none;
+  }
+}
