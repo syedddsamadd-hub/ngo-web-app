@@ -1,0 +1,214 @@
+/* Gallery detail (DESIGN 6.5). Token values only; the story cards, chips, and buttons come from
+   site.css and the shared partials. One column below 992px with the image first; from 992px the image
+   takes the left 7/12 (sticky below the header) and the details the right 5/12. */
+
+.ga-story {
+  padding-block: var(--section-py);
+  background-color: var(--color-bg);
+}
+
+.ga-story__grid {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.ga-story__media {
+  min-width: 0;
+}
+
+.ga-story__image,
+.ga-story__image-empty {
+  display: flex;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  min-height: calc(var(--space-8) * 5);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-story__image {
+  display: block;
+  object-fit: cover;
+}
+
+.ga-story__image-empty {
+  align-items: center;
+  justify-content: center;
+  color: var(--color-primary);
+}
+
+.ga-story__body {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+/* "Back to gallery" with its left arrow (DESIGN 6.5). */
+.ga-story__back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--size-touch);
+  border-radius: var(--radius-sm);
+  font-weight: var(--fw-medium);
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.ga-story__back:hover {
+  color: var(--color-primary-dark);
+  text-decoration: underline;
+}
+
+.ga-story__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+}
+
+.ga-story__title {
+  margin: 0;
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-tight);
+}
+
+.ga-story__text {
+  max-width: calc(var(--container-max) / 2);
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--color-text-muted);
+}
+
+/* Facts panel (DESIGN 6.5): a bordered definition list with thin row separators. */
+.ga-story__facts {
+  width: 100%;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+}
+
+.ga-story__fact-list {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.ga-story__fact {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.ga-story__fact:last-child {
+  border-bottom: 0;
+}
+
+.ga-story__fact dt {
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+}
+
+.ga-story__fact dd {
+  margin: 0;
+  font-weight: var(--fw-medium);
+  color: var(--color-text);
+}
+
+/* Previous and next story (DESIGN 6.5): two bordered links with the neighbouring title. */
+.ga-story__nav {
+  display: grid;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.ga-story__nav-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--size-touch);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  text-decoration: none;
+}
+
+.ga-story__nav-link:hover {
+  border-color: var(--color-primary);
+}
+
+.ga-story__nav-link--next {
+  justify-content: flex-end;
+  text-align: end;
+}
+
+.ga-story__nav-link svg {
+  flex: none;
+  color: var(--color-primary);
+}
+
+.ga-story__nav-text {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.ga-story__nav-label {
+  font-size: var(--fs-caption);
+  color: var(--color-text-muted);
+}
+
+.ga-story__nav-title {
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  color: var(--color-heading);
+}
+
+.ga-story__ngo {
+  margin-top: var(--space-2);
+}
+
+.ga-story__more {
+  margin-top: var(--space-8);
+}
+
+.ga-story__more-title {
+  margin: 0 0 var(--space-4);
+  font-size: var(--fs-xl);
+}
+
+@media (min-width: 768px) {
+  .ga-story__nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ga-story__nav-link:only-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 992px) {
+  .ga-story__grid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--space-7);
+    align-items: start;
+  }
+
+  .ga-story__media {
+    position: sticky;
+    top: calc(var(--size-touch-lg) * 2);
+  }
+}

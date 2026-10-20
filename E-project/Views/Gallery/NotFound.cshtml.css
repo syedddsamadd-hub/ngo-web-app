@@ -1,0 +1,7 @@
+/* The Gallery detail not-found state (DESIGN 6.5). The card and actions come from the shared
+   .ga-message / .ga-message-card styles in site.css Section 9; only the heading needs a size here. */
+
+.ga-gallery__notfound-title {
+  margin: 0 0 var(--space-4);
+  font-size: var(--fs-xl);
+}

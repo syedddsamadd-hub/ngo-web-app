@@ -1,0 +1,116 @@
+/* Our Achievements (DESIGN 6.13): four stat cards and the vertical milestone timeline with a primary
+   line and dots. Token values only; the 1px hairlines match the site's other dividers. */
+
+.ga-achv__stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.ga-achv__stat {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+.ga-achv__stat-value {
+  margin: 0;
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-primary);
+}
+
+.ga-achv__stat-label {
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--ls-caps);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.ga-achv__empty {
+  margin-top: var(--space-5);
+}
+
+.ga-timeline {
+  display: grid;
+  gap: var(--space-5);
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ga-timeline__item {
+  display: grid;
+  grid-template-columns: var(--space-3) minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.ga-timeline__marker {
+  position: relative;
+  display: block;
+}
+
+/* The vertical line runs through the dots and stops at the last one. */
+.ga-timeline__marker::before {
+  content: "";
+  position: absolute;
+  top: var(--space-1);
+  bottom: calc(var(--space-5) * -1);
+  left: 50%;
+  width: 1px;
+  transform: translateX(-50%);
+  background-color: var(--color-primary);
+}
+
+.ga-timeline__item:last-child .ga-timeline__marker::before {
+  display: none;
+}
+
+.ga-timeline__dot {
+  display: block;
+  width: var(--space-3);
+  height: var(--space-3);
+  margin-top: var(--space-1);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-primary);
+}
+
+.ga-timeline__content {
+  padding-bottom: var(--space-1);
+}
+
+.ga-timeline__year {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-semibold);
+  color: var(--color-primary);
+}
+
+.ga-timeline__title {
+  margin: 0 0 var(--space-1);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  color: var(--color-heading);
+}
+
+.ga-timeline__text {
+  margin: 0;
+  font-size: var(--fs-small);
+  line-height: var(--lh-body);
+  color: var(--color-text-muted);
+}
+
+@media (min-width: 768px) {
+  .ga-achv__stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

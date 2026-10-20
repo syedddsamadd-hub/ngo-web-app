@@ -1,0 +1,204 @@
+@model E_project.ViewModels.Programs.ProgramDetailsViewModel
+@using E_project.ViewModels.Programs
+@*
+    Programme Details (DESIGN 6.9): breadcrumb and title block, the programme body in the main column,
+    the participation and key-facts cards in the aside (the participation card is first in the DOM so it
+    sits under the title block on mobile), and up to three more programmes from the same NGO. The
+    participation state is decided by the controller; this view only renders it, and every URL is built
+    there from routing.
+*@
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<div class="ga-program">
+    <div class="ga-container">
+        <partial name="_Breadcrumb" model="Model.Breadcrumbs" />
+
+        <header class="ga-program__head">
+            <div class="ga-program__chips">
+                <partial name="_StatusBadge" model="Model.Status" />
+                <span class="ga-chip">@Model.CategoryName</span>
+            </div>
+
+            <h1 class="ga-program__title">@Model.Name</h1>
+
+            <a class="ga-program__ngo-link" href="@Model.NgoUrl">
+                @if (!string.IsNullOrWhiteSpace(Model.NgoLogoUrl))
+                {
+                    <img class="ga-program__ngo-logo" src="@Model.NgoLogoUrl" alt="" loading="lazy" />
+                }
+                else
+                {
+                    <span class="ga-program__ngo-initials" aria-hidden="true">@Model.NgoInitials</span>
+                }
+                <span class="ga-program__ngo-name">@Model.NgoName</span>
+            </a>
+        </header>
+
+        <div class="ga-program__layout">
+
+            <aside class="ga-program__aside">
+
+                <section class="ga-card ga-program__interest" aria-labelledby="ga-program-interest-title">
+                    <h2 class="ga-program__card-title" id="ga-program-interest-title">Interested in taking part?</h2>
+
+                    @switch (Model.InterestState)
+                    {
+                        case ProgramInterestCardState.Guest:
+                            <p class="ga-program__card-text">Log in to tell the organizers you are interested.</p>
+                            <a class="ga-btn ga-btn--primary ga-btn--lg ga-btn--block" href="@Model.LoginUrl">Log in to show interest</a>
+                            break;
+
+                        case ProgramInterestCardState.Eligible:
+                            @* The form is a POST with the global anti-forgery token; the wrapper carries the
+                               scoped-rule class because a tag-helper <form> never receives the scope attribute. *@
+                            <div class="ga-program__interest-action">
+                                <form method="post" asp-action="ShowInterest" asp-route-id="@Model.ProgrammeId">
+                                    <button class="ga-btn ga-btn--primary ga-btn--lg ga-btn--block ga-program__interest-btn"
+                                            type="submit">I'm interested</button>
+                                </form>
+                            </div>
+                            <p class="ga-program__card-note">Showing interest is not a registration or a guaranteed place. The organizers may contact you.</p>
+                            break;
+
+                        case ProgramInterestCardState.Sent:
+                            <p class="ga-program__sent" role="status">Interest sent on @Model.InterestSentOnText</p>
+                            <button class="ga-btn ga-btn--primary ga-btn--lg ga-btn--block ga-program__interest-btn"
+                                    type="button" disabled>Interest sent</button>
+                            <a class="ga-program__card-link" href="@Model.MyProgramsUrl">My Programs</a>
+                            break;
+
+                        default:
+                            <p class="ga-program__card-text ga-program__card-text--info">This programme has ended.</p>
+                            <a class="ga-program__card-link" href="@Model.GalleryUrl">Gallery</a>
+                            break;
+                    }
+                </section>
+
+                <section class="ga-card ga-program__facts" aria-labelledby="ga-program-facts-title">
+                    <h2 class="ga-program__card-title ga-visually-hidden" id="ga-program-facts-title">Key facts</h2>
+
+                    <dl class="ga-program__fact-list">
+                        <div class="ga-program__fact">
+                            <dt>NGO</dt>
+                            <dd>@Model.NgoName</dd>
+                        </div>
+                        <div class="ga-program__fact">
+                            <dt>Category</dt>
+                            <dd>@Model.CategoryName</dd>
+                        </div>
+                        <div class="ga-program__fact">
+                            <dt>Date</dt>
+                            <dd>@Model.DateRangeText</dd>
+                        </div>
+                        <div class="ga-program__fact">
+                            <dt>Location</dt>
+                            <dd>@Model.Location</dd>
+                        </div>
+                        <div class="ga-program__fact">
+                            <dt>Status</dt>
+                            <dd>@Model.StatusText</dd>
+                        </div>
+                    </dl>
+                </section>
+
+                <p class="ga-program__help">
+                    <a class="ga-program__help-link" href="@Model.RaiseQueryUrl">Questions? Raise a query</a>
+                </p>
+            </aside>
+
+            <div class="ga-program__main">
+
+                <div class="ga-program__media">
+                    @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+                    {
+                        <img class="ga-program__image" src="@Model.ImageUrl" alt="" loading="lazy" />
+                    }
+                    else
+                    {
+                        <span class="ga-program__image-empty" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <rect x="3" y="5" width="18" height="16" rx="2" />
+                                <path d="M8 3v4M16 3v4M3 11h18" />
+                            </svg>
+                        </span>
+                    }
+                </div>
+
+                <section class="ga-program__section">
+                    <h2 class="ga-program__section-title">About this programme</h2>
+                    <p class="ga-program__text">@Model.Overview</p>
+                </section>
+
+                @if (Model.HasGoals)
+                {
+                    <section class="ga-program__section">
+                        <h2 class="ga-program__section-title">What we aim to do</h2>
+                        <ul class="ga-program__goals">
+                            @foreach (var goal in Model.Goals)
+                            {
+                                <li class="ga-program__goal">
+                                    <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M5 12l5 5L20 7" />
+                                    </svg>
+                                    <span>@goal</span>
+                                </li>
+                            }
+                        </ul>
+                    </section>
+                }
+
+                @if (Model.HasWhoItHelps)
+                {
+                    <section class="ga-program__section">
+                        <h2 class="ga-program__section-title">Who it helps</h2>
+                        <p class="ga-program__text">@Model.WhoItHelps</p>
+                    </section>
+                }
+
+                @if (Model.HasActivities)
+                {
+                    <section class="ga-program__section">
+                        <h2 class="ga-program__section-title">Activities</h2>
+                        <ul class="ga-program__activities">
+                            @foreach (var activity in Model.Activities)
+                            {
+                                <li>@activity</li>
+                            }
+                        </ul>
+                    </section>
+                }
+
+                @if (Model.HasPhotos)
+                {
+                    <section class="ga-program__section">
+                        <h2 class="ga-program__section-title">Photos</h2>
+                        <div class="ga-program__photos">
+                            @foreach (var photo in Model.Photos)
+                            {
+                                <a class="ga-program__photo" href="@photo.Url">
+                                    <img src="@photo.ImageUrl" alt="@photo.Title" loading="lazy" />
+                                </a>
+                            }
+                        </div>
+                    </section>
+                }
+            </div>
+        </div>
+
+        @if (Model.HasMorePrograms)
+        {
+            <section class="ga-program__more" aria-labelledby="ga-program-more-title">
+                <h2 class="ga-program__section-title" id="ga-program-more-title">More from this NGO</h2>
+
+                <div class="ga-program__more-list">
+                    @foreach (var programme in Model.MorePrograms)
+                    {
+                        <partial name="_ProgramCard" model="programme" />
+                    }
+                </div>
+            </section>
+        }
+    </div>
+</div>

@@ -1,0 +1,323 @@
+/* Read About Us (DESIGN 6.1). Intro, Who We Are with the impact panel, and the What We Do header.
+   The service cards and the CTA band come from their shared partials. Token values only. */
+
+/* --- Intro header ------------------------------------------------------- */
+.ga-about-intro {
+  padding-block: var(--space-8) var(--space-7);
+  background-color: var(--color-bg);
+}
+
+.ga-about-intro__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.ga-about-intro__badge {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  color: var(--color-primary-dark);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-about-intro__title {
+  margin: var(--space-4) 0 0;
+  font-family: var(--font-heading);
+  font-size: var(--fs-h1);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-tight);
+}
+
+.ga-about-intro__title-primary {
+  color: var(--color-primary);
+}
+
+.ga-about-intro__title-dark {
+  color: var(--color-heading);
+}
+
+.ga-about-intro__subtitle {
+  max-width: calc(var(--container-max) * 0.56);
+  margin: var(--space-4) 0 0;
+  font-size: var(--fs-md);
+  line-height: var(--lh-body);
+  color: var(--color-text-muted);
+}
+
+.ga-about-intro__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+/* Stats card: 2 by 2 on mobile, four equal columns from 768px (DESIGN 6.1). */
+.ga-about-intro__stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5) var(--space-3);
+  width: 100%;
+  max-width: calc(var(--container-max) * 0.77);
+  margin: var(--space-7) 0 0;
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+.ga-about-intro__stat {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: var(--space-2);
+  text-align: center;
+}
+
+.ga-about-intro__stat-label {
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--ls-caps);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.ga-about-intro__stat-value {
+  margin: 0;
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-primary);
+}
+
+/* --- Who We Are --------------------------------------------------------- */
+.ga-about-who {
+  padding-block: var(--section-py);
+  background-color: var(--color-surface);
+  /* The sticky header stays clear of the anchor target (DESIGN 6.1). */
+  scroll-margin-top: calc(var(--size-touch-lg) * 2 + var(--space-4));
+}
+
+.ga-about-who__inner {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.ga-about-who__heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.ga-about-who__accent {
+  display: inline-block;
+  flex: none;
+  width: var(--space-7);
+  height: var(--size-accent-bar);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-primary);
+}
+
+.ga-about-who__title {
+  margin: 0;
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-bold);
+  color: var(--color-heading);
+}
+
+.ga-about-who__subtitle {
+  margin: 0 0 var(--space-4);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-semibold);
+  color: var(--color-heading);
+}
+
+.ga-about-who__text {
+  margin: 0 0 var(--space-4);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  white-space: pre-line;
+  color: var(--color-text-muted);
+}
+
+.ga-about-who__cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+  margin-top: var(--space-5);
+}
+
+.ga-about-vm {
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-about-vm__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  color: var(--color-heading);
+}
+
+.ga-about-vm__title svg {
+  flex: none;
+  color: var(--color-primary);
+}
+
+.ga-about-vm__text {
+  margin: 0;
+  font-size: var(--fs-small);
+  line-height: var(--lh-body);
+  color: var(--color-text-muted);
+}
+
+/* Impact areas panel. */
+.ga-about-impact {
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+.ga-about-impact__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.ga-about-impact__title {
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  color: var(--color-heading);
+}
+
+.ga-about-impact__pill {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-caption);
+  color: var(--color-text-muted);
+}
+
+.ga-about-impact__list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ga-about-impact__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg);
+}
+
+.ga-about-impact__icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-icon-tile);
+  height: var(--size-icon-tile);
+  border-radius: var(--radius-pill);
+  color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-about-impact__label {
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+  color: var(--color-heading);
+}
+
+/* --- What We Do --------------------------------------------------------- */
+.ga-about-what {
+  padding-block: var(--section-py);
+  background-color: var(--color-bg);
+}
+
+.ga-about-what__header {
+  margin: 0 auto var(--space-7);
+  text-align: center;
+}
+
+.ga-about-what__title {
+  margin: 0;
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-bold);
+  color: var(--color-heading);
+}
+
+.ga-about-what__underline {
+  display: block;
+  width: var(--space-8);
+  height: var(--size-accent-bar);
+  margin: var(--space-3) auto 0;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-primary);
+}
+
+.ga-about-what__subtitle {
+  max-width: calc(var(--container-max) * 0.54);
+  margin: var(--space-4) auto 0;
+  font-size: var(--fs-md);
+  line-height: var(--lh-body);
+  color: var(--color-text-muted);
+}
+
+/* --- Responsive --------------------------------------------------------- */
+@media (max-width: 767.98px) {
+  .ga-about-intro {
+    padding-block: var(--space-7) var(--space-6);
+  }
+
+  .ga-about-who {
+    scroll-margin-top: calc(var(--size-touch-lg) + var(--space-4));
+  }
+
+  .ga-about-intro__actions {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .ga-about-intro__actions .ga-btn {
+    width: 100%;
+  }
+}
+
+@media (min-width: 768px) {
+  .ga-about-intro__stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .ga-about-who__cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 992px) {
+  .ga-about-who__inner {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-7);
+  }
+}

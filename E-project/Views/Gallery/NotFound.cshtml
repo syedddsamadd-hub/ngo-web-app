@@ -1,0 +1,19 @@
+@*
+    The Gallery detail state for a missing or invalid story (DESIGN 6.5: "This story could not be
+    found" with a Back to gallery link). The action returns it with HTTP 404, so a direct URL and a
+    search engine see the same state. It reuses the shared message card of the system and newsletter
+    pages.
+*@
+@{
+    ViewData["Title"] = "This story could not be found";
+}
+
+<div class="ga-message">
+    <div class="ga-message-card">
+        <h1 class="ga-gallery__notfound-title">This story could not be found</h1>
+
+        <div class="ga-message-card__actions">
+            <a class="ga-btn ga-btn--primary ga-btn--lg ga-btn--pill" asp-controller="Gallery" asp-action="Index">Back to gallery</a>
+        </div>
+    </div>
+</div>

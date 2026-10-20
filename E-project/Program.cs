@@ -109,9 +109,21 @@ builder.Services.AddScoped<INgoService, NgoService>();
 // The public Programmes listing (TASKS P3-06; DESIGN 6.8; ARCHITECTURE 22.3 and 27).
 builder.Services.AddScoped<IProgramService, ProgramService>();
 
+// Programme participation interest (TASKS P3-07; RULES 13; ARCHITECTURE 27 and 28.3). The only place
+// interest is read or written; the unique user/programme index is the final duplicate guard.
+builder.Services.AddScoped<IProgramInterestService, ProgramInterestService>();
+
 // The dummy donation flow (P3-03; ARCHITECTURE 14; RULES 15). The service owns the demo card rules and
 // never stores card data.
 builder.Services.AddScoped<IDonationService, DonationService>();
+
+// The public Gallery (TASKS P3-08; DESIGN 6.5; ARCHITECTURE 27). Admin-entered content only: the
+// flagged carousel, the paged story cards, and one story with its neighbours.
+builder.Services.AddScoped<IGalleryService, GalleryService>();
+
+// The About Us pages (TASKS P3-09; DESIGN 6.1 and 6.13; ARCHITECTURE 10). Page text is Admin-editable
+// through ContentPage; team members, positions, milestones, and partners come from their own tables.
+builder.Services.AddScoped<IContentService, ContentService>();
 
 // Form submission limits (ARCHITECTURE Section 29). Counters are held in memory and expire with their
 // window, so no IP address or email address is written to the database.

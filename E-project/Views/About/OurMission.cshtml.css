@@ -1,0 +1,116 @@
+/* Our Mission (DESIGN 6.13). The shared header, introduction, CTA band, and page rhythm come from the
+   shared partials. Token values only. */
+
+.ga-mission {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.ga-mission__statement {
+  display: flex;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+.ga-mission__accent {
+  flex: none;
+  width: var(--size-accent-bar);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-primary);
+}
+
+.ga-mission__label {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--ls-caps);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.ga-mission__statement-text {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-snug);
+  color: var(--color-heading);
+}
+
+.ga-mission__vision {
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-mission__vision-text {
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-body);
+  color: var(--color-heading);
+}
+
+.ga-values {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ga-values__item {
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+.ga-values__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-icon-tile);
+  height: var(--size-icon-tile);
+  margin-bottom: var(--space-4);
+  border-radius: var(--radius-md);
+  color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-values__title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  color: var(--color-heading);
+}
+
+.ga-values__text {
+  margin: 0;
+  font-size: var(--fs-small);
+  line-height: var(--lh-body);
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 767.98px) {
+  .ga-mission__statement,
+  .ga-mission__vision {
+    padding: var(--space-5);
+  }
+}
+
+@media (min-width: 768px) {
+  .ga-values {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 992px) {
+  .ga-values {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

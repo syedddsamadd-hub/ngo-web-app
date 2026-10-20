@@ -1,0 +1,126 @@
+@model E_project.ViewModels.Gallery.GalleryDetailsViewModel
+@*
+    Gallery detail (DESIGN 6.5): the large image on the left (sticky on desktop), the story, facts,
+    previous and next story links, and the View NGO button on the right, then up to three more stories
+    from the same NGO. Every URL is built by the controller.
+*@
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="ga-story">
+    <div class="ga-container">
+        <div class="ga-story__grid">
+
+            <div class="ga-story__media">
+                @if (Model.HasImage)
+                {
+                    <img class="ga-story__image" src="@Model.ImageUrl" alt="@Model.ImageAlt" loading="eager" />
+                }
+                else
+                {
+                    <span class="ga-story__image-empty" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <rect x="3" y="4" width="18" height="16" rx="2" />
+                            <path d="M3 15l5-4 4 3 3-2 6 5" />
+                            <circle cx="9" cy="9" r="1.5" />
+                        </svg>
+                    </span>
+                }
+            </div>
+
+            <div class="ga-story__body">
+                <a class="ga-story__back" href="@Model.BackUrl">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M15 6l-6 6 6 6" />
+                    </svg>
+                    <span>Back to gallery</span>
+                </a>
+
+                <p class="ga-story__meta">
+                    <span class="ga-chip">@Model.NgoName</span>
+                    <span class="ga-story__meta-text">@Model.MetaLine</span>
+                </p>
+
+                <h1 class="ga-story__title">@Model.Title</h1>
+
+                @foreach (var paragraph in Model.Paragraphs)
+                {
+                    <p class="ga-story__text">@paragraph</p>
+                }
+
+                <section class="ga-story__facts" aria-labelledby="story-facts-title">
+                    <h2 class="ga-visually-hidden" id="story-facts-title">Facts</h2>
+
+                    <dl class="ga-story__fact-list">
+                        <div class="ga-story__fact">
+                            <dt>NGO</dt>
+                            <dd>@Model.NgoName</dd>
+                        </div>
+                        @if (Model.HasProgramme)
+                        {
+                            <div class="ga-story__fact">
+                                <dt>Programme</dt>
+                                <dd>@Model.ProgramName</dd>
+                            </div>
+                        }
+                        <div class="ga-story__fact">
+                            <dt>Date</dt>
+                            <dd>@Model.MonthYear</dd>
+                        </div>
+                        <div class="ga-story__fact">
+                            <dt>Location</dt>
+                            <dd>@Model.Location</dd>
+                        </div>
+                    </dl>
+                </section>
+
+                @if (Model.HasNeighbours)
+                {
+                    <nav class="ga-story__nav" aria-label="Previous and next story">
+                        @if (Model.Previous is not null)
+                        {
+                            <a class="ga-story__nav-link" href="@Model.Previous.Url" rel="prev">
+                                <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M15 6l-6 6 6 6" />
+                                </svg>
+                                <span class="ga-story__nav-text">
+                                    <span class="ga-story__nav-label">Previous story</span>
+                                    <span class="ga-story__nav-title">@Model.Previous.Title</span>
+                                </span>
+                            </a>
+                        }
+                        @if (Model.Next is not null)
+                        {
+                            <a class="ga-story__nav-link ga-story__nav-link--next" href="@Model.Next.Url" rel="next">
+                                <span class="ga-story__nav-text">
+                                    <span class="ga-story__nav-label">Next story</span>
+                                    <span class="ga-story__nav-title">@Model.Next.Title</span>
+                                </span>
+                                <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M9 6l6 6-6 6" />
+                                </svg>
+                            </a>
+                        }
+                    </nav>
+                }
+
+                <a class="ga-btn ga-btn--outline ga-btn--pill ga-story__ngo" href="@Model.NgoUrl">View @Model.NgoName</a>
+            </div>
+        </div>
+
+        @if (Model.HasMoreStories)
+        {
+            <section class="ga-story__more" aria-labelledby="story-more-title">
+                <h2 class="ga-story__more-title" id="story-more-title">More from @Model.NgoName</h2>
+
+                <div class="ga-card-grid">
+                    @foreach (var story in Model.MoreStories)
+                    {
+                        <partial name="_StoryCard" model="story" />
+                    }
+                </div>
+            </section>
+        }
+    </div>
+</div>

@@ -585,3 +585,268 @@
     window.addEventListener("resize", schedule);
     update();
 })();
+
+// Gallery carousel (DESIGN 6.5, TASKS P3-08). The slides and the first slide's text work without
+// JavaScript; this block adds the arrows, dots, and Pause control, the 6-second auto-advance, the
+// pointer, focus, keyboard, and swipe behaviour, and the reduced-motion stop. The off-screen slides
+// stay aria-hidden and inert so keyboard and screen-reader users only reach the visible one.
+(function () {
+    "use strict";
+
+    var INTERVAL = 6000;
+    var SWIPE_DISTANCE = 40;
+
+    Array.prototype.forEach.call(document.querySelectorAll("[data-ga-carousel]"), function (root) {
+        var track = root.querySelector("[data-ga-carousel-track]");
+        var slides = Array.prototype.slice.call(root.querySelectorAll("[data-ga-slide]"));
+        var previous = root.querySelector("[data-ga-carousel-prev]");
+        var next = root.querySelector("[data-ga-carousel-next]");
+        var toggle = root.querySelector("[data-ga-carousel-toggle]");
+        var dots = Array.prototype.slice.call(root.querySelectorAll("[data-ga-carousel-dot]"));
+
+        if (!track || slides.length === 0) {
+            return;
+        }
+
+        var reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+        var index = 0;
+        var timer = null;
+        var paused = false; // the Pause button
+        var hovered = false;
+        var focused = false;
+        var manual = false; // the last move was manual, so the live region is polite
+        var startX = null;
+        var swipedAt = 0;
+
+        // The controls only exist once this script has run, so no dead buttons appear without it.
+        root.classList.add("is-enhanced");
+
+        var syncLive = function () {
+            // Off while auto-advancing; polite when paused or moved by the user (DESIGN 6.5).
+            track.setAttribute("aria-live", paused || manual || reduced.matches ? "polite" : "off");
+        };
+
+        var show = function (wanted, fromUser) {
+            index = (wanted + slides.length) % slides.length;
+
+            // A percentage on the track refers to its own width (slides x viewport), so divide by
+            // the number of slides to move exactly one slide.
+            track.style.transform = "translateX(" + (-index * 100 / slides.length) + "%)";
+
+            slides.forEach(function (slide, position) {
+                var active = position === index;
+                slide.classList.toggle("is-active", active);
+
+                if (active) {
+                    slide.removeAttribute("aria-hidden");
+                    slide.removeAttribute("inert");
+                } else {
+                    slide.setAttribute("aria-hidden", "true");
+                    slide.setAttribute("inert", "");
+                }
+            });
+
+            dots.forEach(function (dot, position) {
+                var current = position === index;
+                dot.classList.toggle("is-active", current);
+
+                if (current) {
+                    dot.setAttribute("aria-current", "true");
+                } else {
+                    dot.removeAttribute("aria-current");
+                }
+            });
+
+            if (fromUser) {
+                manual = true;
+            }
+
+            syncLive();
+        };
+
+        var stop = function () {
+            if (timer !== null) {
+                window.clearInterval(timer);
+                timer = null;
+            }
+        };
+
+        var start = function () {
+            stop();
+
+            if (paused || hovered || focused || reduced.matches || slides.length < 2) {
+                return;
+            }
+
+            manual = false;
+            syncLive();
+
+            timer = window.setInterval(function () {
+                show(index + 1, false);
+            }, INTERVAL);
+        };
+
+        var restart = function () {
+            if (paused) {
+                return;
+            }
+
+            stop();
+            start();
+        };
+
+        var go = function (wanted) {
+            show(wanted, true);
+            restart();
+        };
+
+        if (previous) {
+            previous.addEventListener("click", function () {
+                go(index - 1);
+            });
+        }
+
+        if (next) {
+            next.addEventListener("click", function () {
+                go(index + 1);
+            });
+        }
+
+        dots.forEach(function (dot, position) {
+            dot.addEventListener("click", function () {
+                go(position);
+            });
+        });
+
+        if (toggle) {
+            toggle.addEventListener("click", function () {
+                paused = !paused;
+                toggle.setAttribute("aria-pressed", paused ? "true" : "false");
+                toggle.setAttribute("aria-label", paused ? "Play slideshow" : "Pause slideshow");
+                root.classList.toggle("is-paused", paused);
+
+                if (paused) {
+                    manual = true;
+                    stop();
+                    syncLive();
+                } else {
+                    start();
+                }
+            });
+        }
+
+        // The pointer hovering or the keyboard focus being inside pauses the auto-advance.
+        root.addEventListener("mouseenter", function () {
+            hovered = true;
+            stop();
+        });
+
+        root.addEventListener("mouseleave", function () {
+            hovered = false;
+            restart();
+        });
+
+        root.addEventListener("focusin", function () {
+            focused = true;
+            stop();
+        });
+
+        root.addEventListener("focusout", function (event) {
+            if (!root.contains(event.relatedTarget)) {
+                focused = false;
+                restart();
+            }
+        });
+
+        root.addEventListener("keydown", function (event) {
+            if (event.key === "ArrowLeft") {
+                event.preventDefault();
+                go(index - 1);
+            } else if (event.key === "ArrowRight") {
+                event.preventDefault();
+                go(index + 1);
+            }
+        });
+
+        // Swipe left or right on touch screens.
+        root.addEventListener("pointerdown", function (event) {
+            if (event.pointerType === "touch" || event.pointerType === "pen") {
+                startX = event.clientX;
+            }
+        });
+
+        root.addEventListener("pointerup", function (event) {
+            if (startX === null) {
+                return;
+            }
+
+            var distance = event.clientX - startX;
+            startX = null;
+
+            if (Math.abs(distance) < SWIPE_DISTANCE) {
+                return;
+            }
+
+            swipedAt = Date.now();
+            go(distance < 0 ? index + 1 : index - 1);
+        });
+
+        root.addEventListener("pointercancel", function () {
+            startX = null;
+        });
+
+        // A swipe that ends on a link must move the carousel, not open the link.
+        root.addEventListener("click", function (event) {
+            if (Date.now() - swipedAt < 500) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+        }, true);
+
+        var onMotionChange = function () {
+            if (reduced.matches) {
+                stop();
+                manual = true;
+                root.classList.add("is-paused");
+
+                if (toggle) {
+                    toggle.setAttribute("aria-pressed", "true");
+                    toggle.setAttribute("aria-label", "Play slideshow");
+                }
+
+                syncLive();
+            } else {
+                root.classList.remove("is-paused");
+
+                if (toggle && !paused) {
+                    toggle.setAttribute("aria-pressed", "false");
+                    toggle.setAttribute("aria-label", "Pause slideshow");
+                }
+
+                start();
+            }
+        };
+
+        if (reduced.addEventListener) {
+            reduced.addEventListener("change", onMotionChange);
+        } else if (reduced.addListener) {
+            reduced.addListener(onMotionChange);
+        }
+
+        show(0, false);
+
+        if (reduced.matches) {
+            root.classList.add("is-paused");
+            manual = true;
+
+            if (toggle) {
+                toggle.setAttribute("aria-pressed", "true");
+                toggle.setAttribute("aria-label", "Play slideshow");
+            }
+
+            syncLive();
+        } else {
+            start();
+        }
+    });
+})();

@@ -1,0 +1,74 @@
+@model E_project.ViewModels.About.AboutAchievementsViewModel
+@*
+    Our Achievements (DESIGN 6.13): the shared header and sub-navigation, the editable introduction, four
+    figures counted from the database, and the milestone timeline from the Milestones table. Recognitions
+    are optional in the design and have no approved data model, so they are not rendered.
+*@
+@{
+    ViewData["Title"] = Model.Page.Header.Title;
+
+    var emptyState = new EmptyStateModel(
+        "No milestones yet",
+        "Milestones added by the Admin will appear here.");
+}
+
+<partial name="_AboutPageHeader" model="Model.Page" />
+
+<section class="ga-aboutpage">
+    <div class="ga-container ga-aboutpage__body">
+        @if (Model.Paragraphs.Count > 0)
+        {
+            <div class="ga-aboutpage__intro">
+                @foreach (var paragraph in Model.Paragraphs)
+                {
+                    <p>@paragraph</p>
+                }
+            </div>
+        }
+
+        <dl class="ga-achv__stats">
+            @foreach (var stat in Model.Stats)
+            {
+                <div class="ga-achv__stat">
+                    <dt class="ga-achv__stat-label">@stat.Label</dt>
+                    <dd class="ga-achv__stat-value">@stat.Value</dd>
+                </div>
+            }
+        </dl>
+
+        <div>
+            <h2 class="ga-aboutpage__section-title">Milestones</h2>
+
+            @if (Model.Milestones.Count == 0)
+            {
+                <div class="ga-achv__empty">
+                    <partial name="_EmptyState" model="emptyState" />
+                </div>
+            }
+            else
+            {
+                <ol class="ga-timeline">
+                    @foreach (var milestone in Model.Milestones)
+                    {
+                        <li class="ga-timeline__item">
+                            <span class="ga-timeline__marker" aria-hidden="true">
+                                <span class="ga-timeline__dot"></span>
+                            </span>
+
+                            <div class="ga-timeline__content">
+                                <span class="ga-timeline__year">@milestone.Year</span>
+                                <h3 class="ga-timeline__title">@milestone.Title</h3>
+                                @if (!string.IsNullOrWhiteSpace(milestone.Description))
+                                {
+                                    <p class="ga-timeline__text">@milestone.Description</p>
+                                }
+                            </div>
+                        </li>
+                    }
+                </ol>
+            }
+        </div>
+    </div>
+</section>
+
+<partial name="_CtaBand" model="Model.Cta" />

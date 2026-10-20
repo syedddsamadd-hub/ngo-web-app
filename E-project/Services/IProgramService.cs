@@ -17,4 +17,11 @@ public interface IProgramService
     /// of programmes for <paramref name="query"/>.
     /// </summary>
     Task<ProgramListing> GetListingAsync(ProgramQuery query, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// One active programme of an active NGO with its goals, activities, photos, and the other
+    /// programmes of the same NGO, or <c>null</c> when it does not exist publicly (DESIGN 6.9;
+    /// ARCHITECTURE Section 27).
+    /// </summary>
+    Task<ProgramDetails?> GetDetailsAsync(int id, CancellationToken cancellationToken = default);
 }

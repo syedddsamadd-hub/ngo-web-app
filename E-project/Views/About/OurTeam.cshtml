@@ -1,0 +1,77 @@
+@model E_project.ViewModels.About.AboutTeamViewModel
+@*
+    Our Team (DESIGN 6.13): the shared header and sub-navigation, the editable introduction, and a grid of
+    active team members grouped by their optional group name. A member without a photo shows initials.
+*@
+@{
+    ViewData["Title"] = Model.Page.Header.Title;
+
+    var emptyState = new EmptyStateModel(
+        "No team members yet",
+        "Team profiles added by the Admin will appear here.",
+        "ngo");
+}
+
+<partial name="_AboutPageHeader" model="Model.Page" />
+
+<section class="ga-aboutpage">
+    <div class="ga-container ga-aboutpage__body">
+        @if (Model.Paragraphs.Count > 0)
+        {
+            <div class="ga-aboutpage__intro">
+                @foreach (var paragraph in Model.Paragraphs)
+                {
+                    <p>@paragraph</p>
+                }
+            </div>
+        }
+
+        @if (Model.Groups.Count == 0)
+        {
+            <partial name="_EmptyState" model="emptyState" />
+        }
+        else
+        {
+            @foreach (var group in Model.Groups)
+            {
+                <section class="ga-team-group">
+                    @if (!string.IsNullOrWhiteSpace(group.Name))
+                    {
+                        <h2 class="ga-aboutpage__section-title">@group.Name</h2>
+                    }
+
+                    <ul class="ga-team">
+                        @foreach (var member in group.Members)
+                        {
+                            <li class="ga-team__item">
+                                <article class="ga-team__card">
+                                    <div class="ga-team__media">
+                                        @if (!string.IsNullOrWhiteSpace(member.PhotoUrl))
+                                        {
+                                            <img class="ga-team__photo" src="@member.PhotoUrl" alt="@member.Name" loading="lazy" />
+                                        }
+                                        else
+                                        {
+                                            <span class="ga-team__initials" aria-hidden="true">@member.Initials</span>
+                                        }
+                                    </div>
+
+                                    <div class="ga-team__body">
+                                        <h3 class="ga-team__name">@member.Name</h3>
+                                        <p class="ga-team__role">@member.Role</p>
+                                        @if (!string.IsNullOrWhiteSpace(member.Bio))
+                                        {
+                                            <p class="ga-team__bio">@member.Bio</p>
+                                        }
+                                    </div>
+                                </article>
+                            </li>
+                        }
+                    </ul>
+                </section>
+            }
+        }
+    </div>
+</section>
+
+<partial name="_CtaBand" model="Model.Cta" />

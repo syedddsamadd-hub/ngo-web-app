@@ -1,0 +1,18 @@
+@*
+    The About state for an unknown slug (DESIGN 6.13 has no explicit wording, so this is the page's own
+    404 state; TASKS Section 4 records the placeholder). The action returns HTTP 404, so a direct URL and
+    a search engine see the same state. It reuses the shared message card.
+*@
+@{
+    ViewData["Title"] = "This About page could not be found";
+}
+
+<div class="ga-message">
+    <div class="ga-message-card">
+        <h1 class="ga-about__notfound-title">This About page could not be found</h1>
+
+        <div class="ga-message-card__actions">
+            <a class="ga-btn ga-btn--primary ga-btn--lg ga-btn--pill" asp-controller="About" asp-action="Index">About Us</a>
+        </div>
+    </div>
+</div>

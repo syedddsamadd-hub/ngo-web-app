@@ -1,0 +1,137 @@
+@model E_project.ViewModels.About.AboutCareerViewModel
+@*
+    Career With Us (DESIGN 6.13): the shared header and sub-navigation, the editable introduction, three
+    "Why join us" cards, the active open positions (each Apply link opens the Contact page with the
+    subject filled in), and the approved empty state when nothing is open.
+*@
+@{
+    ViewData["Title"] = Model.Page.Header.Title;
+
+    var reasons = new[]
+    {
+        new
+        {
+            Title = "Purpose-led work",
+            Text = "Every task helps partner NGOs reach the people they serve.",
+            Icon = "heart"
+        },
+        new
+        {
+            Title = "A close team",
+            Text = "Work directly with the people who make the decisions.",
+            Icon = "team"
+        },
+        new
+        {
+            Title = "Room to grow",
+            Text = "Take ownership of your work and build new skills.",
+            Icon = "growth"
+        }
+    };
+
+    var emptyState = new EmptyStateModel(
+        "No open positions right now",
+        "You can still introduce yourself through the Contact page.",
+        "query",
+        new EmptyStateAction("Contact page", Model.ContactUrl, "ga-btn--primary ga-btn--pill"));
+}
+
+<partial name="_AboutPageHeader" model="Model.Page" />
+
+<section class="ga-aboutpage">
+    <div class="ga-container ga-aboutpage__body">
+        @if (Model.Paragraphs.Count > 0)
+        {
+            <div class="ga-aboutpage__intro">
+                @foreach (var paragraph in Model.Paragraphs)
+                {
+                    <p>@paragraph</p>
+                }
+            </div>
+        }
+
+        <div>
+            <h2 class="ga-aboutpage__section-title">Why join us</h2>
+
+            <ul class="ga-why">
+                @foreach (var reason in reasons)
+                {
+                    <li class="ga-why__item">
+                        <span class="ga-why__icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5">
+                                @switch (reason.Icon)
+                                {
+                                    case "heart":
+                                        <path d="M12 20s-7-4.35-7-9a4 4 0 017-2.65A4 4 0 0119 11c0 4.65-7 9-7 9z" />
+                                        break;
+                                    case "team":
+                                        <circle cx="9" cy="8" r="3" />
+                                        <path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6" />
+                                        <circle cx="17.5" cy="9.5" r="2.2" />
+                                        <path d="M16.5 14.5c2.8 0 5 2.2 5 5" />
+                                        break;
+                                    default:
+                                        <path d="M12 3l2.5 5.5L20 11l-5.5 2.5L12 19l-2.5-5.5L4 11l5.5-2.5z" />
+                                        break;
+                                }
+                            </svg>
+                        </span>
+                        <h3 class="ga-why__title">@reason.Title</h3>
+                        <p class="ga-why__text">@reason.Text</p>
+                    </li>
+                }
+            </ul>
+        </div>
+
+        <div>
+            <h2 class="ga-aboutpage__section-title">Open positions</h2>
+
+            @if (Model.Positions.Count == 0)
+            {
+                <div class="ga-career__empty">
+                    <partial name="_EmptyState" model="emptyState" />
+                </div>
+            }
+            else
+            {
+                <ul class="ga-jobs">
+                    @foreach (var position in Model.Positions)
+                    {
+                        <li class="ga-job">
+                            <div class="ga-job__main">
+                                <h3 class="ga-job__title">@position.Title</h3>
+
+                                <p class="ga-job__meta">
+                                    @if (!string.IsNullOrWhiteSpace(position.EmploymentType))
+                                    {
+                                        <span>@position.EmploymentType</span>
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(position.EmploymentType)
+                                        && !string.IsNullOrWhiteSpace(position.Location))
+                                    {
+                                        <span aria-hidden="true">&middot;</span>
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(position.Location))
+                                    {
+                                        <span>@position.Location</span>
+                                    }
+                                </p>
+
+                                @if (!string.IsNullOrWhiteSpace(position.Summary))
+                                {
+                                    <p class="ga-job__summary">@position.Summary</p>
+                                }
+                            </div>
+
+                            <a class="ga-btn ga-btn--outline ga-btn--pill ga-job__apply"
+                               href="@position.ApplyUrl"
+                               aria-label="Apply for @position.Title">Apply</a>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+</section>
+
+<partial name="_CtaBand" model="Model.Cta" />

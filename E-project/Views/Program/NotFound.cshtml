@@ -1,0 +1,19 @@
+@*
+    The Programme Details state for a missing, deactivated, or inactive-NGO programme (DESIGN 6.9:
+    "Programme not found" with a link to the listing). The action returns it with HTTP 404, so a direct
+    URL and a search engine see the same state. It reuses the shared message card of the system and
+    newsletter pages.
+*@
+@{
+    ViewData["Title"] = "Programme not found";
+}
+
+<div class="ga-message">
+    <div class="ga-message-card">
+        <h1 class="ga-program__notfound-title">Programme not found</h1>
+
+        <div class="ga-message-card__actions">
+            <a class="ga-btn ga-btn--primary ga-btn--lg ga-btn--pill" asp-controller="Program" asp-action="Index">Programmes</a>
+        </div>
+    </div>
+</div>

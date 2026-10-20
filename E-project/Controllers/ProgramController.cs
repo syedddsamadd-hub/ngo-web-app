@@ -1,8 +1,11 @@
 using E_project.Helpers;
+using E_project.Models;
 using E_project.Services;
 using E_project.Services.Programs;
 using E_project.ViewModels.Programs;
 using E_project.ViewModels.Shared;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
 namespace E_project.Controllers;
@@ -27,10 +30,17 @@ public class ProgramController : Controller
         };
 
     private readonly IProgramService _programService;
+    private readonly IProgramInterestService _programInterestService;
+    private readonly UserManager<ApplicationUser> _userManager;
 
-    public ProgramController(IProgramService programService)
+    public ProgramController(
+        IProgramService programService,
+        IProgramInterestService programInterestService,
+        UserManager<ApplicationUser> userManager)
     {
         _programService = programService;
+        _programInterestService = programInterestService;
+        _userManager = userManager;
     }
 
     /// <summary>
@@ -207,6 +217,151 @@ public class ProgramController : Controller
 
         return View(viewModel);
     }
+
+    /// <summary>
+    /// One programme with its goals, activities, photos, key facts, the participation card, and the
+    /// other programmes of the same NGO (DESIGN 6.9; ARCHITECTURE Section 27). A missing, deactivated,
+    /// or inactive-NGO programme answers with the page's own 404 state so the visitor sees "Programme
+    /// not found" and the way back to the listing.
+    /// </summary>
+    [HttpGet]
+    public async Task<IActionResult> Details(int id, CancellationToken cancellationToken = default)
+    {
+        var details = await _programService.GetDetailsAsync(id, cancellationToken);
+
+        if (details is null)
+        {
+            return ProgrammeNotFound();
+        }
+
+        var userId = _userManager.GetUserId(User);
+        var interest = userId is null
+            ? null
+            : await _programInterestService.GetForUserAsync(id, userId, cancellationToken);
+
+        // DESIGN 6.9's four states, computed on the server: an ended programme wins over everything,
+        // then an active interest, then the guest case, and otherwise the action is offered.
+        var interestState = details.IsCompleted
+            ? ProgramInterestCardState.Ended
+            : interest is { Status: ProgramInterestStatus.Active }
+                ? ProgramInterestCardState.Sent
+                : userId is null
+                    ? ProgramInterestCardState.Guest
+                    : ProgramInterestCardState.Eligible;
+
+        var detailsUrl = Url.Action(nameof(Details), "Program", new { id })
+            ?? $"/Program/Details/{id}";
+
+        var photos = details.Photos
+            .Select(photo => new ProgramPhotoModel(
+                photo.Id,
+                photo.Title,
+                photo.ImagePath,
+                Url.Action("Details", "Gallery", new { id = photo.Id })
+                    ?? $"/Gallery/Details/{photo.Id}"))
+            .ToList();
+
+        var morePrograms = details.MorePrograms
+            .Select(programme => new ProgramCardModel(
+                Title: programme.Name,
+                Url: Url.Action(nameof(Details), "Program", new { id = programme.Id })
+                    ?? $"/Program/Details/{programme.Id}",
+                IsCompleted: programme.IsCompleted,
+                ImageUrl: programme.ImagePath,
+                CategoryName: programme.CategoryName,
+                NgoName: programme.NgoName,
+                DateRangeText: DateRange(programme.StartDate, programme.EndDate),
+                Location: programme.Location,
+                Description: programme.Overview,
+                ImageAlt: null))
+            .ToList();
+
+        var viewModel = new ProgramDetailsViewModel
+        {
+            ProgrammeId = details.Id,
+            Name = details.Name,
+            Breadcrumbs = new[]
+            {
+                new BreadcrumbItem("Home", Url.Action("Index", "Home")),
+                new BreadcrumbItem("Programmes", Url.Action(nameof(Index), "Program")),
+                new BreadcrumbItem(details.Name)
+            },
+            CategoryName = details.CategoryName,
+            IsCompleted = details.IsCompleted,
+            NgoName = details.NgoName,
+            NgoUrl = Url.Action("Details", "Ngo", new { id = details.NgoId })
+                ?? $"/Ngo/Details/{details.NgoId}",
+            NgoLogoUrl = details.NgoLogoPath,
+            ImageUrl = details.ImagePath,
+            Overview = details.Overview,
+            Goals = details.Goals,
+            WhoItHelps = details.WhoItHelps,
+            Activities = details.Activities,
+            DateRangeText = DateRange(details.StartDate, details.EndDate),
+            Location = details.Location,
+            Photos = photos,
+            MorePrograms = morePrograms,
+            InterestState = interestState,
+            LoginUrl = Url.Action("Login", "Account", new { returnUrl = detailsUrl })
+                ?? $"/Account/Login?returnUrl={Uri.EscapeDataString(detailsUrl)}",
+            MyProgramsUrl = Url.Action("Programs", "MyAccount") ?? "/MyAccount/Programs",
+            GalleryUrl = Url.Action("Index", "Gallery") ?? "/Gallery",
+            RaiseQueryUrl = HelpQueryUrl(),
+            InterestSentOnText = interestState == ProgramInterestCardState.Sent && interest is not null
+                ? PakistanTime.FormatDate(interest.CreatedAtUtc)
+                : null
+        };
+
+        return View(viewModel);
+    }
+
+    /// <summary>
+    /// Records the signed-in user's interest in an eligible upcoming programme (PRD Section 10; RULES
+    /// Section 13; ARCHITECTURE Section 27). The POST redirects back to the details page, whose
+    /// participation card then shows the sent state, so a refresh never repeats the submission; the
+    /// eligibility and duplicate rules live in <see cref="IProgramInterestService"/>.
+    /// </summary>
+    [HttpPost]
+    [Authorize]
+    public async Task<IActionResult> ShowInterest(int id, CancellationToken cancellationToken = default)
+    {
+        var userId = _userManager.GetUserId(User);
+
+        if (userId is null)
+        {
+            return Challenge();
+        }
+
+        var outcome = await _programInterestService.ShowInterestAsync(id, userId, cancellationToken);
+
+        if (outcome == ProgramInterestOutcome.NotFound)
+        {
+            return ProgrammeNotFound();
+        }
+
+        // Sent, already sent, and ended all land on the page whose server-rendered card states them
+        // correctly; the state is read back from the database rather than trusted from the form.
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
+    /// <summary>
+    /// A GET to the submission route never writes anything (RULES Section 10: GET never changes
+    /// state). It exists so the sign-in redirect for a stale or expired session (which returns to the
+    /// submitted POST path) lands on the programme page instead of a dead 405.
+    /// </summary>
+    [HttpGet]
+    public IActionResult ShowInterest(int id) => RedirectToAction(nameof(Details), new { id });
+
+    /// <summary>The Details 404 state for a missing, inactive, or inactive-NGO programme (DESIGN 6.9).</summary>
+    private ViewResult ProgrammeNotFound()
+    {
+        Response.StatusCode = StatusCodes.Status404NotFound;
+        return View("NotFound");
+    }
+
+    /// <summary>The Help Centre query form with the design's anchor (DESIGN 6.9).</summary>
+    private string HelpQueryUrl() =>
+        string.Concat(Url.Action("Index", "Help") ?? "/Help", "#raise-query");
 
     /// <summary>
     /// The active filters as removable chips (DESIGN 9.2). Removing one keeps the other values, the

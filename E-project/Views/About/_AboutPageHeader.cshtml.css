@@ -1,0 +1,96 @@
+/* About sub-pages (DESIGN 6.13). The page header, CTA band, empty state, and message card come from
+   site.css and the shared partials. Only the sub-navigation and the shared page-body rhythm live here;
+   each page's own sections stay in its scoped stylesheet. Token values only. */
+
+.ga-aboutnav {
+  border-bottom: 1px solid var(--color-border);
+  background-color: var(--color-bg);
+}
+
+.ga-aboutnav__list {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  padding-block: var(--space-3);
+  overflow-x: auto;
+  list-style: none;
+}
+
+.ga-aboutnav__item {
+  flex: none;
+}
+
+.ga-aboutnav__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-touch);
+  padding-inline: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+  color: var(--color-text-muted);
+  background-color: var(--color-surface);
+  text-decoration: none;
+  transition: color var(--transition-fast), border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.ga-aboutnav__link:hover,
+.ga-aboutnav__link:focus-visible {
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.ga-aboutnav__link.is-current {
+  color: var(--color-on-dark);
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+/* The shared body rhythm of every sub-page. */
+.ga-aboutpage {
+  padding-block: var(--space-8);
+  background-color: var(--color-bg);
+}
+
+.ga-aboutpage__body {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.ga-aboutpage__intro {
+  display: grid;
+  gap: var(--space-4);
+  max-width: calc(var(--container-max) * 0.71);
+}
+
+.ga-aboutpage__intro p {
+  margin: 0;
+  font-size: var(--fs-md);
+  line-height: var(--lh-body);
+  white-space: pre-line;
+  color: var(--color-text-muted);
+}
+
+.ga-aboutpage__section-title {
+  margin: 0;
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-bold);
+  color: var(--color-heading);
+}
+
+.ga-aboutpage__more {
+  display: flex;
+  justify-content: flex-start;
+}
+
+@media (max-width: 767.98px) {
+  .ga-aboutpage {
+    padding-block: var(--space-7);
+  }
+
+  .ga-aboutpage__body {
+    gap: var(--space-5);
+  }
+}

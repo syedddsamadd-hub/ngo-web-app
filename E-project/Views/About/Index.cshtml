@@ -1,0 +1,152 @@
+@model E_project.ViewModels.About.AboutIndexViewModel
+@*
+    Read About Us (DESIGN 6.1): intro header with the four database figures, Who We Are with the impact
+    areas panel, the six What We Do cards, and the Join Our Mission band. All copy is the approved copy
+    from the design; the subtitle and Who We Are paragraphs come from the editable ContentPage row when
+    it has text. The only database values are the four figures and the Donate link.
+*@
+@{
+    var impactAreas = new[]
+    {
+        new { Name = "Children Welfare", Icon = "children" },
+        new { Name = "Education and Skill Development", Icon = "education" },
+        new { Name = "Health Care and Medical Aid", Icon = "health" },
+        new { Name = "Women Empowerment", Icon = "women" },
+        new { Name = "Elderly Care", Icon = "elderly" }
+    };
+}
+
+<section class="ga-about-intro">
+    <div class="ga-container ga-about-intro__inner">
+        <span class="ga-about-intro__badge">About Give-AID</span>
+
+        <h1 class="ga-about-intro__title">
+            <span class="ga-about-intro__title-primary">Give-</span><span class="ga-about-intro__title-dark">AID</span>
+        </h1>
+
+        <p class="ga-about-intro__subtitle">@Model.Subtitle</p>
+
+        <div class="ga-about-intro__actions">
+            <a class="ga-btn ga-btn--donate ga-btn--lg ga-btn--pill" href="@Model.DonateUrl">
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 20s-7-4.35-7-9a4 4 0 017-2.65A4 4 0 0119 11c0 4.65-7 9-7 9z" />
+                </svg>
+                <span>Start Donating</span>
+            </a>
+
+            <a class="ga-btn ga-btn--outline ga-btn--lg ga-btn--pill" href="#who-we-are">Learn More</a>
+        </div>
+
+        <dl class="ga-about-intro__stats">
+            @foreach (var stat in Model.Stats)
+            {
+                <div class="ga-about-intro__stat">
+                    <dt class="ga-about-intro__stat-label">@stat.Label</dt>
+                    <dd class="ga-about-intro__stat-value">@stat.Value</dd>
+                </div>
+            }
+        </dl>
+    </div>
+</section>
+
+<section class="ga-about-who" id="who-we-are" aria-labelledby="who-we-are-title">
+    <div class="ga-container ga-about-who__inner">
+        <div class="ga-about-who__main">
+            <div class="ga-about-who__heading">
+                <span class="ga-about-who__accent" aria-hidden="true"></span>
+                <h2 class="ga-about-who__title" id="who-we-are-title">Who We Are</h2>
+            </div>
+
+            <h3 class="ga-about-who__subtitle">A platform for partner NGOs</h3>
+
+            @foreach (var paragraph in Model.Paragraphs)
+            {
+                <p class="ga-about-who__text">@paragraph</p>
+            }
+
+            <div class="ga-about-who__cards">
+                <article class="ga-about-vm">
+                    <h3 class="ga-about-vm__title">
+                        <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75">
+                            <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z" />
+                            <circle cx="12" cy="12" r="2.5" />
+                        </svg>
+                        <span>Our Vision</span>
+                    </h3>
+                    <p class="ga-about-vm__text">A compassionate world with equal opportunities for all.</p>
+                </article>
+
+                <article class="ga-about-vm">
+                    <h3 class="ga-about-vm__title">
+                        <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75">
+                            <circle cx="12" cy="12" r="9" />
+                            <circle cx="12" cy="12" r="5" />
+                            <circle cx="12" cy="12" r="1.5" />
+                        </svg>
+                        <span>Our Mission</span>
+                    </h3>
+                    <p class="ga-about-vm__text">To make giving simple, transparent and meaningful by connecting donors with welfare programmes.</p>
+                </article>
+            </div>
+        </div>
+
+        <aside class="ga-about-impact" aria-labelledby="impact-areas-title">
+            <div class="ga-about-impact__head">
+                <h3 class="ga-about-impact__title" id="impact-areas-title">Our Impact Areas</h3>
+                <span class="ga-about-impact__pill">Priority areas</span>
+            </div>
+
+            <ul class="ga-about-impact__list">
+                @foreach (var area in impactAreas)
+                {
+                    <li class="ga-about-impact__item">
+                        <span class="ga-about-impact__icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5">
+                                @switch (area.Icon)
+                                {
+                                    case "children":
+                                        <circle cx="9" cy="8" r="3" />
+                                        <path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6" />
+                                        <circle cx="17.5" cy="9.5" r="2.2" />
+                                        <path d="M16.5 14.5c2.8 0 5 2.2 5 5" />
+                                        break;
+                                    case "education":
+                                        <path d="M3 9l9-4 9 4-9 4-9-4z" />
+                                        <path d="M7 11v4c0 1.7 2.2 3 5 3s5-1.3 5-3v-4" />
+                                        break;
+                                    case "health":
+                                        <circle cx="12" cy="12" r="9" />
+                                        <path d="M12 8v8M8 12h8" />
+                                        break;
+                                    case "women":
+                                        <circle cx="12" cy="6" r="3" />
+                                        <path d="M12 9v6M9 21l3-6 3 6M8 13h8" />
+                                        break;
+                                    default:
+                                        <circle cx="10" cy="6" r="3" />
+                                        <path d="M10 9v6l-3 5M10 12l4 3M18 8v12" />
+                                        break;
+                                }
+                            </svg>
+                        </span>
+                        <span class="ga-about-impact__label">@area.Name</span>
+                    </li>
+                }
+            </ul>
+        </aside>
+    </div>
+</section>
+
+<section class="ga-about-what" aria-labelledby="what-we-do-title">
+    <div class="ga-container">
+        <header class="ga-about-what__header">
+            <h2 class="ga-about-what__title" id="what-we-do-title">What We Do</h2>
+            <span class="ga-about-what__underline" aria-hidden="true"></span>
+            <p class="ga-about-what__subtitle">Welfare programmes from our partner NGOs, designed to meet real needs across communities.</p>
+        </header>
+
+        <partial name="_ServiceCards" model="new E_project.ViewModels.About.ServiceCardsModel()" />
+    </div>
+</section>
+
+<partial name="_CtaBand" model="Model.Cta" />

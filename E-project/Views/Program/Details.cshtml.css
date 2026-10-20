@@ -1,0 +1,312 @@
+/* Programme Details page (DESIGN 6.9). Token values only; the card shell, chips, badges, buttons, and
+   programme cards come from site.css and the shared partials. The aside comes first in the DOM so the
+   participation card sits directly under the title block on mobile; from 992px the main column leads
+   and the aside becomes the sticky right-hand column, with the key facts card above the action. */
+
+.ga-program {
+  padding-block: var(--space-6) var(--space-8);
+  background-color: var(--color-bg);
+}
+
+/* Title block: status and category chips, h1, and the NGO link with its small logo. */
+.ga-program__head {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  margin-block: var(--space-4) var(--space-6);
+}
+
+.ga-program__chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.ga-program__title {
+  margin: 0;
+  font-size: var(--fs-2xl);
+}
+
+.ga-program__ngo-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--size-touch);
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+
+.ga-program__ngo-link:hover {
+  color: var(--color-primary);
+}
+
+.ga-program__ngo-logo {
+  width: var(--space-6);
+  height: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface);
+  object-fit: contain;
+}
+
+.ga-program__ngo-initials {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-6);
+  height: var(--space-6);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+}
+
+/* One column on mobile and tablet; main column plus sticky aside from 992px. */
+.ga-program__layout {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.ga-program__aside {
+  order: 1;
+  display: grid;
+  gap: var(--space-5);
+  align-content: start;
+  min-width: 0;
+}
+
+.ga-program__main {
+  order: 2;
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+/* Participation and key facts cards (DESIGN 6.9). */
+.ga-program__interest,
+.ga-program__facts {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-5);
+}
+
+.ga-program__card-title {
+  margin: 0;
+  font-size: var(--fs-lg);
+}
+
+.ga-program__card-text {
+  margin: 0;
+  color: var(--color-text);
+}
+
+.ga-program__card-text--info {
+  color: var(--color-text-muted);
+}
+
+.ga-program__card-note {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+}
+
+/* The sent state is announced in a polite status region and never relies on colour alone. */
+.ga-program__sent {
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-weight: var(--fw-medium);
+  color: var(--color-success);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-program__card-link,
+.ga-program__help-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-touch);
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+}
+
+.ga-program__card-link:hover,
+.ga-program__help-link:hover {
+  color: var(--color-primary-dark);
+}
+
+.ga-program__help {
+  margin: 0;
+}
+
+/* Key facts: a definition list of label/value rows (DESIGN 6.9). */
+.ga-program__fact-list {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.ga-program__fact {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.ga-program__fact:last-child {
+  border-bottom: 0;
+}
+
+.ga-program__fact dt {
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+}
+
+.ga-program__fact dd {
+  margin: 0;
+  font-weight: var(--fw-medium);
+  color: var(--color-text);
+}
+
+/* Large programme image, 16:9 (DESIGN 6.9). */
+.ga-program__media {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-program__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ga-program__image-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--color-primary);
+}
+
+/* Body sections. */
+.ga-program__section-title {
+  margin: 0 0 var(--space-3);
+  font-size: var(--fs-xl);
+}
+
+.ga-program__text {
+  margin: 0;
+  line-height: var(--lh-body);
+  color: var(--color-text);
+}
+
+.ga-program__goals {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ga-program__goal {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  color: var(--color-text);
+}
+
+.ga-program__goal svg {
+  flex: none;
+  margin-top: var(--space-1);
+  color: var(--color-primary);
+}
+
+.ga-program__activities {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding-left: var(--space-5);
+  color: var(--color-text);
+}
+
+/* Photos: two on mobile, three from 768px; up to six are supplied by the controller. */
+.ga-program__photos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.ga-program__photo {
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-program__photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* More from this NGO: compact programme cards, one column until there is room for two. */
+.ga-program__more {
+  margin-top: var(--space-8);
+}
+
+.ga-program__more-list {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+@media (min-width: 768px) {
+  .ga-program__photos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 992px) {
+  .ga-program__layout {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .ga-program__main {
+    order: 1;
+  }
+
+  .ga-program__aside {
+    order: 2;
+    position: sticky;
+    top: calc(var(--size-touch-lg) * 2);
+  }
+
+  /* DESIGN 6.9 lists the key facts card above the participation card. The facts hold no links, so
+     this visual swap leaves the keyboard and reading order untouched. */
+  .ga-program__facts {
+    order: -1;
+  }
+
+  .ga-program__more-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

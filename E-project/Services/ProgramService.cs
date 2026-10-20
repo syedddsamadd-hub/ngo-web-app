@@ -13,6 +13,12 @@ namespace E_project.Services;
 /// </summary>
 public sealed class ProgramService : IProgramService
 {
+    /// <summary>DESIGN 6.9 shows up to six related gallery photos on the details page.</summary>
+    private const int DetailsPhotoCount = 6;
+
+    /// <summary>DESIGN 6.9 shows up to three other programmes of the same NGO.</summary>
+    private const int MoreProgrammeCount = 3;
+
     private readonly AppDbContext _context;
 
     public ProgramService(AppDbContext context)
@@ -170,5 +176,115 @@ public sealed class ProgramService : IProgramService
             selectedCategory,
             selectedNgoId,
             new PagedResult<ProgramListItem>(items, page, IProgramService.PageSize, totalCount));
+    }
+
+    /// <inheritdoc />
+    public async Task<ProgramDetails?> GetDetailsAsync(int id, CancellationToken cancellationToken = default)
+    {
+        if (id <= 0)
+        {
+            return null;
+        }
+
+        var today = PakistanTime.TodayInPakistan();
+
+        var programme = await _context.Programs
+            .AsNoTracking()
+            .Where(candidate => candidate.Id == id
+                && candidate.IsActive
+                && candidate.Ngo.IsActive)
+            .Select(candidate => new
+            {
+                candidate.Id,
+                candidate.Name,
+                candidate.Overview,
+                candidate.Goals,
+                candidate.WhoItHelps,
+                candidate.Activities,
+                candidate.StartDate,
+                candidate.EndDate,
+                candidate.Location,
+                candidate.ImagePath,
+                CategoryName = candidate.ProgramCategory.Name,
+                candidate.NgoId,
+                NgoName = candidate.Ngo.Name,
+                NgoLogoPath = candidate.Ngo.LogoPath
+            })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (programme is null)
+        {
+            return null;
+        }
+
+        // The programme's own gallery photos, newest first (DESIGN 6.9); each links to its story.
+        var photos = await _context.GalleryItems
+            .AsNoTracking()
+            .Where(item => item.ProgramId == id)
+            .OrderByDescending(item => item.EventDate)
+            .ThenByDescending(item => item.CreatedAtUtc)
+            .Take(DetailsPhotoCount)
+            .Select(item => new ProgramPhoto(item.Id, item.Title, item.ImagePath))
+            .ToListAsync(cancellationToken);
+
+        // The other active programmes of the same NGO, upcoming first by soonest start and completed
+        // afterwards by newest start (the same order the NGO page uses, DESIGN 6.7 and 6.9).
+        var morePrograms = await _context.Programs
+            .AsNoTracking()
+            .Where(candidate => candidate.IsActive
+                && candidate.NgoId == programme.NgoId
+                && candidate.Id != id)
+            .OrderBy(candidate => candidate.StartDate >= today ? 0 : 1)
+            .ThenBy(candidate => candidate.StartDate >= today ? candidate.StartDate : DateOnly.MaxValue)
+            .ThenByDescending(candidate => candidate.StartDate)
+            .ThenBy(candidate => candidate.Name)
+            .Take(MoreProgrammeCount)
+            .Select(candidate => new ProgramListItem(
+                candidate.Id,
+                candidate.Name,
+                candidate.Overview,
+                candidate.ImagePath,
+                candidate.ProgramCategory.Name,
+                programme.NgoName,
+                candidate.StartDate,
+                candidate.EndDate,
+                candidate.Location,
+                candidate.StartDate < today))
+            .ToListAsync(cancellationToken);
+
+        return new ProgramDetails(
+            programme.Id,
+            programme.Name,
+            programme.Overview,
+            SplitLines(programme.Goals),
+            programme.WhoItHelps,
+            SplitLines(programme.Activities),
+            programme.StartDate,
+            programme.EndDate,
+            programme.Location,
+            programme.ImagePath,
+            programme.CategoryName,
+            programme.NgoId,
+            programme.NgoName,
+            programme.NgoLogoPath,
+            programme.StartDate < today,
+            photos,
+            morePrograms);
+    }
+
+    /// <summary>
+    /// Turns a one-item-per-line field into its list (TASKS P3-07; the fields are plain text with a
+    /// line break between items, as P0-09's plain-text helper assumes).
+    /// </summary>
+    private static IReadOnlyList<string> SplitLines(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return Array.Empty<string>();
+        }
+
+        return value.Split(
+            '\n',
+            StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
     }
 }

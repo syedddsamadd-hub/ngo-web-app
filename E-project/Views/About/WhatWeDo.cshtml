@@ -1,0 +1,35 @@
+@model E_project.ViewModels.About.AboutWhatWeDoViewModel
+@*
+    What We Do (DESIGN 6.13): the shared page header and About sub-navigation, the editable introduction,
+    the six approved service cards from Section 6.1, and a link to the Programmes page.
+*@
+@{
+    ViewData["Title"] = Model.Page.Header.Title;
+}
+
+<partial name="_AboutPageHeader" model="Model.Page" />
+
+<section class="ga-aboutpage" aria-labelledby="what-we-do-page-title">
+    <div class="ga-container ga-aboutpage__body">
+        @if (Model.Paragraphs.Count > 0)
+        {
+            <div class="ga-aboutpage__intro">
+                @foreach (var paragraph in Model.Paragraphs)
+                {
+                    <p>@paragraph</p>
+                }
+            </div>
+        }
+
+        <div>
+            <h2 class="ga-visually-hidden" id="what-we-do-page-title">Programme areas</h2>
+            <partial name="_ServiceCards" model="new E_project.ViewModels.About.ServiceCardsModel(CardsAreH2: true)" />
+        </div>
+
+        <div class="ga-aboutpage__more">
+            <a class="ga-btn ga-btn--primary ga-btn--lg ga-btn--pill" href="@Model.ProgrammesUrl">Programmes</a>
+        </div>
+    </div>
+</section>
+
+<partial name="_CtaBand" model="Model.Cta" />

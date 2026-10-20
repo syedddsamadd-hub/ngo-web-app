@@ -1,0 +1,77 @@
+/* Our Supporters (DESIGN 6.13): the partner logo grid, two columns on mobile and four from 768px.
+   Token values only. */
+
+.ga-supporters__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ga-supporters__item {
+  display: flex;
+}
+
+.ga-supporters__tile {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--size-touch-lg);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  text-decoration: none;
+  transition: border-color var(--transition-fast);
+}
+
+.ga-supporters__tile:hover,
+.ga-supporters__tile:focus-visible {
+  border-color: var(--color-primary);
+}
+
+.ga-supporters__logo {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: var(--size-logo-h);
+  object-fit: contain;
+}
+
+.ga-supporters__initials {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-icon-tile);
+  height: var(--size-icon-tile);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-heading);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-semibold);
+  color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-supporters__name {
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  text-align: center;
+  color: var(--color-heading);
+}
+
+@media (min-width: 768px) {
+  .ga-supporters__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 992px) {
+  .ga-supporters__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

@@ -1,0 +1,27 @@
+@model E_project.ViewModels.About.AboutPageHeader
+@*
+    The shared About sub-page template (DESIGN 6.13): the inner page header (breadcrumb Home > About Us >
+    page, h1, subtitle) followed by the horizontal About sub-navigation. The current page is plain text
+    with aria-current="page"; the rest are links, so everything works without JavaScript.
+*@
+<partial name="_PageHeader" model="Model.Header" />
+
+<nav class="ga-aboutnav" aria-label="About Us">
+    <div class="ga-container">
+        <ul class="ga-aboutnav__list">
+            @foreach (var item in Model.Nav)
+            {
+                <li class="ga-aboutnav__item">
+                    @if (item.IsCurrent)
+                    {
+                        <span class="ga-aboutnav__link is-current" aria-current="page">@item.Title</span>
+                    }
+                    else
+                    {
+                        <a class="ga-aboutnav__link" href="@item.Url">@item.Title</a>
+                    }
+                </li>
+            }
+        </ul>
+    </div>
+</nav>

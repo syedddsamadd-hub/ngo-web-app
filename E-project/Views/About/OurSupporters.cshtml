@@ -1,0 +1,57 @@
+@model E_project.ViewModels.About.AboutSupportersViewModel
+@*
+    Our Supporters (DESIGN 6.13): the shared header and sub-navigation, the editable thank-you text, the
+    active partner logo grid (each tile opens Our Partners), and the Become a supporter action to the
+    Causes page. The optional named-supporters list has no approved data source and is not rendered.
+*@
+@{
+    ViewData["Title"] = Model.Page.Header.Title;
+}
+
+<partial name="_AboutPageHeader" model="Model.Page" />
+
+<section class="ga-aboutpage">
+    <div class="ga-container ga-aboutpage__body">
+        @if (Model.Paragraphs.Count > 0)
+        {
+            <div class="ga-aboutpage__intro">
+                @foreach (var paragraph in Model.Paragraphs)
+                {
+                    <p>@paragraph</p>
+                }
+            </div>
+        }
+
+        @if (Model.Partners.Count > 0)
+        {
+            <div>
+                <h2 class="ga-aboutpage__section-title">Our partners</h2>
+
+                <ul class="ga-supporters__grid">
+                    @foreach (var partner in Model.Partners)
+                    {
+                        <li class="ga-supporters__item">
+                            <a class="ga-supporters__tile" href="@Model.PartnersUrl">
+                                @if (!string.IsNullOrWhiteSpace(partner.LogoUrl))
+                                {
+                                    <img class="ga-supporters__logo" src="@partner.LogoUrl" alt="@partner.Name" loading="lazy" />
+                                }
+                                else
+                                {
+                                    <span class="ga-supporters__initials" aria-hidden="true">@partner.Initials</span>
+                                    <span class="ga-supporters__name">@partner.Name</span>
+                                }
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </div>
+        }
+
+        <div class="ga-aboutpage__more">
+            <a class="ga-btn ga-btn--primary ga-btn--lg ga-btn--pill" href="@Model.BecomeSupporterUrl">Become a supporter</a>
+        </div>
+    </div>
+</section>
+
+<partial name="_CtaBand" model="Model.Cta" />
