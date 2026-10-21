@@ -137,6 +137,7 @@ builder.Services.AddScoped<IFaqService, FaqService>();
 // 6.3; ARCHITECTURE 24.5 and 24.6): validation, honeypot, per-IP and per-email limits, storage linked to
 // the signed-in user, and the acknowledgment email.
 builder.Services.AddScoped<IContactQueryService, ContactQueryService>();
+builder.Services.AddScoped<INewsletterService, NewsletterService>();
 
 // Form submission limits (ARCHITECTURE Section 29). Counters are held in memory and expire with their
 // window, so no IP address or email address is written to the database.

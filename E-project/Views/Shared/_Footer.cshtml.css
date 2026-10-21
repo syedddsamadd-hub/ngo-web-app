@@ -58,6 +58,42 @@
   outline-offset: 2px;
 }
 
+/* Newsletter signup states (DESIGN 2.5; TASKS P3-13). The rejected field takes the error border and the
+   approved message sits under it with a warning icon, because the error token has no on-dark contrast
+   guarantee; the success message replaces the form. */
+.ga-footer__email--invalid {
+  border-color: var(--color-error);
+}
+
+.ga-footer__newsletter-error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  color: var(--color-on-dark);
+  font-size: var(--fs-small);
+  line-height: var(--lh-snug);
+}
+
+.ga-footer__newsletter-error svg {
+  flex: none;
+  stroke: var(--color-on-dark);
+}
+
+.ga-footer__newsletter-success {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-on-dark);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-snug);
+}
+
+.ga-footer__newsletter-success svg {
+  flex: none;
+  stroke: var(--color-primary-on-dark);
+}
+
 .ga-footer__honeypot {
   position: absolute;
   width: 1px;

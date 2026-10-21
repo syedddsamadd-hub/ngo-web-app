@@ -126,7 +126,7 @@ public sealed record ContactQueryOutcome
     public static ContactQueryOutcome Blocked(ContactQueryValues values) => new()
     {
         Values = values,
-        // The approved copy does not cover a reached limit; the wording is recorded in TASKS Section 4.
-        FormMessage = "You have sent too many queries. Please try again later."
+        // The approved copy does not cover a reached limit; the owner set this wording on 22 Oct 2026.
+        FormMessage = "You have sent several messages in a short time. Please wait a little while and try again."
     };
 }

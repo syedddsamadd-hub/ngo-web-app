@@ -1,10 +1,12 @@
 /* Contact Us (DESIGN 6.3). Token values only; the navbar, footer, buttons, fields, Query Form, and CTA
    band come from their shared partials and site.css.
 
-   The hero uses the solid dark surface instead of the owner-supplied photo
-   (wwwroot/images/contact/contact-hero.jpg), which does not exist yet; DESIGN 6.3 forbids stock
-   substitutes, so the approved text sits on the token surface until the owner supplies the image
-   (TASKS Section 4). The fluid minimum height and the 600px text measure follow the design. */
+   The hero photo path is set to the owner-supplied asset (wwwroot/images/contact/contact-hero.jpg,
+   DESIGN 6.3). The file itself is added by the owner later; until it exists the failed image layer is
+   dropped by the browser and the --color-overlay dimming over --color-surface-dark still paints, so the
+   approved text stays readable and no stock substitute is used. DESIGN 6.3 wants the dimming strong
+   enough for white text (4.5:1), which --color-overlay provides. The fluid minimum height and the 600px
+   text measure follow the design. */
 
 .ga-contact__hero {
   display: grid;
@@ -14,6 +16,14 @@
   padding-inline: var(--container-pad);
   text-align: center;
   background-color: var(--color-surface-dark);
+  /* Layer 1 is the DESIGN 6.3 dimming; layer 2 is the owner-supplied photo. A missing file only drops
+     its own layer, so the hero keeps its solid token surface until the images are added. */
+  background-image:
+    linear-gradient(var(--color-overlay), var(--color-overlay)),
+    url("/images/contact/contact-hero.jpg");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
 }
 
 .ga-contact__hero-inner {

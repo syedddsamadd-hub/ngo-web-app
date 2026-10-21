@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.RegularExpressions;
 using E_project.Data;
+using E_project.Helpers;
 using E_project.Models;
 using E_project.Options;
 using E_project.Services.Contact;
@@ -137,7 +138,7 @@ public sealed class ContactQueryService : IContactQueryService
         _context.ContactQueries.Add(query);
         await _context.SaveChangesAsync(cancellationToken);
 
-        await SendAcknowledgementAsync(values, cancellationToken);
+        await SendAcknowledgementAsync(values, query.CreatedAtUtc, cancellationToken);
 
         return ContactQueryOutcome.Accepted(values);
     }
@@ -152,54 +153,50 @@ public sealed class ContactQueryService : IContactQueryService
 
         if (values.Name.Length == 0)
         {
-            errors["name"] = "Enter your name.";
+            errors["name"] = "Please enter your name.";
         }
         else if (values.Name.Length > MaxNameLength)
         {
-            errors["name"] = $"Your name must be {MaxNameLength} characters or fewer.";
+            errors["name"] = $"Please keep your name to {MaxNameLength} characters or fewer.";
         }
 
-        if (values.Email.Length == 0)
+        // The approved email message covers an empty value too (DESIGN 6.2).
+        if (values.Email.Length == 0
+            || values.Email.Length > MaxEmailLength
+            || !EmailValidator.IsValid(values.Email))
         {
-            errors["email"] = "Enter your email address.";
-        }
-        else if (values.Email.Length > MaxEmailLength || !EmailValidator.IsValid(values.Email))
-        {
-            errors["email"] = "Enter a valid email address.";
+            errors["email"] = "Please enter a valid email address.";
         }
 
         // The phone is optional and only the Contact Us message form sends one (DESIGN 6.3).
         if (values.Phone.Length > 0 && !IsValidPhone(values.Phone))
         {
-            errors["phone"] = $"Enter a phone number with {MinPhoneDigits} to {MaxPhoneDigits} digits.";
+            errors["phone"] = $"Please enter a phone number with {MinPhoneDigits} to {MaxPhoneDigits} digits.";
         }
 
         if (values.Subject.Length == 0)
         {
-            errors["subject"] = "Enter a subject.";
+            errors["subject"] = "Please enter a subject.";
         }
         else if (values.Subject.Length > MaxSubjectLength)
         {
-            errors["subject"] = $"The subject must be {MaxSubjectLength} characters or fewer.";
+            errors["subject"] = $"Please keep the subject to {MaxSubjectLength} characters or fewer.";
         }
         else if (string.Equals(formKey, ContactFormKeys.Contact, StringComparison.Ordinal)
             && !ContactSubjectOptions.IsApproved(values.Subject))
         {
             // The message form is a fixed list, so a value outside it is rejected rather than stored.
-            errors["subject"] = "Choose a subject from the list.";
+            errors["subject"] = "Please choose a subject from the list.";
         }
 
-        if (values.Message.Length == 0)
+        // The approved message covers both an empty value and one that is too short (DESIGN 6.2).
+        if (values.Message.Length < MinMessageLength)
         {
-            errors["message"] = "Enter your message.";
-        }
-        else if (values.Message.Length < MinMessageLength)
-        {
-            errors["message"] = $"Enter at least {MinMessageLength} characters.";
+            errors["message"] = $"Please enter a message of at least {MinMessageLength} characters.";
         }
         else if (values.Message.Length > MaxMessageLength)
         {
-            errors["message"] = $"Your message must be {MaxMessageLength} characters or fewer.";
+            errors["message"] = $"Please keep your message to {MaxMessageLength} characters or fewer.";
         }
 
         return errors;
@@ -222,14 +219,17 @@ public sealed class ContactQueryService : IContactQueryService
     }
 
     /// <summary>
-    /// Sends the acknowledgment email (PRD 12.3). The wording is not approved copy, so it is kept to the
-    /// reply promise and the subject the visitor sent (TASKS Section 4). A delivery failure is logged and
-    /// never blocks the stored query.
+    /// Sends the acknowledgment email (PRD 12.3) with the owner-approved wording (22 Oct 2026): the
+    /// visitor's name, the subject they chose, and when they submitted it in Pakistan time, so the email
+    /// confirms the query without repeating its message body. A delivery failure is logged and never
+    /// blocks the stored query.
     /// </summary>
-    private async Task SendAcknowledgementAsync(ContactQueryValues values, CancellationToken cancellationToken)
+    private async Task SendAcknowledgementAsync(
+        ContactQueryValues values,
+        DateTimeOffset submittedAtUtc,
+        CancellationToken cancellationToken)
     {
-        var hours = _supportOptions.ReplyTargetHours;
-        var reply = hours == 1 ? "within 1 hour" : $"within {hours} hours";
+        var submittedOn = PakistanTime.FormatDateTime(submittedAtUtc);
 
         var message = new EmailMessage
         {
@@ -239,8 +239,14 @@ public sealed class ContactQueryService : IContactQueryService
             Heading = "We received your query",
             Paragraphs = new[]
             {
-                $"Thank you for contacting Give-AID. We have received your query and our team will reply {reply}.",
-                $"Your subject: {values.Subject}"
+                $"Hello {values.Name},",
+                "Thank you for contacting Give-AID. We've received your query, and our team will review it.",
+                "Query details:\n"
+                    + $"Subject: {values.Subject}\n"
+                    + $"Submitted on: {submittedOn}",
+                "We'll respond to the email address you provided. There's no need to submit the same query again.",
+                "Thank you for your patience.",
+                "Kind regards,\nThe Give-AID Team"
             }
         };
 

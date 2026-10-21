@@ -113,6 +113,11 @@ public class ContactController : Controller
         ContactFormState ctaState,
         SiteContact? contact)
     {
+        // One read feeds the page and the layout: the navbar and footer reuse this record through
+        // ViewData instead of querying it again, so all three places always show the same details
+        // (TASKS P3-14; DESIGN 2.4, 2.5, 6.3).
+        ViewData["SiteContact"] = contact;
+
         var pageUrl = Url.Action(nameof(Index), "Contact") ?? "/Contact";
         var hours = _supportOptions.ReplyTargetHours;
         var replyPhrase = hours == 1 ? "within 1 hour" : $"within {hours} hours";
