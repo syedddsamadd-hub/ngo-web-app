@@ -1,0 +1,21 @@
+using E_project.Services.Contact;
+
+namespace E_project.Services;
+
+/// <summary>
+/// The one query pipeline used by every Raise a Query form and by the Contact Us message form
+/// (ARCHITECTURE Sections 24.5 and 24.6; PRD Sections 12.3 and 12.4). It validates and trims the
+/// submission, applies the honeypot and the per-IP and per-email limits, stores a <c>ContactQuery</c>,
+/// links it to the signed-in user, and sends the acknowledgment email.
+/// </summary>
+public interface IContactQueryService
+{
+    /// <summary>
+    /// Processes one submission. A successful result means the row was stored (or the submission was
+    /// discarded as spam) and the caller may redirect; an invalid or blocked result carries the trimmed
+    /// values and the messages to show on the form.
+    /// </summary>
+    Task<ContactQueryOutcome> SubmitAsync(
+        ContactQuerySubmission submission,
+        CancellationToken cancellationToken = default);
+}

@@ -1,6 +1,9 @@
 /* CTA Band (DESIGN 4). Token values only. */
 
 .ga-ctaband {
+  /* Bands with an id are deep-link targets (for example #raise-query on the Help Centre), so the
+     sticky navbar must not cover the scrolled-to heading (DESIGN 6.2, accessibility). */
+  scroll-margin-top: calc(var(--size-touch-lg) * 2 + var(--space-4));
   position: relative;
   overflow: hidden;
   padding-block: var(--section-py);

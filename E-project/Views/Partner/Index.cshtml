@@ -1,0 +1,90 @@
+@model E_project.ViewModels.Partners.PartnerListViewModel
+@*
+    Our Partners (DESIGN 6.14): the page header, the partnership-type filter chips, the partner grid
+    (four columns desktop, three tablet, two mobile), the become-a-partner band, and the approved empty
+    state. It is a normal GET page: the chips are links, so filtering works without JavaScript and the
+    controller supplies every URL.
+*@
+@{
+    ViewData["Title"] = "Our Partners";
+}
+
+<partial name="_PageHeader" model="Model.Header" />
+
+<section class="ga-partners">
+    <div class="ga-container">
+
+        @* The filter chips are hidden when no partnership type exists yet, so the empty page does not
+           show a lone "All" control. *@
+        @if (Model.TypeChips.Count > 1)
+        {
+            <nav class="ga-partners__types" aria-label="Filter partners by partnership type">
+                @foreach (var chip in Model.TypeChips)
+                {
+                    <a class="ga-partners__chip@(chip.IsSelected ? " is-selected" : null)"
+                       href="@chip.Url"
+                       aria-current="@(chip.IsSelected ? "true" : null)">@chip.Name</a>
+                }
+            </nav>
+        }
+
+        @if (Model.EmptyState is not null)
+        {
+            <partial name="_EmptyState" model="Model.EmptyState" />
+        }
+        else
+        {
+            <div class="ga-partners__grid">
+                @foreach (var partner in Model.Partners)
+                {
+                    <article class="ga-partners__card">
+                        <div class="ga-partners__logo">
+                            @if (partner.HasLogo)
+                            {
+                                @* The partner name sits next to the tile, so the logo is decorative. *@
+                                <img src="@partner.LogoUrl" alt="" loading="lazy" />
+                            }
+                            else
+                            {
+                                <span class="ga-partners__initials" aria-hidden="true">@partner.Initials</span>
+                            }
+                        </div>
+
+                        <h2 class="ga-partners__name">@partner.Name</h2>
+
+                        @if (!string.IsNullOrWhiteSpace(partner.PartnershipType))
+                        {
+                            <span class="ga-chip ga-chip--muted ga-partners__type">@partner.PartnershipType</span>
+                        }
+
+                        @if (!string.IsNullOrWhiteSpace(partner.Description))
+                        {
+                            <p class="ga-partners__text">@partner.Description</p>
+                        }
+
+                        @if (partner.HasWebsite)
+                        {
+                            <a class="ga-partners__link"
+                               href="@partner.SafeWebsiteUrl"
+                               target="_blank"
+                               rel="noopener noreferrer">
+                                Visit website
+                                <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75">
+                                    <path d="M14 4h6v6M20 4l-9 9" />
+                                    <path d="M18 14v4a2 2 0 01-2 2H6a2 2 0 01-2-2V8a2 2 0 012-2h4" />
+                                </svg>
+                                <span class="ga-visually-hidden">(opens in a new tab)</span>
+                            </a>
+                        }
+                    </article>
+                }
+            </div>
+        }
+
+        <aside class="ga-partners__band" aria-labelledby="ga-partners-band-title">
+            <h2 class="ga-partners__band-title" id="ga-partners-band-title">Want to partner with Give-AID?</h2>
+            <p class="ga-partners__band-text">Tell us about your company and our team will explain how to become a partner.</p>
+            <a class="ga-btn ga-btn--primary" href="@Model.RaiseQueryUrl">Raise a query</a>
+        </aside>
+    </div>
+</section>

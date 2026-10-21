@@ -850,3 +850,59 @@
         }
     });
 })();
+
+// Help Centre FAQ deep links (DESIGN 6.2, TASKS P3-11). The accordion is native <details>, so it works
+// without this block; the script only opens the group and item that a #faq-... or #faq-group-... link
+// points at (category cards, Common Questions, and search results all use those anchors) and moves focus
+// to the opened question.
+(function () {
+    "use strict";
+
+    var focusTarget = function (target) {
+        var summary = target.querySelector("summary");
+
+        if (summary) {
+            // The browser has already scrolled to the target; focusing must not undo that.
+            summary.focus({ preventScroll: true });
+        }
+    };
+
+    var openTarget = function () {
+        var hash = window.location.hash;
+
+        if (!hash || hash.length < 2) {
+            return;
+        }
+
+        var target = document.getElementById(hash.slice(1));
+
+        if (!target) {
+            return;
+        }
+
+        var group = target.matches("details.ga-faq__group")
+            ? target
+            : target.closest("details.ga-faq__group");
+
+        if (group) {
+            group.open = true;
+        }
+
+        if (target.matches("details.ga-faq__item")) {
+            target.open = true;
+        }
+
+        focusTarget(target);
+
+        // On the first load the browser's own fragment handling runs after this file and moves focus back
+        // to the body, so the focus is repeated once the page has loaded and after the next paint for a
+        // hash change.
+        window.setTimeout(function () {
+            focusTarget(target);
+        }, 0);
+    };
+
+    window.addEventListener("hashchange", openTarget);
+    window.addEventListener("load", openTarget);
+    openTarget();
+})();

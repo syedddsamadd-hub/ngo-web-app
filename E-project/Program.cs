@@ -125,6 +125,19 @@ builder.Services.AddScoped<IGalleryService, GalleryService>();
 // through ContentPage; team members, positions, milestones, and partners come from their own tables.
 builder.Services.AddScoped<IContentService, ContentService>();
 
+// The public Our Partners page (TASKS P3-10; DESIGN 6.14; ARCHITECTURE 27). Active partners only, with
+// the type filter resolved against the types that exist.
+builder.Services.AddScoped<IPartnerService, PartnerService>();
+
+// The public Help Centre (TASKS P3-11; DESIGN 6.2; ARCHITECTURE 24.3 and 24.4). Published FAQs only,
+// the Common Questions set, and the server-side FAQ search.
+builder.Services.AddScoped<IFaqService, FaqService>();
+
+// The query pipeline used by the Help Centre form and the Contact Us page (TASKS P3-12; DESIGN 6.2 and
+// 6.3; ARCHITECTURE 24.5 and 24.6): validation, honeypot, per-IP and per-email limits, storage linked to
+// the signed-in user, and the acknowledgment email.
+builder.Services.AddScoped<IContactQueryService, ContactQueryService>();
+
 // Form submission limits (ARCHITECTURE Section 29). Counters are held in memory and expire with their
 // window, so no IP address or email address is written to the database.
 builder.Services.AddMemoryCache();

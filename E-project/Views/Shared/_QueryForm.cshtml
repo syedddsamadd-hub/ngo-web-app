@@ -17,7 +17,7 @@
             </svg>
         </span>
         <h3 class="ga-query__success-title">Query received</h3>
-        <p class="ga-query__success-text">Thank you. We have received your query and will reply to @Model.SubmittedEmail within 24 hours.</p>
+        <p class="ga-query__success-text">Thank you. We have received your query and will reply to @Model.SubmittedEmail @Model.ReplyTimePhrase.</p>
         <a class="ga-btn ga-btn--outline ga-btn--pill" href="@Model.AnotherUrl">Raise another query</a>
     </div>
 }
@@ -25,6 +25,12 @@ else
 {
     <form class="ga-query__form" method="post" action="@Model.ActionUrl" data-ga-loading>
         @Html.AntiForgeryToken()
+
+        @if (!string.IsNullOrWhiteSpace(Model.FormKey))
+        {
+            @* The hidden form identifier only selects the redirect anchor; it is never a URL (ARCHITECTURE 24.6). *@
+            <input type="hidden" name="form" value="@Model.FormKey" />
+        }
 
         <p class="ga-query__pill">
             <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
@@ -37,25 +43,32 @@ else
         @if (Model.HasErrors)
         {
             <div class="ga-error-summary" role="alert" tabindex="-1">
-                <p class="ga-query__summary-title">Please fix the following:</p>
-                <ul class="ga-query__summary-list">
-                    @if (Model.ErrorFor("name") is { } nameError)
-                    {
-                        <li><a href="#@Model.NameFieldId">@nameError</a></li>
-                    }
-                    @if (Model.ErrorFor("email") is { } emailError)
-                    {
-                        <li><a href="#@Model.EmailFieldId">@emailError</a></li>
-                    }
-                    @if (Model.ErrorFor("subject") is { } subjectError)
-                    {
-                        <li><a href="#@Model.SubjectFieldId">@subjectError</a></li>
-                    }
-                    @if (Model.ErrorFor("message") is { } messageError)
-                    {
-                        <li><a href="#@Model.MessageFieldId">@messageError</a></li>
-                    }
-                </ul>
+                @if (!string.IsNullOrWhiteSpace(Model.FormMessage))
+                {
+                    <p class="ga-query__summary-title">@Model.FormMessage</p>
+                }
+                @if (Model.Errors.Count > 0)
+                {
+                    <p class="ga-query__summary-title">Please fix the following:</p>
+                    <ul class="ga-query__summary-list">
+                        @if (Model.ErrorFor("name") is { } nameError)
+                        {
+                            <li><a href="#@Model.NameFieldId">@nameError</a></li>
+                        }
+                        @if (Model.ErrorFor("email") is { } emailError)
+                        {
+                            <li><a href="#@Model.EmailFieldId">@emailError</a></li>
+                        }
+                        @if (Model.ErrorFor("subject") is { } subjectError)
+                        {
+                            <li><a href="#@Model.SubjectFieldId">@subjectError</a></li>
+                        }
+                        @if (Model.ErrorFor("message") is { } messageError)
+                        {
+                            <li><a href="#@Model.MessageFieldId">@messageError</a></li>
+                        }
+                    </ul>
+                }
             </div>
         }
 

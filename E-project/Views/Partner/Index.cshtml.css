@@ -1,0 +1,181 @@
+/* Our Partners page (DESIGN 6.14). Token values only; the page header, the empty state, the chips, and
+   the button come from site.css and the shared partials. */
+
+.ga-partners {
+  padding-block: var(--space-7) var(--space-8);
+  background-color: var(--color-bg);
+}
+
+/* Partnership-type filter chips (DESIGN 6.14): one scrollable row that never wraps, so it can be swept
+   sideways on a phone without pushing the page wide. Each chip keeps the 44px touch target. */
+.ga-partners__types {
+  display: flex;
+  gap: var(--space-2);
+  margin-bottom: var(--space-6);
+  padding-bottom: var(--space-1);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.ga-partners__chip {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  min-height: var(--size-touch);
+  padding-inline: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+  color: var(--color-text-muted);
+  text-decoration: none;
+  background-color: var(--color-surface);
+  transition: color var(--transition-fast), background-color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.ga-partners__chip:hover {
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.ga-partners__chip.is-selected {
+  color: var(--color-on-dark);
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+/* Partner grid (DESIGN 6.14): two columns on mobile, three on tablet, four on desktop. */
+.ga-partners__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-7);
+}
+
+/* The card is a column so every card in a row lines up, whatever its description length. */
+.ga-partners__card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+/* Logo tile (DESIGN 6.14): the logo keeps its own colors, contained, with the logo height plus padding
+   around it. Without a logo file the initials stand in, as on the NGO and Supporter cards. */
+.ga-partners__logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: calc(var(--size-logo-h) + (var(--space-3) * 2));
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg);
+}
+
+.ga-partners__logo img {
+  max-width: 100%;
+  max-height: var(--size-logo-h);
+  object-fit: contain;
+}
+
+.ga-partners__initials {
+  font-family: var(--font-heading);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-caps);
+  color: var(--color-primary);
+}
+
+.ga-partners__name {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-snug);
+  color: var(--color-heading);
+}
+
+.ga-partners__type {
+  max-width: 100%;
+}
+
+/* The description is clamped to two lines, because the design fixes the card to a two-line summary. */
+.ga-partners__text {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--fs-small);
+  line-height: var(--lh-body);
+  color: var(--color-text-muted);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* "Visit website" (DESIGN 6.14): pushed to the card bottom so the action lines up across a row. */
+.ga-partners__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--size-touch);
+  margin-top: auto;
+  font-size: var(--fs-small);
+  font-weight: var(--fw-semibold);
+  color: var(--color-primary);
+}
+
+.ga-partners__link:hover {
+  color: var(--color-primary-dark);
+  text-decoration: underline;
+}
+
+/* Become a partner band (DESIGN 6.14): soft panel with one heading, one line, and its action. */
+.ga-partners__band {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-7);
+  padding: var(--space-6) var(--space-5);
+  border-radius: var(--radius-lg);
+  text-align: center;
+  background-color: var(--color-primary-soft);
+}
+
+.ga-partners__band-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-medium);
+  color: var(--color-heading);
+}
+
+.ga-partners__band-text {
+  max-width: calc(var(--container-max) / 2);
+  margin: 0;
+  font-size: var(--fs-md);
+  color: var(--color-text-muted);
+}
+
+@media (min-width: 768px) {
+  .ga-partners__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+
+  .ga-partners__card {
+    padding: var(--space-5);
+  }
+}
+
+@media (min-width: 992px) {
+  .ga-partners__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

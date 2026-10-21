@@ -1,0 +1,286 @@
+@model E_project.ViewModels.Contact.ContactPageViewModel
+@*
+    Contact Us (DESIGN 6.3): the full-width hero, the message form beside the Admin-editable Get In
+    Touch details, and the closing Raise a Query band that reuses the shared Query Form. Both forms post
+    through the same query pipeline and return to their own anchor, so only the used form shows the
+    confirmation. The hero photo (wwwroot/images/contact/contact-hero.jpg) does not exist yet and the
+    design forbids stock substitutes, so the approved text sits on the solid dark token surface
+    (recorded in TASKS Section 4).
+*@
+@{
+    ViewData["Title"] = "Contact Us";
+    var form = Model.MessageForm;
+}
+
+<section class="ga-contact__hero" aria-labelledby="ga-contact-title">
+    <div class="ga-contact__hero-inner">
+        <h1 class="ga-contact__title" id="ga-contact-title">Contact Us</h1>
+        <p class="ga-contact__lead">We are here to help. Reach us by phone, email or the form below.</p>
+    </div>
+</section>
+
+<section class="ga-contact" id="contact" aria-labelledby="ga-contact-form-title">
+    <div class="ga-container ga-contact__grid">
+
+        <div class="ga-contact__main">
+            <h2 class="ga-contact__heading" id="ga-contact-form-title">Have a question? Send us a message.</h2>
+            <p class="ga-contact__intro">Questions about donating, partner NGOs or programmes? Our team will reply @form.ReplyTimePhrase.</p>
+
+            <div class="ga-contact__card">
+                @if (form.Submitted)
+                {
+                    <div class="ga-contact__success" role="status">
+                        <span class="ga-contact__success-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="9" />
+                                <path d="M8 12.5l2.5 2.5L16 9.5" />
+                            </svg>
+                        </span>
+                        <h3 class="ga-contact__success-title">Message sent</h3>
+                        <p class="ga-contact__success-text">Thank you. We have received your message and will reply to @form.SubmittedEmail @form.ReplyTimePhrase.</p>
+                        <a class="ga-btn ga-btn--outline ga-btn--pill" href="@form.AnotherUrl">Send another message</a>
+                    </div>
+                }
+                else
+                {
+                    <form class="ga-contact__form" method="post" action="@form.ActionUrl" data-ga-loading>
+                        @Html.AntiForgeryToken()
+
+                        @* The hidden identifier selects this form's redirect anchor; it is never a URL. *@
+                        <input type="hidden" name="form" value="@form.FormKey" />
+
+                        @if (form.HasErrors)
+                        {
+                            <div class="ga-error-summary" role="alert" tabindex="-1">
+                                @if (!string.IsNullOrWhiteSpace(form.FormMessage))
+                                {
+                                    <p class="ga-contact__summary-title">@form.FormMessage</p>
+                                }
+                                @if (form.Errors.Count > 0)
+                                {
+                                    <p class="ga-contact__summary-title">Please fix the following:</p>
+                                    <ul class="ga-contact__summary-list">
+                                        @if (form.ErrorFor("name") is { } nameError)
+                                        {
+                                            <li><a href="#@form.NameFieldId">@nameError</a></li>
+                                        }
+                                        @if (form.ErrorFor("email") is { } emailError)
+                                        {
+                                            <li><a href="#@form.EmailFieldId">@emailError</a></li>
+                                        }
+                                        @if (form.ErrorFor("phone") is { } phoneError)
+                                        {
+                                            <li><a href="#@form.PhoneFieldId">@phoneError</a></li>
+                                        }
+                                        @if (form.ErrorFor("subject") is { } subjectError)
+                                        {
+                                            <li><a href="#@form.SubjectFieldId">@subjectError</a></li>
+                                        }
+                                        @if (form.ErrorFor("message") is { } messageError)
+                                        {
+                                            <li><a href="#@form.MessageFieldId">@messageError</a></li>
+                                        }
+                                    </ul>
+                                }
+                            </div>
+                        }
+
+                        <div class="ga-contact__row">
+                            <div class="ga-field">
+                                <label class="ga-label" for="@form.NameFieldId">Your name <span class="ga-required" aria-hidden="true">*</span></label>
+                                <input class="ga-control @(form.ErrorFor("name") is not null ? "ga-control--invalid" : null)"
+                                       id="@form.NameFieldId"
+                                       name="name"
+                                       type="text"
+                                       value="@form.Name"
+                                       maxlength="100"
+                                       autocomplete="name"
+                                       required
+                                       aria-required="true"
+                                       aria-invalid="@(form.ErrorFor("name") is not null ? "true" : null)"
+                                       aria-describedby="@(form.ErrorFor("name") is not null ? form.NameFieldId + "-error" : null)" />
+                                @if (form.ErrorFor("name") is { } nameFieldError)
+                                {
+                                    <span class="ga-field-error" id="@(form.NameFieldId)-error">@nameFieldError</span>
+                                }
+                            </div>
+
+                            <div class="ga-field">
+                                <label class="ga-label" for="@form.EmailFieldId">Email address <span class="ga-required" aria-hidden="true">*</span></label>
+                                <input class="ga-control @(form.ErrorFor("email") is not null ? "ga-control--invalid" : null)"
+                                       id="@form.EmailFieldId"
+                                       name="email"
+                                       type="email"
+                                       value="@form.Email"
+                                       maxlength="254"
+                                       autocomplete="email"
+                                       required
+                                       aria-required="true"
+                                       aria-invalid="@(form.ErrorFor("email") is not null ? "true" : null)"
+                                       aria-describedby="@(form.ErrorFor("email") is not null ? form.EmailFieldId + "-error" : null)" />
+                                @if (form.ErrorFor("email") is { } emailFieldError)
+                                {
+                                    <span class="ga-field-error" id="@(form.EmailFieldId)-error">@emailFieldError</span>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="ga-contact__row">
+                            <div class="ga-field">
+                                <label class="ga-label" for="@form.PhoneFieldId">Phone (optional)</label>
+                                <input class="ga-control @(form.ErrorFor("phone") is not null ? "ga-control--invalid" : null)"
+                                       id="@form.PhoneFieldId"
+                                       name="phone"
+                                       type="tel"
+                                       value="@form.Phone"
+                                       maxlength="20"
+                                       autocomplete="tel"
+                                       aria-invalid="@(form.ErrorFor("phone") is not null ? "true" : null)"
+                                       aria-describedby="@(form.ErrorFor("phone") is not null ? form.PhoneFieldId + "-error" : null)" />
+                                @if (form.ErrorFor("phone") is { } phoneFieldError)
+                                {
+                                    <span class="ga-field-error" id="@(form.PhoneFieldId)-error">@phoneFieldError</span>
+                                }
+                            </div>
+
+                            <div class="ga-field">
+                                <label class="ga-label" for="@form.SubjectFieldId">Subject <span class="ga-required" aria-hidden="true">*</span></label>
+                                <select class="ga-control @(form.ErrorFor("subject") is not null ? "ga-control--invalid" : null)"
+                                        id="@form.SubjectFieldId"
+                                        name="subject"
+                                        required
+                                        aria-required="true"
+                                        aria-invalid="@(form.ErrorFor("subject") is not null ? "true" : null)"
+                                        aria-describedby="@(form.ErrorFor("subject") is not null ? form.SubjectFieldId + "-error" : null)">
+                                    @foreach (var option in form.SubjectOptions)
+                                    {
+                                        <option value="@option" selected="@(string.Equals(form.Subject, option, StringComparison.Ordinal) ? "selected" : null)">@option</option>
+                                    }
+                                </select>
+                                @if (form.ErrorFor("subject") is { } subjectFieldError)
+                                {
+                                    <span class="ga-field-error" id="@(form.SubjectFieldId)-error">@subjectFieldError</span>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="ga-field">
+                            <label class="ga-label" for="@form.MessageFieldId">Message <span class="ga-required" aria-hidden="true">*</span></label>
+                            <textarea class="ga-control ga-contact__textarea @(form.ErrorFor("message") is not null ? "ga-control--invalid" : null)"
+                                      id="@form.MessageFieldId"
+                                      name="message"
+                                      rows="6"
+                                      maxlength="@form.MessageMaxLength"
+                                      required
+                                      aria-required="true"
+                                      aria-invalid="@(form.ErrorFor("message") is not null ? "true" : null)"
+                                      aria-describedby="@(form.ErrorFor("message") is not null ? $"{form.MessageFieldId}-error {form.MessageFieldId}-counter" : $"{form.MessageFieldId}-counter")"
+                                      data-ga-counter>@form.Message</textarea>
+                            @if (form.ErrorFor("message") is { } messageFieldError)
+                            {
+                                <span class="ga-field-error" id="@(form.MessageFieldId)-error">@messageFieldError</span>
+                            }
+                            <span class="ga-contact__counter" id="@(form.MessageFieldId)-counter" data-ga-counter-for="@form.MessageFieldId">@(form.Message?.Length ?? 0) / @form.MessageMaxLength</span>
+                        </div>
+
+                        <div class="ga-contact__actions">
+                            <button class="ga-btn ga-btn--primary ga-btn--lg ga-btn--pill ga-contact__submit" type="submit">
+                                <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M4 12l16-8-6 16-3-6z" />
+                                    <path d="M11 14l4-4" />
+                                </svg>
+                                <span>Send Message</span>
+                            </button>
+                            <span class="ga-contact__pill">
+                                <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="9" />
+                                    <path d="M12 7v5l3 2" />
+                                </svg>
+                                <span>@form.ReplyTimeText</span>
+                            </span>
+                        </div>
+
+                        <div class="ga-visually-hidden" aria-hidden="true">
+                            <label for="@(form.FormId)-website">Leave this field empty</label>
+                            <input id="@(form.FormId)-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+                        </div>
+                    </form>
+                }
+            </div>
+        </div>
+
+        <aside class="ga-contact__touch" aria-labelledby="ga-contact-touch-title">
+            <h2 class="ga-contact__touch-title" id="ga-contact-touch-title">Get In Touch</h2>
+
+            @if (Model.HasContactDetails)
+            {
+                <ul class="ga-contact__items">
+                    @if (!string.IsNullOrWhiteSpace(Model.Contact!.Address))
+                    {
+                        <li class="ga-contact__item">
+                            <span class="ga-contact__icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75">
+                                    <path d="M12 21s7-6.1 7-12a7 7 0 10-14 0c0 5.9 7 12 7 12z" />
+                                    <circle cx="12" cy="9" r="2.25" />
+                                </svg>
+                            </span>
+                            <span class="ga-contact__item-body">
+                                <span class="ga-contact__item-label">Address</span>
+                                <span class="ga-contact__item-value">@Model.Contact.Address</span>
+                            </span>
+                        </li>
+                    }
+
+                    @if (!string.IsNullOrWhiteSpace(Model.Contact!.Email))
+                    {
+                        <li class="ga-contact__item">
+                            <span class="ga-contact__icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75">
+                                    <rect x="3" y="5" width="18" height="14" rx="2" />
+                                    <path d="M4 7l8 6 8-6" />
+                                </svg>
+                            </span>
+                            <span class="ga-contact__item-body">
+                                <span class="ga-contact__item-label">Email</span>
+                                <a class="ga-contact__item-value" href="mailto:@Model.Contact.Email">@Model.Contact.Email</a>
+                            </span>
+                        </li>
+                    }
+
+                    @if (!string.IsNullOrWhiteSpace(Model.Contact!.Phone))
+                    {
+                        <li class="ga-contact__item">
+                            <span class="ga-contact__icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75">
+                                    <path d="M5 4h4l2 5-3 2a12 12 0 006 6l2-3 5 2v4a1 1 0 01-1 1A16 16 0 014 5a1 1 0 011-1z" />
+                                </svg>
+                            </span>
+                            <span class="ga-contact__item-body">
+                                <span class="ga-contact__item-label">Phone</span>
+                                <a class="ga-contact__item-value" href="tel:@Model.Contact.Phone">@Model.Contact.Phone</a>
+                            </span>
+                        </li>
+                    }
+
+                    @if (!string.IsNullOrWhiteSpace(Model.Contact!.OfficeHours))
+                    {
+                        <li class="ga-contact__item">
+                            <span class="ga-contact__icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75">
+                                    <circle cx="12" cy="12" r="9" />
+                                    <path d="M12 7v5l3 2" />
+                                </svg>
+                            </span>
+                            <span class="ga-contact__item-body">
+                                <span class="ga-contact__item-label">Office hours</span>
+                                <span class="ga-contact__item-value">@Model.Contact.OfficeHours</span>
+                            </span>
+                        </li>
+                    }
+                </ul>
+            }
+        </aside>
+    </div>
+</section>
+
+<partial name="_CtaBand" model="Model.Band" />

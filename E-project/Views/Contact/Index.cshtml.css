@@ -1,0 +1,263 @@
+/* Contact Us (DESIGN 6.3). Token values only; the navbar, footer, buttons, fields, Query Form, and CTA
+   band come from their shared partials and site.css.
+
+   The hero uses the solid dark surface instead of the owner-supplied photo
+   (wwwroot/images/contact/contact-hero.jpg), which does not exist yet; DESIGN 6.3 forbids stock
+   substitutes, so the approved text sits on the token surface until the owner supplies the image
+   (TASKS Section 4). The fluid minimum height and the 600px text measure follow the design. */
+
+.ga-contact__hero {
+  display: grid;
+  place-items: center;
+  min-height: clamp(14rem, 32vw, 24rem);
+  padding-block: var(--space-5);
+  padding-inline: var(--container-pad);
+  text-align: center;
+  background-color: var(--color-surface-dark);
+}
+
+.ga-contact__hero-inner {
+  max-width: 600px;
+}
+
+.ga-contact__title {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-heading);
+  font-size: var(--fs-h1);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-tight);
+  color: var(--color-on-dark);
+}
+
+.ga-contact__lead {
+  margin: 0;
+  font-size: var(--fs-md);
+  color: var(--color-on-dark);
+}
+
+/* Contact section: two columns from 992px (about two thirds and one third), one column below. */
+.ga-contact {
+  padding-block: var(--section-py);
+  background-color: var(--color-bg);
+}
+
+/* The message form is the redirect target after a successful post; keep it clear of the sticky navbar. */
+#contact {
+  scroll-margin-top: calc(var(--size-touch-lg) * 2 + var(--space-4));
+}
+
+.ga-contact__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-7);
+  align-items: start;
+}
+
+.ga-contact__heading {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-heading);
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-medium);
+  color: var(--color-heading);
+}
+
+.ga-contact__intro {
+  max-width: 620px;
+  margin: 0;
+  font-size: var(--fs-md);
+  line-height: var(--lh-body);
+  color: var(--color-text-muted);
+}
+
+.ga-contact__card {
+  margin-top: var(--space-5);
+  padding: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+/* Name and email, then phone and subject: one column below 768px, two equal columns above. */
+.ga-contact__row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0 var(--space-4);
+}
+
+.ga-contact__textarea {
+  min-height: calc(var(--size-touch-lg) * 3);
+}
+
+.ga-contact__counter {
+  align-self: flex-end;
+  font-size: var(--fs-caption);
+  color: var(--color-text-muted);
+}
+
+.ga-contact__summary-title {
+  margin: 0 0 var(--space-2);
+  font-weight: var(--fw-semibold);
+}
+
+.ga-contact__summary-title + .ga-contact__summary-title {
+  margin-top: var(--space-3);
+}
+
+.ga-contact__summary-list {
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+.ga-contact__summary-list a {
+  color: inherit;
+}
+
+/* Submit row: the approved button followed by the reply-time pill (DESIGN 6.3). */
+.ga-contact__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-2);
+}
+
+.ga-contact__submit {
+  flex: none;
+}
+
+.ga-contact__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-4);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  color: var(--color-primary-dark);
+  background-color: var(--color-primary-soft);
+}
+
+/* Success state: the form card keeps its size and announces the message politely. */
+.ga-contact__success {
+  padding-block: var(--space-5);
+  text-align: center;
+}
+
+.ga-contact__success-icon {
+  display: inline-flex;
+  color: var(--color-success);
+}
+
+.ga-contact__success-title {
+  margin: var(--space-3) 0 var(--space-2);
+  font-size: var(--fs-xl);
+}
+
+.ga-contact__success-text {
+  margin: 0 0 var(--space-5);
+  color: var(--color-text-muted);
+}
+
+/* Get In Touch: round primary icons and a caption over the value (DESIGN 6.3). */
+.ga-contact__touch-title {
+  margin: 0 0 var(--space-5);
+  font-family: var(--font-heading);
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-medium);
+  color: var(--color-heading);
+}
+
+.ga-contact__items {
+  display: grid;
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ga-contact__item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.ga-contact__icon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: var(--size-avatar);
+  height: var(--size-avatar);
+  border-radius: var(--radius-pill);
+  color: var(--color-on-dark);
+  background-color: var(--color-primary);
+}
+
+.ga-contact__item-body {
+  display: block;
+  min-width: 0;
+}
+
+.ga-contact__item-label {
+  display: block;
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  color: var(--color-primary);
+}
+
+.ga-contact__item-value {
+  display: block;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+a.ga-contact__item-value {
+  text-decoration: none;
+}
+
+a.ga-contact__item-value:hover,
+a.ga-contact__item-value:focus-visible {
+  color: var(--color-primary-dark);
+  text-decoration: underline;
+}
+
+@media (max-width: 767.98px) {
+  .ga-contact__card {
+    padding: var(--space-5);
+  }
+
+  .ga-contact__actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ga-contact__submit {
+    width: 100%;
+  }
+}
+
+@media (min-width: 768px) {
+  .ga-contact__hero {
+    padding-block: var(--space-8);
+  }
+
+  .ga-contact__row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Tablet keeps the details in a two-column grid (DESIGN 6.3). */
+  .ga-contact__items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 992px) {
+  .ga-contact__grid {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+
+  .ga-contact__items {
+    grid-template-columns: 1fr;
+  }
+}
