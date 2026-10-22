@@ -1,0 +1,77 @@
+@model E_project.ViewModels.Admin.CategoryFormViewModel
+@{
+    // The category create/edit form (DESIGN 8.5), shared by both kinds. The page owns the <form> because
+    // its action differs; this partial owns the fields, the hints, and the sticky action bar. The icon
+    // key appears only for a cause category, because ProgramCategory has no icon column (ARCH 28.3).
+    string? Invalid(string field) =>
+        ViewData.ModelState.TryGetValue(field, out var entry) && entry.Errors.Count > 0 ? "true" : null;
+}
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="ga-error-summary" role="alert">
+        <p class="ga-admin-form-card__heading">Please fix the following:</p>
+        <div asp-validation-summary="All"></div>
+    </div>
+}
+
+<section class="ga-admin-form-card">
+    <h2 class="ga-admin-form-card__heading">Category details</h2>
+
+    <div class="ga-admin-form-grid">
+        <input type="hidden" asp-for="Kind" />
+
+        <div class="ga-field ga-admin-form-grid__full">
+            <label class="ga-label" asp-for="Name">
+                Name <span class="ga-required" aria-hidden="true">*</span>
+            </label>
+            <input class="ga-control" asp-for="Name" maxlength="80"
+                   aria-invalid="@Invalid(nameof(Model.Name))" />
+            <span class="ga-field-hint">Shown in the public category lists and filters. The name must be unique.</span>
+            <span class="ga-field-error" asp-validation-for="Name"></span>
+        </div>
+
+        @if (Model.IsCauseCategory)
+        {
+            <div class="ga-field">
+                <label class="ga-label" asp-for="IconKey">
+                    Icon key <span class="ga-required" aria-hidden="true">*</span>
+                </label>
+                <input class="ga-control" asp-for="IconKey" maxlength="40"
+                       aria-describedby="ga-category-icon-hint"
+                       aria-invalid="@Invalid(nameof(Model.IconKey))" />
+                <span class="ga-field-hint" id="ga-category-icon-hint">
+                    The identifier the category tile reads, for example children or special-needs. It is
+                    stored in lower case with hyphens; no icon set is approved yet, so the public tiles
+                    show the shared heart icon (P3-01).
+                </span>
+                <span class="ga-field-error" asp-validation-for="IconKey"></span>
+            </div>
+        }
+
+        <div class="ga-field">
+            <label class="ga-label" asp-for="DisplayOrder">
+                Display order <span class="ga-required" aria-hidden="true">*</span>
+            </label>
+            <input class="ga-control" asp-for="DisplayOrder" type="number" min="0" max="999" step="1"
+                   aria-invalid="@Invalid(nameof(Model.DisplayOrder))" />
+            <span class="ga-field-hint">A lower number appears first.</span>
+            <span class="ga-field-error" asp-validation-for="DisplayOrder"></span>
+        </div>
+
+        <div class="ga-field">
+            <label class="ga-label" asp-for="IsActive">Status</label>
+            <select class="ga-control" asp-for="IsActive">
+                <option value="true">Active</option>
+                <option value="false">Inactive</option>
+            </select>
+            <span class="ga-field-hint">An inactive category is not offered in the public lists and filters.</span>
+            <span class="ga-field-error" asp-validation-for="IsActive"></span>
+        </div>
+    </div>
+</section>
+
+<div class="ga-admin-actionbar">
+    <a class="ga-btn ga-btn--outline" asp-action="Categories">Cancel</a>
+    <button type="submit" class="ga-btn ga-btn--primary">Save</button>
+</div>

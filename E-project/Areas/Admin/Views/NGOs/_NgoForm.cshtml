@@ -1,0 +1,180 @@
+@model E_project.ViewModels.Admin.NgoFormViewModel
+@{
+    // The Admin NGO form (DESIGN 8.3 and 8.4), shared by Create and Edit. The page owns the <form>
+    // element because its action differs; this partial owns the fields, the image previews, and the
+    // sticky action bar. Every value is server-validated, and the view never reads the database.
+    string? Invalid(string field) =>
+        ViewData.ModelState.TryGetValue(field, out var entry) && entry.Errors.Count > 0 ? "true" : null;
+}
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="ga-error-summary" role="alert">
+        <p class="ga-admin-form-card__heading">Please fix the following:</p>
+        <div asp-validation-summary="All"></div>
+    </div>
+}
+
+<section class="ga-admin-form-card">
+    <h2 class="ga-admin-form-card__heading">NGO details</h2>
+
+    <div class="ga-admin-form-grid">
+        <div class="ga-field ga-admin-form-grid__full">
+            <label class="ga-label" asp-for="Name">
+                Name <span class="ga-required" aria-hidden="true">*</span>
+            </label>
+            <input class="ga-control" asp-for="Name" autocomplete="organization"
+                   aria-invalid="@Invalid(nameof(Model.Name))" />
+            <span class="ga-field-error" asp-validation-for="Name"></span>
+        </div>
+
+        <div class="ga-field ga-admin-form-grid__full">
+            <label class="ga-label" asp-for="Description">
+                Description <span class="ga-required" aria-hidden="true">*</span>
+            </label>
+            <textarea class="ga-control" asp-for="Description" rows="5"
+                      aria-describedby="ga-ngo-description-hint"
+                      aria-invalid="@Invalid(nameof(Model.Description))"></textarea>
+            <span class="ga-field-hint" id="ga-ngo-description-hint">
+                Shown on the NGO card and the NGO details page. Plain text only.
+            </span>
+            <span class="ga-field-error" asp-validation-for="Description"></span>
+        </div>
+
+        <div class="ga-field">
+            <label class="ga-label" asp-for="ContactEmail">
+                Contact email <span class="ga-required" aria-hidden="true">*</span>
+            </label>
+            <input class="ga-control" asp-for="ContactEmail" type="email" autocomplete="email"
+                   aria-invalid="@Invalid(nameof(Model.ContactEmail))" />
+            <span class="ga-field-error" asp-validation-for="ContactEmail"></span>
+        </div>
+
+        <div class="ga-field">
+            <label class="ga-label" asp-for="ContactPhone">
+                Contact phone <span class="ga-required" aria-hidden="true">*</span>
+            </label>
+            <input class="ga-control" asp-for="ContactPhone" type="tel" autocomplete="tel"
+                   aria-invalid="@Invalid(nameof(Model.ContactPhone))" />
+            <span class="ga-field-error" asp-validation-for="ContactPhone"></span>
+        </div>
+
+        <div class="ga-field ga-admin-form-grid__full">
+            <label class="ga-label" asp-for="Address">
+                Address <span class="ga-required" aria-hidden="true">*</span>
+            </label>
+            <input class="ga-control" asp-for="Address" autocomplete="street-address"
+                   aria-invalid="@Invalid(nameof(Model.Address))" />
+            <span class="ga-field-error" asp-validation-for="Address"></span>
+        </div>
+
+        <div class="ga-field">
+            <label class="ga-label" asp-for="City">
+                City <span class="ga-required" aria-hidden="true">*</span>
+            </label>
+            <input class="ga-control" asp-for="City" autocomplete="address-level2"
+                   aria-invalid="@Invalid(nameof(Model.City))" />
+            <span class="ga-field-error" asp-validation-for="City"></span>
+        </div>
+
+        <div class="ga-field">
+            <label class="ga-label" asp-for="Province">
+                Province <span class="ga-required" aria-hidden="true">*</span>
+            </label>
+            <input class="ga-control" asp-for="Province" autocomplete="address-level1"
+                   aria-invalid="@Invalid(nameof(Model.Province))" />
+            <span class="ga-field-error" asp-validation-for="Province"></span>
+        </div>
+
+        <div class="ga-field">
+            <label class="ga-label" asp-for="RegistrationNumber">Registration number</label>
+            <input class="ga-control" asp-for="RegistrationNumber"
+                   aria-invalid="@Invalid(nameof(Model.RegistrationNumber))" />
+            <span class="ga-field-hint">Optional. When set, the public page shows a "Registered NGO" badge.</span>
+            <span class="ga-field-error" asp-validation-for="RegistrationNumber"></span>
+        </div>
+
+        <div class="ga-field">
+            <label class="ga-label" asp-for="IsActive">Status</label>
+            <select class="ga-control" asp-for="IsActive">
+                <option value="true">Active</option>
+                <option value="false">Inactive</option>
+            </select>
+            <span class="ga-field-hint">An inactive NGO and its causes and programmes are hidden from the public site.</span>
+            <span class="ga-field-error" asp-validation-for="IsActive"></span>
+        </div>
+    </div>
+</section>
+
+<section class="ga-admin-form-card">
+    <h2 class="ga-admin-form-card__heading">Images</h2>
+
+    <div class="ga-admin-form-grid">
+        <div class="ga-field">
+            <label class="ga-label" asp-for="Logo">Logo</label>
+            <div class="ga-admin-image-field">
+                <div class="ga-admin-image-field__preview">
+                    @if (!string.IsNullOrWhiteSpace(Model.LogoPath))
+                    {
+                        <img src="@Model.LogoPath" alt="The current logo" />
+                    }
+                    else
+                    {
+                        <span aria-hidden="true">@Model.Initials</span>
+                    }
+                </div>
+                <div class="ga-admin-image-field__body">
+                    <input class="ga-control" asp-for="Logo" type="file" accept=".jpg,.jpeg,.png,.webp" />
+                    <span class="ga-field-hint">
+                        JPG, PNG, or WebP, up to 2 MB. Without a logo the initials are shown.
+                    </span>
+                    <span class="ga-field-error" asp-validation-for="Logo"></span>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.LogoPath))
+                    {
+                        <label class="ga-admin-check">
+                            <input type="checkbox" asp-for="RemoveLogo" />
+                            Remove the current logo
+                        </label>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="ga-field">
+            <label class="ga-label" asp-for="Cover">Cover image</label>
+            <div class="ga-admin-image-field">
+                <div class="ga-admin-image-field__preview ga-admin-image-field__preview--cover">
+                    @if (!string.IsNullOrWhiteSpace(Model.CoverImagePath))
+                    {
+                        <img src="@Model.CoverImagePath" alt="The current cover image" />
+                    }
+                    else
+                    {
+                        <span class="ga-field-hint">No cover</span>
+                    }
+                </div>
+                <div class="ga-admin-image-field__body">
+                    <input class="ga-control" asp-for="Cover" type="file" accept=".jpg,.jpeg,.png,.webp" />
+                    <span class="ga-field-hint">
+                        JPG, PNG, or WebP, up to 2 MB. Shown as the wide banner of the NGO page.
+                    </span>
+                    <span class="ga-field-error" asp-validation-for="Cover"></span>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.CoverImagePath))
+                    {
+                        <label class="ga-admin-check">
+                            <input type="checkbox" asp-for="RemoveCover" />
+                            Remove the current cover
+                        </label>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="ga-admin-actionbar">
+    <a class="ga-btn ga-btn--outline" asp-action="Index">Cancel</a>
+    <button type="submit" class="ga-btn ga-btn--primary">Save</button>
+</div>

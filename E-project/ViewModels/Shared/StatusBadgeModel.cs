@@ -56,6 +56,14 @@ public static class StatusBadges
         _ => new StatusBadgeModel("Withdrawn", StatusBadgeTone.Neutral)
     };
 
+    /// <summary>
+    /// A record that is shown on the public site or hidden from it: Active / Inactive. A deactivated
+    /// record is a blocking state (RULES Section 7), so it takes the Error row, which DESIGN 9.4 lists.
+    /// </summary>
+    public static StatusBadgeModel ForActive(bool isActive) => isActive
+        ? new StatusBadgeModel("Active", StatusBadgeTone.Success)
+        : new StatusBadgeModel("Inactive", StatusBadgeTone.Error);
+
     /// <summary>Invitation status: Sent / Failed.</summary>
     public static StatusBadgeModel ForInvitation(InvitationStatus status) => status switch
     {

@@ -153,6 +153,14 @@ builder.Services.AddScoped<INewsletterService, NewsletterService>();
 // The Admin dashboard's six figures and its two recent panels (P5-01; DESIGN 8.15).
 builder.Services.AddScoped<IAdminDashboardService, AdminDashboardService>();
 
+// The Admin NGO module (TASKS P5-02; DESIGN 8.4): the list, the create/edit form with its two image
+// fields, and the activate/deactivate actions. NGOs are never deleted (RULES Section 7).
+builder.Services.AddScoped<INgoAdminService, NgoAdminService>();
+
+// The Admin category pages (TASKS P5-03; DESIGN 8.5): cause categories and programme categories share one
+// service because they share their rules. Categories are deactivated, never deleted (RULES Section 7).
+builder.Services.AddScoped<ICategoryAdminService, CategoryAdminService>();
+
 // The signed-in user's own profile and overview figures (P4-02; DESIGN 7.2; ARCHITECTURE 26.2).
 builder.Services.AddScoped<IProfileService, ProfileService>();
 

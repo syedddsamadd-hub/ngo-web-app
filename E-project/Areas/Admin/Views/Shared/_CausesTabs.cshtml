@@ -1,0 +1,20 @@
+@model string
+@{
+    // The Causes module tabs (DESIGN 8.5): Causes, Cause categories, Programme categories, and Donation
+    // settings, as links rather than scripts. The caller passes the current tab's key. The Causes list
+    // (P5-04) and Donation settings (P5-05) are built later, so those two destinations are generated from
+    // routing and start working when their tasks land (recorded in TASKS Section 4).
+    var current = Model ?? string.Empty;
+    string? Current(string key) => string.Equals(current, key, StringComparison.Ordinal) ? "page" : null;
+}
+
+<nav class="ga-admin-tabs" aria-label="Causes">
+    <a class="ga-admin-tabs__item" asp-area="Admin" asp-controller="Causes" asp-action="Index"
+       aria-current="@Current("causes")">Causes</a>
+    <a class="ga-admin-tabs__item" asp-area="Admin" asp-controller="Causes" asp-action="Categories"
+       aria-current="@Current("cause-categories")">Cause categories</a>
+    <a class="ga-admin-tabs__item" asp-area="Admin" asp-controller="Programs" asp-action="Categories"
+       aria-current="@Current("program-categories")">Programme categories</a>
+    <a class="ga-admin-tabs__item" asp-area="Admin" asp-controller="DonationSettings" asp-action="Index"
+       aria-current="@Current("donation-settings")">Donation settings</a>
+</nav>

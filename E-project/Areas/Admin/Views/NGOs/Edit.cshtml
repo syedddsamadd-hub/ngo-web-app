@@ -1,0 +1,16 @@
+@model E_project.ViewModels.Admin.NgoFormViewModel
+@{
+    // The edit form (DESIGN 8.4; TASKS P5-02). The hidden id is not posted: the route id is what the
+    // controller writes, so a tampered form can never change which NGO is saved.
+}
+
+<div class="ga-admin-page">
+    <header class="ga-admin-page__header">
+        <h1 class="ga-admin-page__title">Edit NGO</h1>
+        <p class="ga-admin-page__description">@Model.Name</p>
+    </header>
+
+    <form method="post" asp-action="Edit" asp-route-id="@Model.Id" enctype="multipart/form-data">
+        <partial name="_NgoForm" model="Model" />
+    </form>
+</div>

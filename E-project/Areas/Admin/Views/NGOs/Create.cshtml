@@ -1,0 +1,18 @@
+@model E_project.ViewModels.Admin.NgoFormViewModel
+@{
+    // The create form (DESIGN 8.4; TASKS P5-02). The page owns the <form> so the POST destination is
+    // explicit and the shared partial stays usable by Edit.
+}
+
+<div class="ga-admin-page">
+    <header class="ga-admin-page__header">
+        <h1 class="ga-admin-page__title">Add NGO</h1>
+        <p class="ga-admin-page__description">
+            Add a partner NGO to the public listing. It appears on the site once its status is Active.
+        </p>
+    </header>
+
+    <form method="post" asp-action="Create" enctype="multipart/form-data">
+        <partial name="_NgoForm" model="Model" />
+    </form>
+</div>

@@ -1,0 +1,157 @@
+@model E_project.ViewModels.Admin.NgoListViewModel
+@{
+    // The Admin NGO list (DESIGN 8.4; TASKS P5-02). The toolbar is the shared filter bar, the table is
+    // the Admin table pattern (real headers on desktop, one labelled card per row below 768px), and the
+    // rows only ever deactivate an NGO: RULES Section 7 forbids deleting one.
+    var emptyClearUrl = Model.ClearFiltersUrl ?? Url.Action("Index")!;
+}
+
+<div class="ga-admin-page">
+    @if (TempData["NgoSaved"] is string savedMessage)
+    {
+        <partial name="_Toast" model="@(new ToastModel(ToastTone.Success, savedMessage))" />
+    }
+
+    <header class="ga-admin-page__head">
+        <div class="ga-admin-page__header">
+            <h1 class="ga-admin-page__title">NGOs</h1>
+            <p class="ga-admin-page__description">
+                The partner NGOs shown on the public site. Deactivating one hides it and its causes,
+                programmes, and gallery photos without deleting any records.
+            </p>
+        </div>
+
+        <a class="ga-btn ga-btn--primary" asp-action="Create">Add NGO</a>
+    </header>
+
+    <partial name="_FilterBar" model="Model.FilterBar" />
+
+    <p class="ga-admin-resultcount" role="status">@Model.ResultCountLabel</p>
+
+    @if (Model.Page.Items.Count == 0)
+    {
+        @if (Model.HasAnyNgo)
+        {
+            <partial name="_EmptyState" model="@(new EmptyStateModel(
+                "No NGOs match your filters",
+                "Try a different name or status.",
+                "search",
+                new EmptyStateAction("Clear filters", emptyClearUrl)))" />
+        }
+        else
+        {
+            <partial name="_EmptyState" model="@(new EmptyStateModel(
+                "No NGOs yet",
+                "Add the first partner NGO to start listing causes and programmes.",
+                "ngo",
+                new EmptyStateAction("Create the first NGO", Url.Action("Create")!, "ga-btn--primary")))" />
+        }
+    }
+    else
+    {
+        <div class="ga-admin-table-card">
+            <table class="ga-admin-table">
+                <caption class="ga-visually-hidden">Partner NGOs</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Logo</th>
+                        <th scope="col">Name</th>
+                        <th scope="col">City</th>
+                        <th scope="col">Registration number</th>
+                        <th scope="col" class="ga-admin-table__num">Active causes</th>
+                        <th scope="col" class="ga-admin-table__num">Programmes</th>
+                        <th scope="col">Status</th>
+                        <th scope="col"><span class="ga-visually-hidden">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Page.Items)
+                    {
+                        <tr>
+                            <td data-label="Logo">
+                                <span class="ga-admin-ngo__logo">
+                                    @if (!string.IsNullOrWhiteSpace(row.LogoPath))
+                                    {
+                                        <img src="@row.LogoPath" alt="" />
+                                    }
+                                    else
+                                    {
+                                        <span aria-hidden="true">@row.Initials</span>
+                                    }
+                                </span>
+                                <span class="ga-visually-hidden">@row.Name logo</span>
+                            </td>
+                            <td data-label="Name">
+                                <span class="ga-admin-ngo__name">@row.Name</span>
+                                @if (!string.IsNullOrWhiteSpace(row.RegistrationNumberLabel))
+                                {
+                                    <span class="ga-admin-ngo__reg">@row.RegistrationNumberLabel</span>
+                                }
+                            </td>
+                            <td data-label="City">@row.City</td>
+                            <td data-label="Registration number">@row.RegistrationNumberLabel</td>
+                            <td data-label="Active causes" class="ga-admin-table__num">@row.ActiveCauseCount</td>
+                            <td data-label="Programmes" class="ga-admin-table__num">@row.ProgrammeCount</td>
+                            <td data-label="Status">
+                                <partial name="_StatusBadge" model="row.Status" />
+                            </td>
+                            <td data-label="Actions">
+                                <div class="ga-admin-table__actions">
+                                    <a class="ga-admin-icon-btn" href="@row.EditUrl"
+                                       title="Edit @row.Name" aria-label="Edit @row.Name">
+                                        <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7">
+                                            <path d="M4 20h4l10-10-4-4L4 16z" />
+                                            <path d="M13.5 6.5l4 4" />
+                                        </svg>
+                                    </a>
+
+                                    @if (row.IsActive)
+                                    {
+                                        <button type="button" class="ga-admin-icon-btn ga-admin-icon-btn--danger"
+                                                title="Deactivate @row.Name" aria-label="Deactivate @row.Name"
+                                                data-ga-modal-open="ga-ngo-deactivate-@row.Id">
+                                            <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7">
+                                                <circle cx="12" cy="12" r="8" />
+                                                <path d="M8.5 8.5l7 7" />
+                                            </svg>
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        @* Activating needs no confirmation: it puts the NGO back on the
+                                           public pages (DESIGN 8.3 confirms the destructive direction). *@
+                                        <form method="post" action="@row.StatusActionUrl">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="ga-admin-icon-btn"
+                                                    title="Activate @row.Name" aria-label="Activate @row.Name">
+                                                <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7">
+                                                    <circle cx="12" cy="12" r="8" />
+                                                    <path d="M8.5 12.5l2.5 2.5 4.5-5" />
+                                                </svg>
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <partial name="_Pagination" model="Model.Pagination" />
+    }
+</div>
+
+@* One confirmation dialog per active NGO (DESIGN 8.3 and 9.6); its form posts to the row's action. *@
+@foreach (var row in Model.Page.Items.Where(item => item.IsActive))
+{
+    <partial name="_ConfirmModal" model="@(new ConfirmModalModel(
+        $"ga-ngo-deactivate-{row.Id}",
+        "Deactivate NGO",
+        $"Deactivating {row.Name} hides it and its causes, programmes, and gallery photos from the public site. You can activate it again later.",
+        row.StatusActionUrl,
+        "Deactivate",
+        "Cancel",
+        true))" />
+}

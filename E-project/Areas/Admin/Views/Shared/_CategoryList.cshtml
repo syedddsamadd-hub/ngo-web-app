@@ -1,0 +1,123 @@
+@model E_project.ViewModels.Admin.CategoryListViewModel
+@{
+    // An Admin category list (DESIGN 8.5). Both kinds share this partial: the icon column and the
+    // confirmation wording follow the page's kind. Categories are deactivated, never deleted (RULES 7).
+    var usageNoun = Model.UsageHeader.ToLowerInvariant();
+}
+
+<div class="ga-admin-page">
+    @if (TempData["CategorySaved"] is string savedMessage)
+    {
+        <partial name="_Toast" model="@(new ToastModel(ToastTone.Success, savedMessage))" />
+    }
+
+    <header class="ga-admin-page__head">
+        <div class="ga-admin-page__header">
+            <h1 class="ga-admin-page__title">@Model.Title</h1>
+            <p class="ga-admin-page__description">@Model.Description</p>
+        </div>
+
+        <a class="ga-btn ga-btn--primary" href="@Model.CreateUrl">Add category</a>
+    </header>
+
+    <partial name="_CausesTabs" model="Model.TabsCurrent" />
+
+    @if (Model.Rows.Count == 0)
+    {
+        <partial name="_EmptyState" model="@(new EmptyStateModel(
+            "No categories yet",
+            $"Add the first category so {usageNoun} can be grouped.",
+            "cause",
+            new EmptyStateAction("Add category", Model.CreateUrl, "ga-btn--primary")))" />
+    }
+    else
+    {
+        <div class="ga-admin-table-card">
+            <table class="ga-admin-table">
+                <caption class="ga-visually-hidden">@Model.Title</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Name</th>
+                        @if (Model.HasIcon)
+                        {
+                            <th scope="col">Icon</th>
+                        }
+                        <th scope="col" class="ga-admin-table__num">Order</th>
+                        <th scope="col" class="ga-admin-table__num">@Model.UsageHeader</th>
+                        <th scope="col">Status</th>
+                        <th scope="col"><span class="ga-visually-hidden">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Rows)
+                    {
+                        <tr>
+                            <td data-label="Name"><span class="ga-admin-ngo__name">@row.Name</span></td>
+                            @if (Model.HasIcon)
+                            {
+                                <td data-label="Icon">
+                                    <span class="ga-admin-key">@row.IconKey</span>
+                                </td>
+                            }
+                            <td data-label="Order" class="ga-admin-table__num">@row.DisplayOrder</td>
+                            <td data-label="@Model.UsageHeader" class="ga-admin-table__num">@row.UsageCount</td>
+                            <td data-label="Status">
+                                <partial name="_StatusBadge" model="row.Status" />
+                            </td>
+                            <td data-label="Actions">
+                                <div class="ga-admin-table__actions">
+                                    <a class="ga-admin-icon-btn" href="@row.EditUrl"
+                                       title="Edit @row.Name" aria-label="Edit @row.Name">
+                                        <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7">
+                                            <path d="M4 20h4l10-10-4-4L4 16z" />
+                                            <path d="M13.5 6.5l4 4" />
+                                        </svg>
+                                    </a>
+
+                                    @if (row.IsActive)
+                                    {
+                                        <button type="button" class="ga-admin-icon-btn ga-admin-icon-btn--danger"
+                                                title="Deactivate @row.Name" aria-label="Deactivate @row.Name"
+                                                data-ga-modal-open="ga-category-deactivate-@row.Id">
+                                            <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7">
+                                                <circle cx="12" cy="12" r="8" />
+                                                <path d="M8.5 8.5l7 7" />
+                                            </svg>
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        @* Activating needs no confirmation (DESIGN 8.3). *@
+                                        <form method="post" action="@row.StatusActionUrl">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="ga-admin-icon-btn"
+                                                    title="Activate @row.Name" aria-label="Activate @row.Name">
+                                                <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7">
+                                                    <circle cx="12" cy="12" r="8" />
+                                                    <path d="M8.5 12.5l2.5 2.5 4.5-5" />
+                                                </svg>
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@* One confirmation dialog per active category (DESIGN 8.3 and 9.6). *@
+@foreach (var row in Model.Rows.Where(item => item.IsActive))
+{
+    <partial name="_ConfirmModal" model="@(new ConfirmModalModel(
+        $"ga-category-deactivate-{row.Id}",
+        "Deactivate category",
+        $"Deactivating {row.Name} removes it from the public category lists and filters. Its {usageNoun} keep their records.",
+        row.StatusActionUrl,
+        "Deactivate",
+        "Cancel",
+        true))" />
+}

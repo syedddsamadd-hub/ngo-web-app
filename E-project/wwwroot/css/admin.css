@@ -790,3 +790,134 @@
     grid-column: 1 / -1;
   }
 }
+
+/* --- 8. NGOs (DESIGN 8.4) -------------------------------------------------
+   The list page adds its page-header action, the logo tile, and the result
+   count to the shared Admin table (Section 5); the form reuses Section 6 and
+   needs only the remove checkbox and the wider cover preview. Every value
+   comes from tokens.css. */
+.ga-admin-page__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.ga-admin-resultcount {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+}
+
+/* The logo column: the stored image, or the NGO's initials while none exists
+   (the same stand-in the public cards use). */
+.ga-admin-ngo__logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-avatar);
+  height: var(--size-avatar);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg);
+  font-family: var(--font-heading);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-semibold);
+  color: var(--color-primary);
+}
+
+.ga-admin-ngo__logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.ga-admin-ngo__name {
+  font-weight: var(--fw-semibold);
+  color: var(--color-heading);
+}
+
+/* The registration number under the name is the same value as its own column;
+   it is repeated small here so the mobile card reads as one record. */
+.ga-admin-ngo__reg {
+  display: block;
+  font-size: var(--fs-caption);
+  color: var(--color-text-muted);
+}
+
+/* A tick box row, used by the image fields' remove option (DESIGN 8.3). */
+.ga-admin-check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--size-touch);
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+/* The cover is wide (DESIGN 6.7 draws it as a banner), so its preview is too. */
+.ga-admin-image-field__preview--cover {
+  width: calc(var(--size-avatar) * 2.5);
+}
+
+.ga-admin-image-field__preview--cover img {
+  object-fit: cover;
+}
+
+@media (max-width: 767.98px) {
+  /* The page action is full width on a narrow screen, like the form buttons. */
+  .ga-admin-page__head .ga-btn {
+    width: 100%;
+  }
+}
+
+/* --- 9. Causes module tabs and category keys (DESIGN 8.5) -----------------
+   The tab strip links the Causes module's pages; the current tab carries
+   aria-current and is marked with the primary colour, never colour alone
+   (the underline plus the current state). The key chip shows a stored icon
+   identifier, which is a value, not an icon. */
+.ga-admin-tabs {
+  display: flex;
+  gap: var(--space-1);
+  overflow-x: auto;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.ga-admin-tabs__item {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: var(--size-touch);
+  padding: 0 var(--space-3);
+  border-bottom: var(--size-accent-bar) solid transparent;
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  color: var(--color-text-muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.ga-admin-tabs__item:hover,
+.ga-admin-tabs__item:focus-visible {
+  color: var(--color-primary);
+}
+
+.ga-admin-tabs__item[aria-current="page"] {
+  border-bottom-color: var(--color-primary);
+  font-weight: var(--fw-semibold);
+  color: var(--color-primary-dark);
+}
+
+.ga-admin-key {
+  display: inline-block;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-caption);
+  color: var(--color-text-muted);
+  background-color: var(--color-bg);
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,17 @@
+@model E_project.ViewModels.Admin.CategoryFormViewModel
+@{
+    // The edit form for a programme category (DESIGN 8.5; TASKS P5-03).
+}
+
+<div class="ga-admin-page">
+    <header class="ga-admin-page__header">
+        <h1 class="ga-admin-page__title">Edit category</h1>
+        <p class="ga-admin-page__description">@Model.Name</p>
+    </header>
+
+    <partial name="_CausesTabs" model="@("program-categories")" />
+
+    <form method="post" asp-action="EditCategory" asp-route-id="@Model.Id">
+        <partial name="_CategoryForm" model="Model" />
+    </form>
+</div>
