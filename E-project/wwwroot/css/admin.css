@@ -668,3 +668,125 @@
     flex: 1 1 0;
   }
 }
+
+/* --- 7. Dashboard (DESIGN 8.15) ------------------------------------------
+   Six stat cards (four per row on desktop, two below 992px), the two recent
+   panels with their tables, and the four quick actions. Every value comes
+   from IAdminDashboardService; nothing here is a hard-coded figure. */
+.ga-admin-page {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.ga-admin-page__header {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.ga-admin-page__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--fs-h2);
+  color: var(--color-heading);
+}
+
+.ga-admin-page__description {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.ga-admin-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ga-admin-stat {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+.ga-admin-stat__value {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-semibold);
+  color: var(--color-heading);
+  overflow-wrap: anywhere;
+}
+
+.ga-admin-stat__label {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+}
+
+.ga-admin-stat__meta {
+  margin: 0;
+  font-size: var(--fs-caption);
+  color: var(--color-text-muted);
+}
+
+.ga-admin-panels {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.ga-admin-panel {
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+.ga-admin-panel__title {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-heading);
+  font-size: var(--fs-lg);
+  color: var(--color-heading);
+}
+
+.ga-admin-panel__empty {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+}
+
+/* The "Reply" link stays a 44px target, like every other Admin action. */
+.ga-admin-panel__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-touch);
+  font-weight: var(--fw-semibold);
+  color: var(--color-primary);
+}
+
+.ga-admin-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+@media (min-width: 992px) {
+  .ga-admin-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  .ga-admin-panels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+
+  /* Recent donations needs the full width for its five columns. */
+  .ga-admin-panel--wide {
+    grid-column: 1 / -1;
+  }
+}

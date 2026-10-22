@@ -79,6 +79,17 @@ builder.Services.ConfigureApplicationCookie(options =>
         ? CookieSecurePolicy.Always
         : CookieSecurePolicy.SameAsRequest;
     options.SlidingExpiration = true;
+
+    // A signed-in user who is not an Admin must see the approved 403 page (DESIGN 6.15) instead of a
+    // redirect to a page that does not exist. The guard itself is the Admin role on the area's
+    // controllers (P5-01; RULES Section 9.1); this event answers 403, and the status-code pages added
+    // in P1-08 re-execute /Home/Error for that empty response, so the refused user lands on the
+    // friendly page with status 403.
+    options.Events.OnRedirectToAccessDenied = context =>
+    {
+        context.Response.StatusCode = StatusCodes.Status403Forbidden;
+        return Task.CompletedTask;
+    };
 });
 
 // Strongly-typed configuration (ARCHITECTURE Section 29). Secrets are supplied through
@@ -138,6 +149,9 @@ builder.Services.AddScoped<IFaqService, FaqService>();
 // the signed-in user, and the acknowledgment email.
 builder.Services.AddScoped<IContactQueryService, ContactQueryService>();
 builder.Services.AddScoped<INewsletterService, NewsletterService>();
+
+// The Admin dashboard's six figures and its two recent panels (P5-01; DESIGN 8.15).
+builder.Services.AddScoped<IAdminDashboardService, AdminDashboardService>();
 
 // The signed-in user's own profile and overview figures (P4-02; DESIGN 7.2; ARCHITECTURE 26.2).
 builder.Services.AddScoped<IProfileService, ProfileService>();

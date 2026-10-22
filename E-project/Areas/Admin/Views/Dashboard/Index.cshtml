@@ -1,0 +1,113 @@
+@model E_project.ViewModels.Admin.AdminDashboardViewModel
+@{
+    // The Admin dashboard (DESIGN 8.15). The page title and breadcrumb are set by the controller; the
+    // Admin layout supplies the shell, so the public navbar and footer never appear here (DESIGN 2.2).
+    // The tables use the Admin pattern of DESIGN 9.7: real headers on desktop, and one labelled card per
+    // row below 768px through the data-label attributes.
+}
+<div class="ga-admin-page">
+    <header class="ga-admin-page__header">
+        <h1 class="ga-admin-page__title">Dashboard</h1>
+        <p class="ga-admin-page__description">A snapshot of the site and the queries waiting for a reply.</p>
+    </header>
+
+    <ul class="ga-admin-stats" role="list">
+        @foreach (var stat in Model.Stats)
+        {
+            <li class="ga-admin-stat">
+                <p class="ga-admin-stat__value">@stat.Value</p>
+                <p class="ga-admin-stat__label">@stat.Label</p>
+                @if (!string.IsNullOrWhiteSpace(stat.Meta))
+                {
+                    <p class="ga-admin-stat__meta">@stat.Meta</p>
+                }
+            </li>
+        }
+    </ul>
+
+    <div class="ga-admin-panels">
+        <section class="ga-admin-panel ga-admin-panel--wide" aria-labelledby="ga-recent-donations">
+            <h2 class="ga-admin-panel__title" id="ga-recent-donations">Recent donations</h2>
+
+            @if (Model.RecentDonations.Count == 0)
+            {
+                <p class="ga-admin-panel__empty">No donations yet.</p>
+            }
+            else
+            {
+                <table class="ga-admin-table">
+                    <caption class="ga-visually-hidden">The five most recent donations</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Date</th>
+                            <th scope="col">Donor</th>
+                            <th scope="col">Cause</th>
+                            <th scope="col" class="ga-admin-table__num">Amount</th>
+                            <th scope="col">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.RecentDonations)
+                        {
+                            <tr>
+                                <td data-label="Date">@row.DateLabel</td>
+                                <td data-label="Donor">@row.DonorLabel</td>
+                                <td data-label="Cause">@row.CauseName</td>
+                                <td data-label="Amount" class="ga-admin-table__num">@row.AmountLabel</td>
+                                <td data-label="Status">
+                                    <partial name="_StatusBadge" model="row.Status" />
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </section>
+
+        <section class="ga-admin-panel" aria-labelledby="ga-recent-queries">
+            <h2 class="ga-admin-panel__title" id="ga-recent-queries">Recent queries</h2>
+
+            @if (Model.RecentQueries.Count == 0)
+            {
+                <p class="ga-admin-panel__empty">No queries yet.</p>
+            }
+            else
+            {
+                <table class="ga-admin-table">
+                    <caption class="ga-visually-hidden">The five most recent queries</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Subject</th>
+                            <th scope="col">From</th>
+                            <th scope="col">Received</th>
+                            <th scope="col"><span class="ga-visually-hidden">Reply</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.RecentQueries)
+                        {
+                            <tr>
+                                <td data-label="Subject">@row.Subject</td>
+                                <td data-label="From">@row.FromLabel</td>
+                                <td data-label="Received">@row.ReceivedLabel</td>
+                                <td data-label="Reply">
+                                    <a class="ga-admin-panel__link" href="@row.ReplyUrl">Reply</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </section>
+
+        <section class="ga-admin-panel" aria-labelledby="ga-quick-actions">
+            <h2 class="ga-admin-panel__title" id="ga-quick-actions">Quick actions</h2>
+            <div class="ga-admin-quick">
+                @foreach (var action in Model.QuickActions)
+                {
+                    <a class="ga-btn ga-btn--outline" href="@action.Url">@action.Label</a>
+                }
+            </div>
+        </section>
+    </div>
+</div>
