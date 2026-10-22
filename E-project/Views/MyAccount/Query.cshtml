@@ -1,0 +1,66 @@
+@model E_project.ViewModels.MyAccount.MyQueryThreadViewModel
+@{
+    ViewData["Title"] = "My Query";
+
+    var header = new PageHeaderModel(
+        Model.Subject,
+        Breadcrumbs: new[]
+        {
+            new BreadcrumbItem("Home", Url.Action("Index", "Home") ?? "/"),
+            new BreadcrumbItem("My Account"),
+            new BreadcrumbItem("My Queries", Model.BackUrl),
+            new BreadcrumbItem("Query")
+        });
+}
+@*
+    One query (DESIGN 7.6): the conversation view. The status sits at the top, the user's message is the
+    first card (name, date, text), and the team's reply is the second card with its "Give-AID team" label
+    and date. While the query is unanswered the approved muted line stands instead of the reply card.
+    Both texts are plain text and are rendered encoded, with their line breaks kept.
+*@
+<section class="ga-myaccount">
+    <div class="ga-container ga-myaccount__layout">
+        <partial name="_AccountNav" model="Model.Navigation" />
+
+        <div class="ga-myaccount__content">
+            <partial name="_AccountPageHeader" model="header" />
+
+            <div class="ga-queries__thread">
+                <div class="ga-queries__thread-status">
+                    <partial name="_StatusBadge" model="Model.Status" />
+                </div>
+
+                <article class="ga-queries__card">
+                    <header class="ga-queries__card-head">
+                        <p class="ga-queries__card-label">@Model.AuthorName</p>
+                        <p class="ga-queries__card-date">@Model.RaisedOnText</p>
+                    </header>
+                    <p class="ga-queries__card-text">@Html.PlainText(Model.MessageText)</p>
+                </article>
+
+                @if (Model.HasReply)
+                {
+                    <article class="ga-queries__card ga-queries__card--reply">
+                        <header class="ga-queries__card-head">
+                            <p class="ga-queries__card-label">Give-AID team</p>
+                            @if (!string.IsNullOrWhiteSpace(Model.ReplyDateText))
+                            {
+                                <p class="ga-queries__card-date">@Model.ReplyDateText</p>
+                            }
+                        </header>
+                        <p class="ga-queries__card-text">@Html.PlainText(Model.ReplyText)</p>
+                    </article>
+                }
+                else
+                {
+                    <p class="ga-queries__waiting">@Model.WaitingText</p>
+                }
+
+                <div class="ga-queries__actions">
+                    <a class="ga-btn ga-btn--outline" href="@Model.BackUrl">Back to my queries</a>
+                    <a class="ga-btn ga-btn--primary" href="@Model.RaiseQueryUrl">Raise another query</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

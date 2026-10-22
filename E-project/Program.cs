@@ -139,6 +139,13 @@ builder.Services.AddScoped<IFaqService, FaqService>();
 builder.Services.AddScoped<IContactQueryService, ContactQueryService>();
 builder.Services.AddScoped<INewsletterService, NewsletterService>();
 
+// The signed-in user's own profile and overview figures (P4-02; DESIGN 7.2; ARCHITECTURE 26.2).
+builder.Services.AddScoped<IProfileService, ProfileService>();
+
+// Friend invitation emails (P4-06; PRD 13; DESIGN 7.5; RULES 12): recipient validation, the 7-day
+// recipient rule against the recorded rows, the 5-per-24-hour limit, the email, and the Sent/Failed record.
+builder.Services.AddScoped<IFriendInvitationService, FriendInvitationService>();
+
 // Form submission limits (ARCHITECTURE Section 29). Counters are held in memory and expire with their
 // window, so no IP address or email address is written to the database.
 builder.Services.AddMemoryCache();

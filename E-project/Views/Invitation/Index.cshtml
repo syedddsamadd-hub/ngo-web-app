@@ -1,0 +1,140 @@
+@model E_project.ViewModels.Invitations.InviteFriendsViewModel
+@{
+    ViewData["Title"] = "Invite Friends";
+
+    var header = new PageHeaderModel(
+        "Invite Friends",
+        Breadcrumbs: new[]
+        {
+            new BreadcrumbItem("Home", Url.Action("Index", "Home") ?? "/"),
+            new BreadcrumbItem("My Account"),
+            new BreadcrumbItem("Invite Friends")
+        });
+
+    var modelErrors = ViewData.ModelState[string.Empty]?.Errors
+        .Select(error => error.ErrorMessage)
+        .Where(message => !string.IsNullOrEmpty(message))
+        .ToList() ?? new List<string>();
+
+    var fieldErrors = ViewData.ModelState
+        .Where(entry => entry.Key.Length > 0 && entry.Value is { Errors.Count: > 0 })
+        .SelectMany(entry => entry.Value!.Errors.Select(error => (Key: entry.Key, Message: error.ErrorMessage)))
+        .ToList();
+}
+@*
+    Invite Friends (DESIGN 7.5; PRD 13): the form card with its two notes and the read-only email preview,
+    the success toast and status alert, and the sender's recorded invitations. The preview is built by the
+    same service call that builds the real email, so it cannot drift. Validation, the 5-per-day limit, the
+    7-day recipient rule, and the email itself belong to the service.
+*@
+<section class="ga-myaccount">
+    <div class="ga-container ga-myaccount__layout">
+        @* P4-01 keeps the account navigation under Views/MyAccount; a path-qualified partial lets this
+           controller reuse the shared shell without moving another task's files. *@
+        <partial name="~/Views/MyAccount/_AccountNav.cshtml" model="Model.Navigation" />
+
+        <div class="ga-myaccount__content">
+            <partial name="~/Views/MyAccount/_AccountPageHeader.cshtml" model="header" />
+
+            @if (!string.IsNullOrWhiteSpace(Model.SentTo))
+            {
+                <partial name="_Toast" model="@(new ToastModel(ToastTone.Success, "Invitation sent."))" />
+            }
+
+            <div class="ga-myaccount__card">
+                <h2 class="ga-myaccount__card-title">Invite a friend</h2>
+                <p class="ga-invite__lead">Send a friendly email inviting someone to join Give-AID.</p>
+
+                @if (!string.IsNullOrWhiteSpace(Model.SentTo))
+                {
+                    <div class="ga-invite__sent">
+                        <partial name="_Alert" model="@(new AlertModel(AlertTone.Success, $"Invitation sent to {Model.SentTo}", Dismissible: false))" />
+                    </div>
+                }
+
+                @if (fieldErrors.Count > 0 || modelErrors.Count > 0)
+                {
+                    <div class="ga-error-summary" role="alert" tabindex="-1" autofocus>
+                        <p class="ga-account__summary-title">Please fix the following:</p>
+                        <ul class="ga-account__summary-list">
+                            @foreach (var message in modelErrors)
+                            {
+                                <li>@message</li>
+                            }
+                            @foreach (var (key, message) in fieldErrors)
+                            {
+                                <li><a href="#@key">@message</a></li>
+                            }
+                        </ul>
+                    </div>
+                }
+
+                <form class="ga-invite__form" method="post" asp-controller="Invitation" asp-action="Index" data-ga-loading>
+                    @Html.AntiForgeryToken()
+
+                    <partial name="_InviteForm" model="Model.Form" />
+
+                    <p class="ga-invite__limit">@Model.LimitNote</p>
+
+                    <button class="ga-btn ga-btn--primary ga-btn--lg ga-btn--pill" type="submit">Send invitation</button>
+
+                    <details class="ga-invite__preview">
+                        <summary class="ga-invite__preview-toggle">Preview the email</summary>
+                        <div class="ga-invite__preview-body">
+                            <p class="ga-invite__preview-subject">
+                                <span class="ga-invite__preview-label">Subject:</span> @Model.Preview.Subject
+                            </p>
+                            @foreach (var paragraph in Model.Preview.Paragraphs)
+                            {
+                                <p class="ga-invite__preview-text">@paragraph</p>
+                            }
+                            <p class="ga-invite__preview-action">
+                                <span class="ga-invite__preview-label">@Model.Preview.ActionLabel:</span>
+                                <span class="ga-invite__preview-url">@Model.Preview.ActionUrl</span>
+                            </p>
+                            <p class="ga-invite__preview-note">@Model.Preview.Note</p>
+                        </div>
+                    </details>
+                </form>
+            </div>
+
+            <div class="ga-myaccount__card">
+                <h2 class="ga-myaccount__card-title">Sent invitations</h2>
+
+                @if (!Model.HasInvitations)
+                {
+                    <partial name="_EmptyState" model="@(new EmptyStateModel("You have not invited anyone yet"))" />
+                }
+                else
+                {
+                    <div class="ga-invite__list">
+                        <table class="ga-invite__table">
+                            <caption class="ga-visually-hidden">Your sent invitations</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Friend's email</th>
+                                    <th scope="col">Date</th>
+                                    <th scope="col">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var invitation in Model.Invitations)
+                                {
+                                    <tr class="ga-invite__row">
+                                        <td class="ga-invite__email">@invitation.RecipientEmail</td>
+                                        <td class="ga-invite__date">@invitation.DateLabel</td>
+                                        <td class="ga-invite__status">
+                                            <partial name="_StatusBadge" model="invitation.Status" />
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <partial name="_Pagination" model="Model.Pagination" />
+                }
+            </div>
+        </div>
+    </div>
+</section>

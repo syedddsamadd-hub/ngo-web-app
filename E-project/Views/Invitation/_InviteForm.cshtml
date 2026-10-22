@@ -1,0 +1,47 @@
+@model E_project.ViewModels.Invitations.InviteFriendFormModel
+@{
+    var emailInvalid = ViewData.ModelState[nameof(Model.RecipientEmail)]?.Errors.Count > 0;
+    var messageInvalid = ViewData.ModelState[nameof(Model.PersonalMessage)]?.Errors.Count > 0;
+    const int messageMaxLength = 300;
+}
+@*
+    The two Invite a friend fields (DESIGN 7.5). This partial takes the form model itself, so the generated
+    names and ids ("RecipientEmail", "PersonalMessage") match the POST action's model, and the server-side
+    error summary links land on the right field. The form element, the notes, and the preview live in
+    Index.cshtml.
+*@
+<div class="ga-field">
+    <label class="ga-label" asp-for="RecipientEmail">Friend's email <span class="ga-required" aria-hidden="true">*</span></label>
+    <input class="ga-control @(emailInvalid ? "ga-control--invalid" : null)"
+           asp-for="RecipientEmail"
+           type="email"
+           autocomplete="email"
+           maxlength="254"
+           required
+           aria-required="true"
+           aria-invalid="@(emailInvalid ? "true" : null)"
+           aria-describedby="@(emailInvalid ? "RecipientEmail-error" : null)" />
+    @if (emailInvalid)
+    {
+        <span class="ga-field-error" id="RecipientEmail-error" asp-validation-for="RecipientEmail"></span>
+    }
+    <span class="ga-field-hint">We only use this address to send your invitation.</span>
+</div>
+
+<div class="ga-field">
+    <label class="ga-label" asp-for="PersonalMessage">Personal message</label>
+    <textarea class="ga-control ga-invite__textarea @(messageInvalid ? "ga-control--invalid" : null)"
+              asp-for="PersonalMessage"
+              rows="5"
+              maxlength="@messageMaxLength"
+              aria-invalid="@(messageInvalid ? "true" : null)"
+              aria-describedby="@($"PersonalMessage-counter{(messageInvalid ? " PersonalMessage-error" : string.Empty)}")"
+              data-ga-counter></textarea>
+    @if (messageInvalid)
+    {
+        <span class="ga-field-error" id="PersonalMessage-error" asp-validation-for="PersonalMessage"></span>
+    }
+    <span class="ga-invite__counter" id="PersonalMessage-counter" data-ga-counter-for="PersonalMessage">
+        @(Model.PersonalMessage?.Length ?? 0) / @messageMaxLength
+    </span>
+</div>

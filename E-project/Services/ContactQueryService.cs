@@ -7,6 +7,7 @@ using E_project.Options;
 using E_project.Services.Contact;
 using E_project.Services.Email;
 using E_project.Services.RateLimiting;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
 namespace E_project.Services;
@@ -22,6 +23,11 @@ namespace E_project.Services;
 /// <para>
 /// The message body is never logged, and the acknowledgment email failure never blocks the submission
 /// (ARCHITECTURE Sections 24.5 and 30).
+/// </para>
+/// <para>
+/// The same service owns the signed-in user's side of the conversation (DESIGN 7.6): the paged list of
+/// their own queries and one query with its reply. Both reads are scoped by the owner's id, so a guest
+/// query or another user's query is never returned (RULES Section 9.2).
 /// </para>
 /// </summary>
 public sealed class ContactQueryService : IContactQueryService
@@ -39,6 +45,9 @@ public sealed class ContactQueryService : IContactQueryService
     private const int MinMessageLength = 10;
 
     private const int MaxMessageLength = 2000;
+
+    /// <summary>The approved My Queries page size (ARCHITECTURE Section 29).</summary>
+    private const int MyQueriesPageSize = 10;
 
     /// <summary>Phone length, matching the stored column (DESIGN 6.3).</summary>
     private const int MaxPhoneLength = 20;
@@ -141,6 +150,65 @@ public sealed class ContactQueryService : IContactQueryService
         await SendAcknowledgementAsync(values, query.CreatedAtUtc, cancellationToken);
 
         return ContactQueryOutcome.Accepted(values);
+    }
+
+    /// <inheritdoc />
+    public async Task<MyQueryListing> GetMyQueriesAsync(
+        string userId,
+        int page,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(userId);
+
+        // The owner id is the only identity this read may use (RULES Section 9.2), so a guest query
+        // (UserId NULL) and another user's query never match.
+        var queries = _context.ContactQueries
+            .AsNoTracking()
+            .Where(query => query.UserId == userId);
+
+        var totalCount = await queries.CountAsync(cancellationToken);
+        var totalPages = totalCount == 0 ? 0 : (int)Math.Ceiling(totalCount / (double)MyQueriesPageSize);
+        var currentPage = totalPages == 0 ? 1 : Math.Clamp(page, 1, totalPages);
+
+        var items = await queries
+            .OrderByDescending(query => query.CreatedAtUtc)
+            .ThenByDescending(query => query.Id)
+            .Skip((currentPage - 1) * MyQueriesPageSize)
+            .Take(MyQueriesPageSize)
+            .Select(query => new MyQueryListItem(
+                query.Id,
+                query.Subject,
+                query.Status,
+                query.CreatedAtUtc,
+                // Answered is read from the reply itself: a query can be Closed without one.
+                query.ReplyText != null && query.ReplyText != string.Empty))
+            .ToListAsync(cancellationToken);
+
+        return new MyQueryListing(
+            new PagedResult<MyQueryListItem>(items, currentPage, MyQueriesPageSize, totalCount));
+    }
+
+    /// <inheritdoc />
+    public async Task<MyQueryThread?> GetMyQueryAsync(
+        int queryId,
+        string userId,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(userId);
+
+        return await _context.ContactQueries
+            .AsNoTracking()
+            .Where(query => query.Id == queryId && query.UserId == userId)
+            .Select(query => new MyQueryThread(
+                query.Id,
+                query.Subject,
+                query.Status,
+                query.Name,
+                query.Message,
+                query.CreatedAtUtc,
+                query.ReplyText,
+                query.RepliedAtUtc))
+            .FirstOrDefaultAsync(cancellationToken);
     }
 
     /// <summary>

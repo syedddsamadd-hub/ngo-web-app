@@ -1,0 +1,133 @@
+@model E_project.ViewModels.MyAccount.MyDonationsViewModel
+@{
+    ViewData["Title"] = "My Donations";
+
+    var header = new PageHeaderModel(
+        "My Donations",
+        Breadcrumbs: new[]
+        {
+            new BreadcrumbItem("Home", Url.Action("Index", "Home") ?? "/"),
+            new BreadcrumbItem("My Account"),
+            new BreadcrumbItem("My Donations")
+        });
+}
+@*
+    My Donations (DESIGN 7.3): the three summary cards, the status and year filter row (a GET form, so it
+    works without JavaScript), and the paged history. The desktop table reflows into one card per donation
+    below 768px rather than scrolling sideways. Every row comes from the owner-scoped service read.
+*@
+<section class="ga-myaccount">
+    <div class="ga-container ga-myaccount__layout">
+        <partial name="_AccountNav" model="Model.Navigation" />
+
+        <div class="ga-myaccount__content">
+            <partial name="_AccountPageHeader" model="header" />
+
+            <div class="ga-myaccount__stats">
+                @foreach (var stat in Model.Stats)
+                {
+                    <div class="ga-myaccount__stat">
+                        <p class="ga-myaccount__stat-value">@stat.Value</p>
+                        <p class="ga-myaccount__stat-label">@stat.Label</p>
+                    </div>
+                }
+            </div>
+
+            <div class="ga-donations">
+                <form class="ga-donations__filters" method="get" action="@Model.FilterActionUrl">
+                    <div class="ga-donations__field">
+                        <label class="ga-donations__label" for="ga-donations-status">Status</label>
+                        <select class="ga-donations__select" id="ga-donations-status" name="status">
+                            @foreach (var option in Model.Filter.Statuses)
+                            {
+                                <option value="@option.Value" selected="@(option.Selected ? "selected" : null)">@option.Text</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="ga-donations__field">
+                        <label class="ga-donations__label" for="ga-donations-year">Year</label>
+                        <select class="ga-donations__select" id="ga-donations-year" name="year">
+                            @foreach (var option in Model.Filter.Years)
+                            {
+                                <option value="@option.Value" selected="@(option.Selected ? "selected" : null)">@option.Text</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="ga-donations__filter-actions">
+                        <button type="submit" class="ga-btn ga-btn--outline">Apply</button>
+                        @if (Model.Filter.HasActiveFilters && !string.IsNullOrWhiteSpace(Model.Filter.ClearUrl))
+                        {
+                            <a class="ga-donations__clear" href="@Model.Filter.ClearUrl">Clear</a>
+                        }
+                    </div>
+                </form>
+
+                @if (Model.Rows.Count == 0)
+                {
+                    @if (Model.HasAnyDonations)
+                    {
+                        <partial name="_EmptyState" model="@(new EmptyStateModel(
+                            "No donations match your filters",
+                            "Try a different status or year, or clear the filters.",
+                            "search",
+                            new EmptyStateAction("Clear filters", Model.Filter.ClearUrl ?? Model.FilterActionUrl, "ga-btn--outline")))" />
+                    }
+                    else
+                    {
+                        <partial name="_EmptyState" model="@(new EmptyStateModel(
+                            "You have not made a donation yet",
+                            IconKey: "cause",
+                            Action: new EmptyStateAction("Donate Now", Model.DonateUrl, "ga-btn--donate")))" />
+                    }
+                }
+                else
+                {
+                    <div class="ga-donations__list">
+                        <table class="ga-donations__table">
+                            <caption class="ga-visually-hidden">Your donations</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Date</th>
+                                    <th scope="col">Cause</th>
+                                    <th scope="col">Amount</th>
+                                    <th scope="col">Method</th>
+                                    <th scope="col">Status</th>
+                                    <th scope="col"><span class="ga-visually-hidden">Receipt</span></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var row in Model.Rows)
+                                {
+                                    <tr class="ga-donations__row">
+                                        <td class="ga-donations__date">@row.DateLabel</td>
+                                        <td class="ga-donations__cause">
+                                            <span class="ga-donations__cause-name">@row.CauseName</span>
+                                            <span class="ga-donations__ngo">@row.NgoName</span>
+                                        </td>
+                                        <td class="ga-donations__amount">@row.AmountLabel</td>
+                                        <td class="ga-donations__method">@row.MethodLabel</td>
+                                        <td class="ga-donations__status">
+                                            <partial name="_StatusBadge" model="row.Status" />
+                                        </td>
+                                        <td class="ga-donations__view">
+                                            <a class="ga-donations__view-link" href="@row.ReceiptUrl">
+                                                <span class="ga-donations__view-short">View</span>
+                                                <span class="ga-donations__view-long">View receipt</span>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <partial name="_Pagination" model="Model.Pagination" />
+                }
+
+                <p class="ga-donations__note">@Model.DemoNote</p>
+            </div>
+        </div>
+    </div>
+</section>

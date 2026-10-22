@@ -45,7 +45,8 @@
 
 .ga-help__search-icon {
   position: absolute;
-  left: var(--space-4);
+  left: 62%;
+/*  right: var(--space-2);*/
   display: inline-flex;
   color: var(--color-text-muted);
   pointer-events: none;

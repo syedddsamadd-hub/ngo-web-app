@@ -1,0 +1,101 @@
+@model E_project.ViewModels.MyAccount.AccountNavViewModel
+@{
+    // Account navigation (DESIGN 7.1). The current page is taken from the route, like _AccountTabs, so
+    // every page that includes the partial marks itself. The links, the form, and the button are
+    // tag-helper rendered, so their styles live in site.css Section 11 (CSS isolation cannot reach them;
+    // dotnet/aspnetcore#41507). Exactly six items: five links plus the separated Logout.
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+
+    // A page can own more than one action (My Donations also owns the receipt), so the helper takes the
+    // actions that belong to the same item.
+    string? Current(string controller, params string[] actions)
+    {
+        if (!string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+
+        foreach (var action in actions)
+        {
+            if (string.Equals(currentAction, action, StringComparison.OrdinalIgnoreCase))
+            {
+                return "page";
+            }
+        }
+
+        return null;
+    }
+}
+<nav class="ga-myaccount__nav" aria-label="My account">
+    <div class="ga-myaccount__user">
+        <span class="ga-myaccount__avatar" aria-hidden="true">@Model.Initial</span>
+        <div class="ga-myaccount__identity">
+            <p class="ga-myaccount__name">@Model.FullName</p>
+            <p class="ga-myaccount__email" title="@Model.Email">@Model.Email</p>
+            <p class="ga-myaccount__since">Member since @Model.MemberSince</p>
+        </div>
+    </div>
+
+    <ul class="ga-myaccount__links">
+        <li>
+            <a class="ga-myaccount__link" asp-controller="MyAccount" asp-action="Profile"
+               aria-current="@Current("MyAccount", "Profile")">
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <circle cx="12" cy="8" r="3.5" />
+                    <path d="M5 20c0-3.3 3.1-6 7-6s7 2.7 7 6" />
+                </svg>
+                <span>My Profile</span>
+            </a>
+        </li>
+        <li>
+            <a class="ga-myaccount__link" asp-controller="MyAccount" asp-action="Donations"
+               aria-current="@Current("MyAccount", "Donations", "Receipt")">
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M12 20s-7-4.4-7-9.3A3.7 3.7 0 0 1 12 8a3.7 3.7 0 0 1 7 2.7C19 15.6 12 20 12 20z" />
+                </svg>
+                <span>My Donations</span>
+            </a>
+        </li>
+        <li>
+            <a class="ga-myaccount__link" asp-controller="MyAccount" asp-action="Programs"
+               aria-current="@Current("MyAccount", "Programs")">
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <rect x="4" y="6" width="16" height="14" rx="2" />
+                    <path d="M8 4v4M16 4v4M4 10h16" />
+                </svg>
+                <span>My Programs</span>
+            </a>
+        </li>
+        <li>
+            <a class="ga-myaccount__link" asp-controller="Invitation" asp-action="Index"
+               aria-current="@Current("Invitation", "Index")">
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <rect x="3.5" y="6" width="17" height="12" rx="2" />
+                    <path d="M4 7l8 6 8-6" />
+                </svg>
+                <span>Invite Friends</span>
+            </a>
+        </li>
+        <li>
+            <a class="ga-myaccount__link" asp-controller="MyAccount" asp-action="Queries"
+               aria-current="@Current("MyAccount", "Queries", "Query")">
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M20 12a7.5 7.5 0 0 1-7.5 7.5H6l-2 2v-9.5A7.5 7.5 0 0 1 11.5 4.5h1A7.5 7.5 0 0 1 20 12z" />
+                </svg>
+                <span>My Queries</span>
+            </a>
+        </li>
+        <li class="ga-myaccount__logout">
+            <form method="post" asp-controller="Account" asp-action="Logout">
+                <button type="submit" class="ga-myaccount__logout-button">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" />
+                        <path d="M10 8l-4 4 4 4M6 12h9" />
+                    </svg>
+                    <span>Logout</span>
+                </button>
+            </form>
+        </li>
+    </ul>
+</nav>

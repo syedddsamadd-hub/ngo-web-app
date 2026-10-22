@@ -950,3 +950,1213 @@ textarea.ga-control {
 .ga-account__google {
   margin: 0;
 }
+
+/* --- 11. My Account shell and navigation (DESIGN 7.1) --------------------- */
+/* Two columns from 992px: a sticky navigation card on the left (about one
+   quarter) and the content on the right (about three quarters). Below that the
+   navigation sits above the content and its links become a sideways-scrolling
+   pill row, with Logout last. The links, form, and button are tag-helper
+   rendered, so these rules must live here (dotnet/aspnetcore#41507). */
+.ga-myaccount {
+  padding-block: var(--space-6);
+}
+
+.ga-myaccount__layout {
+  display: grid;
+  align-items: start;
+  gap: var(--space-6);
+}
+
+.ga-myaccount__content {
+  min-width: 0;
+}
+
+.ga-myaccount__nav {
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+.ga-myaccount__user {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.ga-myaccount__avatar {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: var(--size-icon-lg);
+  height: var(--size-icon-lg);
+  border-radius: 50%;
+  background-color: var(--color-primary);
+  color: var(--color-on-dark);
+  font-family: var(--font-heading);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+}
+
+.ga-myaccount__identity {
+  min-width: 0;
+}
+
+.ga-myaccount__name {
+  margin: 0;
+  font-size: var(--fs-base);
+  font-weight: var(--fw-semibold);
+  color: var(--color-heading);
+  overflow-wrap: anywhere;
+}
+
+.ga-myaccount__email {
+  margin: var(--space-1) 0 0;
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ga-myaccount__since {
+  margin: var(--space-1) 0 0;
+  font-size: var(--fs-caption);
+  color: var(--color-text-muted);
+}
+
+/* Below 992px the summary shrinks to one line: the name stays, the email and the
+   member-since line are hidden, and the avatar uses the smaller token size. */
+@media (max-width: 991.98px) {
+  .ga-myaccount__email,
+  .ga-myaccount__since {
+    display: none;
+  }
+
+  .ga-myaccount__user {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+}
+
+.ga-myaccount__links {
+  display: flex;
+  gap: var(--space-2);
+  margin: var(--space-4) 0 0;
+  padding: 0 0 var(--space-1);
+  list-style: none;
+  overflow-x: auto;
+}
+
+.ga-myaccount__link,
+.ga-myaccount__logout-button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--size-touch);
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  text-align: left;
+  text-decoration: none;
+  white-space: nowrap;
+  color: var(--color-text-muted);
+  background-color: transparent;
+}
+
+.ga-myaccount__link:hover,
+.ga-myaccount__logout-button:hover {
+  color: var(--color-primary-dark);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-myaccount__link[aria-current="page"] {
+  color: var(--color-primary);
+  font-weight: var(--fw-semibold);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-myaccount__link svg,
+.ga-myaccount__logout-button svg {
+  flex: 0 0 auto;
+}
+
+.ga-myaccount__logout {
+  flex: 0 0 auto;
+}
+
+.ga-myaccount__logout form {
+  margin: 0;
+}
+
+.ga-myaccount__logout-button {
+  width: 100%;
+  cursor: pointer;
+}
+
+/* Inner page header (DESIGN 7.1: Section 9.1 without the band). */
+.ga-myaccount__header {
+  margin-bottom: var(--space-5);
+}
+
+.ga-myaccount__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--fs-h1);
+  font-weight: var(--fw-medium);
+  color: var(--color-heading);
+}
+
+.ga-myaccount__subtitle {
+  max-width: calc(var(--container-max) / 2);
+  margin: var(--space-3) 0 0;
+  font-size: var(--fs-md);
+  color: var(--color-text-muted);
+}
+
+@media (min-width: 768px) {
+  .ga-myaccount {
+    padding-block: var(--space-7);
+  }
+}
+
+@media (min-width: 992px) {
+  .ga-myaccount__layout {
+    grid-template-columns: 1fr 3fr;
+  }
+
+  .ga-myaccount__nav {
+    position: sticky;
+    top: calc(var(--size-touch-lg) * 2);
+    padding: var(--space-5);
+  }
+
+  .ga-myaccount__avatar {
+    width: var(--size-avatar);
+    height: var(--size-avatar);
+    font-size: var(--fs-lg);
+  }
+
+  .ga-myaccount__links {
+    flex-direction: column;
+    padding-bottom: 0;
+    overflow: visible;
+  }
+
+  .ga-myaccount__link,
+  .ga-myaccount__logout-button {
+    width: 100%;
+  }
+
+  /* Logout is separated from the five links by a quiet line (DESIGN 7.1). */
+  .ga-myaccount__logout {
+    margin-top: var(--space-3);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-border);
+  }
+}
+
+/* My Profile (DESIGN 7.2): three overview cards, the profile card, its read-only rows, and the
+   in-place edit form. The form controls reuse the shared account form classes in Section 10. */
+.ga-myaccount__stats {
+  display: grid;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+.ga-myaccount__stat {
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+.ga-myaccount__stat-value {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+  color: var(--color-primary);
+  overflow-wrap: anywhere;
+}
+
+.ga-myaccount__stat-label {
+  margin: var(--space-1) 0 0;
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+}
+
+.ga-myaccount__card {
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+.ga-myaccount__card-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: var(--space-4);
+}
+
+.ga-myaccount__banner {
+  margin-bottom: var(--space-5);
+}
+
+.ga-myaccount__banner .ga-alert {
+  margin-bottom: var(--space-2);
+}
+
+.ga-myaccount__banner-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-touch);
+  font-weight: var(--fw-semibold);
+}
+
+.ga-myaccount__details {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.ga-myaccount__detail {
+  display: grid;
+  gap: var(--space-1);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.ga-myaccount__detail:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.ga-myaccount__detail dt {
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  color: var(--color-text-muted);
+}
+
+.ga-myaccount__detail dd {
+  margin: 0;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.ga-myaccount__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+/* The Change password card sits under the profile card (DESIGN 7.2). */
+.ga-myaccount__card + .ga-myaccount__card {
+  margin-top: var(--space-5);
+}
+
+.ga-myaccount__card-title {
+  margin: 0 0 var(--space-4);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+}
+
+.ga-myaccount__note {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.ga-myaccount__password-form {
+  max-width: calc(var(--container-max) / 2);
+}
+
+@media (min-width: 768px) {
+  .ga-myaccount__stats {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .ga-myaccount__detail {
+    grid-template-columns: 1fr 2fr;
+    align-items: baseline;
+    gap: var(--space-4);
+  }
+}
+
+/* My Donations (DESIGN 7.3): the status and year filter row, the paged history, and the receipt card.
+   The filter form is a normal GET form, and below 768px every history row reflows into a card instead
+   of scrolling sideways (cause and amount first, then date and status, then the receipt link). */
+.ga-donations__filters {
+  display: grid;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+
+.ga-donations__field {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.ga-donations__label {
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  color: var(--color-text-muted);
+}
+
+.ga-donations__select {
+  min-height: var(--size-touch);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
+}
+
+.ga-donations__filter-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.ga-donations__clear {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-touch);
+  font-weight: var(--fw-medium);
+}
+
+.ga-donations__list {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+.ga-donations__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-small);
+}
+
+.ga-donations__table thead th {
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--color-bg);
+  color: var(--color-text-muted);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--ls-caps);
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ga-donations__table tbody td {
+  padding: var(--space-4);
+  border-top: 1px solid var(--color-border);
+  vertical-align: top;
+}
+
+.ga-donations__table tbody tr:first-child td {
+  border-top: 0;
+}
+
+.ga-donations__date {
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.ga-donations__cause-name {
+  display: block;
+  color: var(--color-heading);
+  font-weight: var(--fw-medium);
+}
+
+.ga-donations__ngo {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: var(--fs-caption);
+  color: var(--color-text-muted);
+}
+
+.ga-donations__amount {
+  font-weight: var(--fw-semibold);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.ga-donations__method {
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.ga-donations__view-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-touch);
+  font-weight: var(--fw-semibold);
+}
+
+.ga-donations__view-long {
+  display: none;
+}
+
+.ga-donations__note {
+  margin: var(--space-4) 0 0;
+  font-size: var(--fs-caption);
+  color: var(--color-text-muted);
+}
+
+@media (min-width: 768px) {
+  .ga-donations__filters {
+    grid-template-columns: repeat(2, minmax(0, 14rem)) auto;
+    justify-content: start;
+    align-items: end;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .ga-donations__list {
+    overflow: visible;
+    border: 0;
+    background-color: transparent;
+  }
+
+  .ga-donations__table,
+  .ga-donations__table tbody,
+  .ga-donations__table td {
+    display: block;
+  }
+
+  /* The column headings stay in the accessibility tree; the card layout replaces them visually. */
+  .ga-donations__table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* Two classes, so this wins over the table's cell/row reset above and the row really becomes a grid. */
+  .ga-donations__table .ga-donations__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "cause amount"
+      "date status"
+      "view view";
+    gap: var(--space-2) var(--space-3);
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface);
+  }
+
+  .ga-donations__row + .ga-donations__row {
+    margin-top: var(--space-3);
+  }
+
+  .ga-donations__table tbody td {
+    padding: 0;
+    border: 0;
+  }
+
+  .ga-donations__cause {
+    grid-area: cause;
+  }
+
+  .ga-donations__amount {
+    grid-area: amount;
+    align-self: start;
+  }
+
+  .ga-donations__date {
+    grid-area: date;
+  }
+
+  .ga-donations__status {
+    grid-area: status;
+    justify-self: end;
+  }
+
+  .ga-donations__view {
+    grid-area: view;
+  }
+
+  .ga-donations__method {
+    display: none;
+  }
+
+  .ga-donations__view-short {
+    display: none;
+  }
+
+  .ga-donations__view-long {
+    display: inline;
+  }
+
+  .ga-donations__filter-actions .ga-btn {
+    flex: 1 1 auto;
+  }
+}
+
+/* Donation receipt (DESIGN 7.3): one centered card with the receipt rows and the actions. */
+.ga-donations__receipt {
+  max-width: calc(var(--container-max) / 2);
+  margin-inline: auto;
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+.ga-donations__receipt-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.ga-donations__receipt-amount {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-semibold);
+  color: var(--color-primary);
+  overflow-wrap: anywhere;
+}
+
+.ga-donations__receipt-rows {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-4) 0 0;
+}
+
+.ga-donations__receipt-row {
+  display: grid;
+  gap: var(--space-1);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.ga-donations__receipt-row:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.ga-donations__receipt-row dt {
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  color: var(--color-text-muted);
+}
+
+.ga-donations__receipt-row dd {
+  margin: 0;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.ga-donations__receipt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+.ga-donations__receipt .ga-donations__note {
+  text-align: center;
+}
+
+/* My Programs (DESIGN 7.4): the helper line, the paged table, and the reflow into one card per
+   programme below 768px (thumbnail and title with the NGO, dates and place, the chip, the interest
+   date, and the actions). */
+.ga-programs__helper {
+  margin: 0 0 var(--space-4);
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+}
+
+.ga-programs__list {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+.ga-programs__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-small);
+}
+
+.ga-programs__table thead th {
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--color-bg);
+  color: var(--color-text-muted);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--ls-caps);
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ga-programs__table tbody td {
+  padding: var(--space-4);
+  border-top: 1px solid var(--color-border);
+  vertical-align: middle;
+}
+
+.ga-programs__table tbody tr:first-child td {
+  border-top: 0;
+}
+
+.ga-programs__programme-inner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.ga-programs__media {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: var(--size-icon-tile);
+  height: var(--size-icon-tile);
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.ga-programs__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ga-programs__text {
+  min-width: 0;
+}
+
+.ga-programs__name {
+  display: block;
+  color: var(--color-heading);
+  font-weight: var(--fw-medium);
+}
+
+.ga-programs__ngo {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: var(--fs-caption);
+  color: var(--color-text-muted);
+}
+
+.ga-programs__when {
+  white-space: nowrap;
+}
+
+.ga-programs__location {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: var(--fs-caption);
+  color: var(--color-text-muted);
+}
+
+.ga-programs__sent {
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.ga-programs__actions-inner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+@media (max-width: 767.98px) {
+  .ga-programs__list {
+    overflow: visible;
+    border: 0;
+    background-color: transparent;
+  }
+
+  .ga-programs__table,
+  .ga-programs__table tbody,
+  .ga-programs__table td {
+    display: block;
+  }
+
+  /* The column headings stay in the accessibility tree; the card layout replaces them visually. */
+  .ga-programs__table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* Two classes, so this wins over the cell/row reset above and the row really becomes a grid. */
+  .ga-programs__table .ga-programs__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "programme programme"
+      "when status"
+      "sent sent"
+      "actions actions";
+    gap: var(--space-2) var(--space-3);
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface);
+  }
+
+  .ga-programs__row + .ga-programs__row {
+    margin-top: var(--space-3);
+  }
+
+  .ga-programs__table tbody td {
+    padding: 0;
+    border: 0;
+  }
+
+  .ga-programs__programme {
+    grid-area: programme;
+  }
+
+  .ga-programs__when {
+    grid-area: when;
+    white-space: normal;
+  }
+
+  .ga-programs__status {
+    grid-area: status;
+    justify-self: end;
+  }
+
+  .ga-programs__sent {
+    grid-area: sent;
+    white-space: normal;
+  }
+
+  .ga-programs__actions {
+    grid-area: actions;
+  }
+
+  .ga-programs__actions-inner .ga-btn {
+    flex: 1 1 auto;
+  }
+}
+
+/* Invite Friends (DESIGN 7.5): the form card, its notes and email preview, and the sent-invitations
+   table that reflows into one card per row below 768px. */
+.ga-invite__lead {
+  margin: 0 0 var(--space-4);
+  color: var(--color-text-muted);
+}
+
+.ga-invite__sent {
+  margin-bottom: var(--space-4);
+}
+
+.ga-invite__form {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+  max-width: calc(var(--container-max) / 2);
+}
+
+.ga-invite__form .ga-field {
+  width: 100%;
+}
+
+.ga-invite__textarea {
+  resize: vertical;
+}
+
+.ga-invite__counter {
+  justify-self: end;
+  font-size: var(--fs-caption);
+  color: var(--color-text-muted);
+}
+
+.ga-invite__limit {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+}
+
+.ga-invite__preview {
+  width: 100%;
+}
+
+.ga-invite__preview-toggle {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-touch);
+  font-weight: var(--fw-semibold);
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
+.ga-invite__preview-body {
+  margin-top: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg);
+  font-size: var(--fs-small);
+}
+
+.ga-invite__preview-label {
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  color: var(--color-text-muted);
+}
+
+.ga-invite__preview-subject {
+  margin: 0 0 var(--space-3);
+  font-weight: var(--fw-semibold);
+}
+
+.ga-invite__preview-text {
+  margin: 0 0 var(--space-3);
+  white-space: pre-line;
+}
+
+.ga-invite__preview-action {
+  margin: 0 0 var(--space-3);
+}
+
+.ga-invite__preview-url {
+  color: var(--color-primary);
+  overflow-wrap: anywhere;
+}
+
+.ga-invite__preview-note {
+  margin: 0;
+  font-size: var(--fs-caption);
+  color: var(--color-text-muted);
+}
+
+.ga-invite__list {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+.ga-invite__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-small);
+}
+
+.ga-invite__table thead th {
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--color-bg);
+  color: var(--color-text-muted);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--ls-caps);
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ga-invite__table tbody td {
+  padding: var(--space-4);
+  border-top: 1px solid var(--color-border);
+  vertical-align: middle;
+}
+
+.ga-invite__table tbody tr:first-child td {
+  border-top: 0;
+}
+
+.ga-invite__email {
+  overflow-wrap: anywhere;
+}
+
+.ga-invite__date {
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+@media (max-width: 767.98px) {
+  .ga-invite__list {
+    overflow: visible;
+    border: 0;
+    background-color: transparent;
+  }
+
+  .ga-invite__table,
+  .ga-invite__table tbody,
+  .ga-invite__table td {
+    display: block;
+  }
+
+  /* The column headings stay in the accessibility tree; the card layout replaces them visually. */
+  .ga-invite__table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* Two classes, so this wins over the cell/row reset above and the row really becomes a grid. */
+  .ga-invite__table .ga-invite__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "email email"
+      "date status";
+    gap: var(--space-2) var(--space-3);
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface);
+  }
+
+  .ga-invite__row + .ga-invite__row {
+    margin-top: var(--space-3);
+  }
+
+  .ga-invite__table tbody td {
+    padding: 0;
+    border: 0;
+  }
+
+  .ga-invite__email {
+    grid-area: email;
+  }
+
+  .ga-invite__date {
+    grid-area: date;
+    white-space: normal;
+  }
+
+  .ga-invite__status {
+    grid-area: status;
+    justify-self: end;
+  }
+}
+
+/* My Queries (DESIGN 7.6): the paged list with its reply-expected line, and the conversation view with
+   the user's message and the team's reply. The desktop table reflows into one card per query below
+   768px. */
+.ga-queries__list {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+.ga-queries__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-small);
+}
+
+.ga-queries__table thead th {
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--color-bg);
+  color: var(--color-text-muted);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--ls-caps);
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ga-queries__table tbody td {
+  padding: var(--space-4);
+  border-top: 1px solid var(--color-border);
+  vertical-align: middle;
+}
+
+.ga-queries__table tbody tr:first-child td {
+  border-top: 0;
+}
+
+.ga-queries__subject-text {
+  display: block;
+  color: var(--color-heading);
+  font-weight: var(--fw-medium);
+  overflow-wrap: anywhere;
+}
+
+.ga-queries__reply-line {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: var(--fs-caption);
+  color: var(--color-text-muted);
+}
+
+.ga-queries__date {
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.ga-queries__thread {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.ga-queries__thread-status {
+  justify-self: start;
+}
+
+.ga-queries__card {
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+/* The team's reply is the second card on the soft primary surface, so the two voices are distinguishable
+   without relying on colour alone (its label reads "Give-AID team"). */
+.ga-queries__card--reply {
+  background-color: var(--color-primary-soft);
+}
+
+.ga-queries__card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.ga-queries__card-label {
+  margin: 0;
+  font-weight: var(--fw-semibold);
+  color: var(--color-heading);
+}
+
+.ga-queries__card-date {
+  margin: 0;
+  font-size: var(--fs-caption);
+  color: var(--color-text-muted);
+}
+
+.ga-queries__card-text {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.ga-queries__waiting {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+}
+
+.ga-queries__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+@media (max-width: 767.98px) {
+  .ga-queries__list {
+    overflow: visible;
+    border: 0;
+    background-color: transparent;
+  }
+
+  .ga-queries__table,
+  .ga-queries__table tbody,
+  .ga-queries__table td {
+    display: block;
+  }
+
+  /* The column headings stay in the accessibility tree; the card layout replaces them visually. */
+  .ga-queries__table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* Two classes, so this wins over the cell/row reset above and the row really becomes a grid. */
+  .ga-queries__table .ga-queries__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "subject subject"
+      "date status"
+      "view view";
+    gap: var(--space-2) var(--space-3);
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface);
+  }
+
+  .ga-queries__row + .ga-queries__row {
+    margin-top: var(--space-3);
+  }
+
+  .ga-queries__table tbody td {
+    padding: 0;
+    border: 0;
+  }
+
+  .ga-queries__subject {
+    grid-area: subject;
+  }
+
+  .ga-queries__date {
+    grid-area: date;
+    white-space: normal;
+  }
+
+  .ga-queries__status {
+    grid-area: status;
+    justify-self: end;
+  }
+
+  .ga-queries__view {
+    grid-area: view;
+  }
+
+  .ga-queries__view .ga-btn {
+    width: 100%;
+  }
+
+  .ga-queries__actions .ga-btn {
+    flex: 1 1 auto;
+  }
+}

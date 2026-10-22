@@ -1,0 +1,76 @@
+@model E_project.ViewModels.MyAccount.DonationReceiptViewModel
+@{
+    ViewData["Title"] = "Donation receipt";
+
+    var header = new PageHeaderModel(
+        "Donation receipt",
+        Breadcrumbs: new[]
+        {
+            new BreadcrumbItem("Home", Url.Action("Index", "Home") ?? "/"),
+            new BreadcrumbItem("My Account"),
+            new BreadcrumbItem("My Donations", Model.BackUrl),
+            new BreadcrumbItem("Receipt")
+        });
+}
+@*
+    Donation receipt (DESIGN 7.3): one centered card with the reference, the date and time, the cause and
+    NGO links, the amount, the demo method, and the status. A failed payment also offers the retry that
+    keeps its cause and amount. The service read is owner-scoped, so another user's receipt is a 404.
+*@
+<section class="ga-myaccount">
+    <div class="ga-container ga-myaccount__layout">
+        <partial name="_AccountNav" model="Model.Navigation" />
+
+        <div class="ga-myaccount__content">
+            <partial name="_AccountPageHeader" model="header" />
+
+            <div class="ga-donations__receipt">
+                <div class="ga-donations__receipt-top">
+                    <p class="ga-donations__receipt-amount">@Model.AmountLabel</p>
+                    <partial name="_StatusBadge" model="Model.Status" />
+                </div>
+
+                <dl class="ga-donations__receipt-rows">
+                    <div class="ga-donations__receipt-row">
+                        <dt>Reference</dt>
+                        <dd>@Model.Reference</dd>
+                    </div>
+                    <div class="ga-donations__receipt-row">
+                        <dt>Date and time</dt>
+                        <dd>@Model.DateLabel</dd>
+                    </div>
+                    <div class="ga-donations__receipt-row">
+                        <dt>Cause</dt>
+                        <dd><a href="@Model.CauseUrl">@Model.CauseName</a></dd>
+                    </div>
+                    <div class="ga-donations__receipt-row">
+                        <dt>NGO</dt>
+                        <dd><a href="@Model.NgoUrl">@Model.NgoName</a></dd>
+                    </div>
+                    <div class="ga-donations__receipt-row">
+                        <dt>Amount</dt>
+                        <dd>@Model.AmountLabel</dd>
+                    </div>
+                    <div class="ga-donations__receipt-row">
+                        <dt>Payment method</dt>
+                        <dd>@Model.MethodLabel</dd>
+                    </div>
+                    <div class="ga-donations__receipt-row">
+                        <dt>Status</dt>
+                        <dd><partial name="_StatusBadge" model="Model.Status" /></dd>
+                    </div>
+                </dl>
+
+                <div class="ga-donations__receipt-actions">
+                    <a class="ga-btn ga-btn--outline" href="@Model.BackUrl">Back to my donations</a>
+                    @if (!string.IsNullOrWhiteSpace(Model.TryAgainUrl))
+                    {
+                        <a class="ga-btn ga-btn--donate" href="@Model.TryAgainUrl">Try again</a>
+                    }
+                </div>
+
+                <p class="ga-donations__note">@Model.DemoNote</p>
+            </div>
+        </div>
+    </div>
+</section>

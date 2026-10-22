@@ -1,0 +1,75 @@
+@model E_project.ViewModels.MyAccount.MyQueriesViewModel
+@{
+    ViewData["Title"] = "My Queries";
+
+    var header = new PageHeaderModel(
+        "My Queries",
+        Breadcrumbs: new[]
+        {
+            new BreadcrumbItem("Home", Url.Action("Index", "Home") ?? "/"),
+            new BreadcrumbItem("My Account"),
+            new BreadcrumbItem("My Queries")
+        });
+}
+@*
+    My Queries (DESIGN 7.6): the signed-in user's own queries, newest first, with the subject, the date
+    raised, the status badge, and the reply-expected line while a query is unanswered. The desktop table
+    reflows into one card per query below 768px rather than scrolling sideways. Every row comes from the
+    owner-scoped service read, so a guest query and another user's query never appear.
+*@
+<section class="ga-myaccount">
+    <div class="ga-container ga-myaccount__layout">
+        <partial name="_AccountNav" model="Model.Navigation" />
+
+        <div class="ga-myaccount__content">
+            <partial name="_AccountPageHeader" model="header" />
+
+            @if (Model.IsEmpty)
+            {
+                <partial name="_EmptyState" model="@(new EmptyStateModel(
+                    "You have not raised any queries",
+                    IconKey: "query",
+                    Action: new EmptyStateAction("Raise a query", Model.RaiseQueryUrl)))" />
+            }
+            else
+            {
+                <div class="ga-queries__list">
+                    <table class="ga-queries__table">
+                        <caption class="ga-visually-hidden">Your queries</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Subject</th>
+                                <th scope="col">Raised</th>
+                                <th scope="col">Status</th>
+                                <th scope="col"><span class="ga-visually-hidden">Query</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var row in Model.Rows)
+                            {
+                                <tr class="ga-queries__row">
+                                    <td class="ga-queries__subject">
+                                        <span class="ga-queries__subject-text">@row.Subject</span>
+                                        @if (!string.IsNullOrWhiteSpace(row.ReplyExpectedByText))
+                                        {
+                                            <span class="ga-queries__reply-line">@row.ReplyExpectedByText</span>
+                                        }
+                                    </td>
+                                    <td class="ga-queries__date">@row.RaisedOnText</td>
+                                    <td class="ga-queries__status">
+                                        <partial name="_StatusBadge" model="row.Status" />
+                                    </td>
+                                    <td class="ga-queries__view">
+                                        <a class="ga-btn ga-btn--outline ga-btn--compact" href="@row.ViewUrl">View</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <partial name="_Pagination" model="Model.Pagination" />
+            }
+        </div>
+    </div>
+</section>

@@ -1,3 +1,4 @@
+using E_project.Helpers;
 using E_project.Models;
 
 namespace E_project.Services.Donations;
@@ -104,3 +105,46 @@ public sealed record DonationReceipt(
     string NgoName,
     string? UserEmail,
     string UserFullName);
+
+/// <summary>
+/// The My Donations filters (DESIGN 7.3): the status, the year, and the page from the query string. An
+/// unknown status or a year with no donations is ignored, so a hand-edited URL shows the full history
+/// instead of an empty page, the way the public listings behave.
+/// </summary>
+/// <param name="Status">The chosen status, or <c>null</c> for All.</param>
+/// <param name="Year">The chosen Pakistan-time year, or <c>null</c> for All years.</param>
+/// <param name="Page">The requested page; the service clamps it.</param>
+public sealed record DonationHistoryQuery(DonationStatus? Status, int? Year, int Page);
+
+/// <summary>
+/// One row of the signed-in user's donation history (DESIGN 7.3). The cause and NGO names are read even
+/// after either is deactivated, because a past donation must stay meaningful (ARCHITECTURE Section 14).
+/// </summary>
+public sealed record DonationHistoryItem(
+    int Id,
+    string Reference,
+    DonationStatus Status,
+    decimal Amount,
+    PaymentMethod PaymentMethod,
+    DateTimeOffset CreatedAtUtc,
+    int CauseId,
+    string CauseName,
+    int NgoId,
+    string NgoName);
+
+/// <summary>
+/// The My Donations page (DESIGN 7.3): the filtered page of rows, the summary figures, and the years the
+/// year filter offers. The summary is account-wide (it does not move with the filters), matching My
+/// Profile's "Total donated" and "Donations made".
+/// </summary>
+/// <param name="Items">The rows on the requested page, newest first.</param>
+/// <param name="TotalDonated">The sum of successful donations only (PRD Section 9).</param>
+/// <param name="DonationsMade">Every donation row, including pending and failed attempts.</param>
+/// <param name="CausesSupported">The distinct causes that received a successful donation.</param>
+/// <param name="Years">The Pakistan-time years that hold a donation, newest first.</param>
+public sealed record DonationHistoryPage(
+    PagedResult<DonationHistoryItem> Items,
+    decimal TotalDonated,
+    int DonationsMade,
+    int CausesSupported,
+    IReadOnlyList<int> Years);

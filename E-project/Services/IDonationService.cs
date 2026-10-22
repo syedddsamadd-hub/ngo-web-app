@@ -32,4 +32,15 @@ public interface IDonationService
         int donationId,
         string userId,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// One page of the signed-in user's own donation history (DESIGN 7.3; ARCHITECTURE Section 26.2),
+    /// newest first, filtered by status and Pakistan-time year, with the account-wide summary figures and
+    /// the years the filter offers. Every query is filtered by <paramref name="userId"/>, so no other
+    /// user's row can appear (RULES Section 9.2).
+    /// </summary>
+    Task<DonationHistoryPage> GetHistoryAsync(
+        string userId,
+        DonationHistoryQuery query,
+        CancellationToken cancellationToken = default);
 }

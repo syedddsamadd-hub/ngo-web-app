@@ -18,4 +18,22 @@ public interface IContactQueryService
     Task<ContactQueryOutcome> SubmitAsync(
         ContactQuerySubmission submission,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The signed-in user's own queries, newest first, paged 10 at a time (DESIGN 7.6; ARCHITECTURE
+    /// Section 29). Guest queries have no owner and can never appear here.
+    /// </summary>
+    Task<MyQueryListing> GetMyQueriesAsync(
+        string userId,
+        int page,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// One query with its reply, or <c>null</c> when it does not exist or belongs to someone else, so the
+    /// caller can answer 404 (RULES Section 9.2).
+    /// </summary>
+    Task<MyQueryThread?> GetMyQueryAsync(
+        int queryId,
+        string userId,
+        CancellationToken cancellationToken = default);
 }

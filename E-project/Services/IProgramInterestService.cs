@@ -28,4 +28,23 @@ public interface IProgramInterestService
         int programId,
         string userId,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The signed-in user's own active interests, newest first, 10 per page (DESIGN 7.4;
+    /// ARCHITECTURE Sections 26.2 and 29). Only this user's rows are read, and a withdrawn interest or an
+    /// inactive programme is left out because neither can be opened or acted on from the page.
+    /// </summary>
+    Task<ProgramInterestListing> GetMyProgramsAsync(
+        string userId,
+        int page,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Withdraws the user's active interest in an upcoming programme (PRD Section 10; DESIGN 7.4). The
+    /// row is kept and set to Withdrawn with a timestamp, so the interest can be shown again later.
+    /// </summary>
+    Task<ProgramInterestWithdrawOutcome> WithdrawAsync(
+        int programId,
+        string userId,
+        CancellationToken cancellationToken = default);
 }

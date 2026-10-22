@@ -35,6 +35,9 @@ public sealed class DonationService : IDonationService
     private const int MinCardDigits = 13;
     private const int MaxCardDigits = 19;
 
+    /// <summary>The approved My Donations page size (ARCHITECTURE Section 29).</summary>
+    private const int HistoryPageSize = 10;
+
     private const string CauseMessage = "Choose an active cause.";
     private const string AmountMessage = "Enter a donation amount.";
     private const string CardNumberMessage = "Enter a valid card number.";
@@ -254,6 +257,107 @@ public sealed class DonationService : IDonationService
 
         return receipt;
     }
+
+    /// <inheritdoc />
+    public async Task<DonationHistoryPage> GetHistoryAsync(
+        string userId,
+        DonationHistoryQuery query,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return new DonationHistoryPage(
+                PagedResult<DonationHistoryItem>.Empty(HistoryPageSize),
+                0m,
+                0,
+                0,
+                Array.Empty<int>());
+        }
+
+        // One owner-scoped source feeds the rows, the summary, and the years, so no read can widen past
+        // the signed-in user (RULES Section 9.2).
+        var donations = _context.Donations
+            .AsNoTracking()
+            .Where(donation => donation.UserId == userId);
+
+        // The summary figures never move with the filters, because DESIGN 7.3 shows them above the
+        // filter row; they match My Profile's "Total donated" and "Donations made" (DESIGN 7.2).
+        var totalDonated = await donations
+            .Where(donation => donation.Status == DonationStatus.Success)
+            .SumAsync(donation => (decimal?)donation.Amount, cancellationToken) ?? 0m;
+
+        var donationsMade = await donations.CountAsync(cancellationToken);
+
+        var causesSupported = await donations
+            .Where(donation => donation.Status == DonationStatus.Success)
+            .Select(donation => donation.CauseId)
+            .Distinct()
+            .CountAsync(cancellationToken);
+
+        // The year filter is a Pakistan-time year (ARCHITECTURE Section 29). The stored values are read
+        // once, so the offset never has to be translated into SQL, and a year without donations is
+        // treated as "all years".
+        var timestamps = await donations
+            .Select(donation => donation.CreatedAtUtc)
+            .ToListAsync(cancellationToken);
+
+        var years = timestamps
+            .Select(PakistanTime.ToPakistanDate)
+            .Select(date => date.Year)
+            .Distinct()
+            .OrderByDescending(year => year)
+            .ToList();
+
+        var filtered = donations;
+
+        if (query.Status is { } status)
+        {
+            filtered = filtered.Where(donation => donation.Status == status);
+        }
+
+        if (query.Year is { } requested && years.Contains(requested))
+        {
+            var startUtc = PakistanYearStartUtc(requested);
+            var endUtc = PakistanYearStartUtc(requested + 1);
+            filtered = filtered.Where(
+                donation => donation.CreatedAtUtc >= startUtc && donation.CreatedAtUtc < endUtc);
+        }
+
+        var totalCount = await filtered.CountAsync(cancellationToken);
+        var totalPages = totalCount == 0 ? 0 : (int)Math.Ceiling(totalCount / (double)HistoryPageSize);
+        var page = totalPages == 0 ? 1 : Math.Clamp(query.Page, 1, totalPages);
+
+        var items = await filtered
+            .OrderByDescending(donation => donation.CreatedAtUtc)
+            .ThenByDescending(donation => donation.Id)
+            .Skip((page - 1) * HistoryPageSize)
+            .Take(HistoryPageSize)
+            .Select(donation => new DonationHistoryItem(
+                donation.Id,
+                donation.TransactionReference,
+                donation.Status,
+                donation.Amount,
+                donation.PaymentMethod,
+                donation.CreatedAtUtc,
+                donation.CauseId,
+                donation.Cause.Name,
+                donation.Cause.NgoId,
+                donation.Cause.Ngo.Name))
+            .ToListAsync(cancellationToken);
+
+        return new DonationHistoryPage(
+            new PagedResult<DonationHistoryItem>(items, page, HistoryPageSize, totalCount),
+            totalDonated,
+            donationsMade,
+            causesSupported,
+            years);
+    }
+
+    /// <summary>The UTC instant a Pakistan-time year starts (01 January, 00:00 UTC+5).</summary>
+    private static DateTimeOffset PakistanYearStartUtc(int year) =>
+        new DateTimeOffset(year, 1, 1, 0, 0, 0, PakistanTime.Offset).ToUniversalTime();
 
     /// <summary>
     /// The approved demo outcome (PRD Section 9): the failing card fails, the pending card pends, and any
