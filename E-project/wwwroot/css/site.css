@@ -950,3 +950,341 @@ textarea.ga-control {
 .ga-account__google {
   margin: 0;
 }
+
+/* --- 11. My Account shell and navigation (DESIGN 7.1) --------------------- */
+/* Two columns from 992px: a sticky navigation card on the left (about one
+   quarter) and the content on the right (about three quarters). Below that the
+   navigation sits above the content and its links become a sideways-scrolling
+   pill row, with Logout last. The links, form, and button are tag-helper
+   rendered, so these rules must live here (dotnet/aspnetcore#41507). */
+.ga-myaccount {
+  padding-block: var(--space-6);
+}
+
+.ga-myaccount__layout {
+  display: grid;
+  align-items: start;
+  gap: var(--space-6);
+}
+
+.ga-myaccount__content {
+  min-width: 0;
+}
+
+.ga-myaccount__nav {
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+.ga-myaccount__user {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.ga-myaccount__avatar {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: var(--size-icon-lg);
+  height: var(--size-icon-lg);
+  border-radius: 50%;
+  background-color: var(--color-primary);
+  color: var(--color-on-dark);
+  font-family: var(--font-heading);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+}
+
+.ga-myaccount__identity {
+  min-width: 0;
+}
+
+.ga-myaccount__name {
+  margin: 0;
+  font-size: var(--fs-base);
+  font-weight: var(--fw-semibold);
+  color: var(--color-heading);
+  overflow-wrap: anywhere;
+}
+
+.ga-myaccount__email {
+  margin: var(--space-1) 0 0;
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ga-myaccount__since {
+  margin: var(--space-1) 0 0;
+  font-size: var(--fs-caption);
+  color: var(--color-text-muted);
+}
+
+/* Below 992px the summary shrinks to one line: the name stays, the email and the
+   member-since line are hidden, and the avatar uses the smaller token size. */
+@media (max-width: 991.98px) {
+  .ga-myaccount__email,
+  .ga-myaccount__since {
+    display: none;
+  }
+
+  .ga-myaccount__user {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+}
+
+.ga-myaccount__links {
+  display: flex;
+  gap: var(--space-2);
+  margin: var(--space-4) 0 0;
+  padding: 0 0 var(--space-1);
+  list-style: none;
+  overflow-x: auto;
+}
+
+.ga-myaccount__link,
+.ga-myaccount__logout-button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--size-touch);
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  text-align: left;
+  text-decoration: none;
+  white-space: nowrap;
+  color: var(--color-text-muted);
+  background-color: transparent;
+}
+
+.ga-myaccount__link:hover,
+.ga-myaccount__logout-button:hover {
+  color: var(--color-primary-dark);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-myaccount__link[aria-current="page"] {
+  color: var(--color-primary);
+  font-weight: var(--fw-semibold);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-myaccount__link svg,
+.ga-myaccount__logout-button svg {
+  flex: 0 0 auto;
+}
+
+.ga-myaccount__logout {
+  flex: 0 0 auto;
+}
+
+.ga-myaccount__logout form {
+  margin: 0;
+}
+
+.ga-myaccount__logout-button {
+  width: 100%;
+  cursor: pointer;
+}
+
+/* Inner page header (DESIGN 7.1: Section 9.1 without the band). */
+.ga-myaccount__header {
+  margin-bottom: var(--space-5);
+}
+
+.ga-myaccount__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--fs-h1);
+  font-weight: var(--fw-medium);
+  color: var(--color-heading);
+}
+
+.ga-myaccount__subtitle {
+  max-width: calc(var(--container-max) / 2);
+  margin: var(--space-3) 0 0;
+  font-size: var(--fs-md);
+  color: var(--color-text-muted);
+}
+
+@media (min-width: 768px) {
+  .ga-myaccount {
+    padding-block: var(--space-7);
+  }
+}
+
+@media (min-width: 992px) {
+  .ga-myaccount__layout {
+    grid-template-columns: 1fr 3fr;
+  }
+
+  .ga-myaccount__nav {
+    position: sticky;
+    top: calc(var(--size-touch-lg) * 2);
+    padding: var(--space-5);
+  }
+
+  .ga-myaccount__avatar {
+    width: var(--size-avatar);
+    height: var(--size-avatar);
+    font-size: var(--fs-lg);
+  }
+
+  .ga-myaccount__links {
+    flex-direction: column;
+    padding-bottom: 0;
+    overflow: visible;
+  }
+
+  .ga-myaccount__link,
+  .ga-myaccount__logout-button {
+    width: 100%;
+  }
+
+  /* Logout is separated from the five links by a quiet line (DESIGN 7.1). */
+  .ga-myaccount__logout {
+    margin-top: var(--space-3);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-border);
+  }
+}
+
+/* My Profile (DESIGN 7.2): three overview cards, the profile card, its read-only rows, and the
+   in-place edit form. The form controls reuse the shared account form classes in Section 10. */
+.ga-myaccount__stats {
+  display: grid;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+.ga-myaccount__stat {
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+.ga-myaccount__stat-value {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+  color: var(--color-primary);
+  overflow-wrap: anywhere;
+}
+
+.ga-myaccount__stat-label {
+  margin: var(--space-1) 0 0;
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+}
+
+.ga-myaccount__card {
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+.ga-myaccount__card-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: var(--space-4);
+}
+
+.ga-myaccount__banner {
+  margin-bottom: var(--space-5);
+}
+
+.ga-myaccount__banner .ga-alert {
+  margin-bottom: var(--space-2);
+}
+
+.ga-myaccount__banner-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-touch);
+  font-weight: var(--fw-semibold);
+}
+
+.ga-myaccount__details {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.ga-myaccount__detail {
+  display: grid;
+  gap: var(--space-1);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.ga-myaccount__detail:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.ga-myaccount__detail dt {
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  color: var(--color-text-muted);
+}
+
+.ga-myaccount__detail dd {
+  margin: 0;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.ga-myaccount__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+/* The Change password card sits under the profile card (DESIGN 7.2). */
+.ga-myaccount__card + .ga-myaccount__card {
+  margin-top: var(--space-5);
+}
+
+.ga-myaccount__card-title {
+  margin: 0 0 var(--space-4);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+}
+
+.ga-myaccount__note {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.ga-myaccount__password-form {
+  max-width: calc(var(--container-max) / 2);
+}
+
+@media (min-width: 768px) {
+  .ga-myaccount__stats {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .ga-myaccount__detail {
+    grid-template-columns: 1fr 2fr;
+    align-items: baseline;
+    gap: var(--space-4);
+  }
+}

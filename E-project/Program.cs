@@ -139,6 +139,9 @@ builder.Services.AddScoped<IFaqService, FaqService>();
 builder.Services.AddScoped<IContactQueryService, ContactQueryService>();
 builder.Services.AddScoped<INewsletterService, NewsletterService>();
 
+// The signed-in user's own profile and overview figures (P4-02; DESIGN 7.2; ARCHITECTURE 26.2).
+builder.Services.AddScoped<IProfileService, ProfileService>();
+
 // Form submission limits (ARCHITECTURE Section 29). Counters are held in memory and expire with their
 // window, so no IP address or email address is written to the database.
 builder.Services.AddMemoryCache();

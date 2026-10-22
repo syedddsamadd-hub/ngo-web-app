@@ -1,0 +1,144 @@
+@model E_project.ViewModels.MyAccount.EditProfileViewModel
+@{
+    var fullNameInvalid = ViewData.ModelState[nameof(Model.FullName)]?.Errors.Count > 0;
+    var phoneInvalid = ViewData.ModelState[nameof(Model.PhoneNumber)]?.Errors.Count > 0;
+    var dateInvalid = ViewData.ModelState[nameof(Model.DateOfBirth)]?.Errors.Count > 0;
+    var addressInvalid = ViewData.ModelState[nameof(Model.Address)]?.Errors.Count > 0;
+    var professionInvalid = ViewData.ModelState[nameof(Model.Profession)]?.Errors.Count > 0;
+
+    var modelErrors = ViewData.ModelState[string.Empty]?.Errors
+        .Select(error => error.ErrorMessage)
+        .Where(message => !string.IsNullOrEmpty(message))
+        .ToList() ?? new List<string>();
+
+    var fieldErrors = ViewData.ModelState
+        .Where(entry => entry.Key.Length > 0 && entry.Value is { Errors.Count: > 0 })
+        .SelectMany(entry => entry.Value!.Errors.Select(error => (Key: entry.Key, Message: error.ErrorMessage)))
+        .ToList();
+}
+@*
+    In-place profile edit (DESIGN 7.2). The fields follow Complete Profile (DESIGN 6.4): phone and
+    address are required, date of birth and profession are optional, and the email is read-only. The
+    full name comes from registration and stays editable here. The form element and its submit spinner
+    live in Profile.cshtml.
+*@
+@if (fieldErrors.Count > 0 || modelErrors.Count > 0)
+{
+    <div class="ga-error-summary" role="alert" tabindex="-1" autofocus>
+        <p class="ga-account__summary-title">Please fix the following:</p>
+        <ul class="ga-account__summary-list">
+            @foreach (var message in modelErrors)
+            {
+                <li>@message</li>
+            }
+            @foreach (var (key, message) in fieldErrors)
+            {
+                <li><a href="#@key">@message</a></li>
+            }
+        </ul>
+    </div>
+}
+
+<div class="ga-account__row">
+    <div class="ga-field">
+        <label class="ga-label" asp-for="FullName">Full name <span class="ga-required" aria-hidden="true">*</span></label>
+        <input class="ga-control @(fullNameInvalid ? "ga-control--invalid" : null)"
+               asp-for="FullName"
+               type="text"
+               autocomplete="name"
+               maxlength="100"
+               required
+               aria-required="true"
+               aria-invalid="@(fullNameInvalid ? "true" : null)"
+               aria-describedby="@(fullNameInvalid ? "FullName-error" : null)" />
+        @if (fullNameInvalid)
+        {
+            <span class="ga-field-error" id="FullName-error" asp-validation-for="FullName"></span>
+        }
+    </div>
+
+    <div class="ga-field">
+        <label class="ga-label" asp-for="Email">Email address</label>
+        <input class="ga-control"
+               asp-for="Email"
+               type="email"
+               autocomplete="email"
+               readonly
+               aria-readonly="true" />
+    </div>
+</div>
+
+<div class="ga-account__row">
+    <div class="ga-field">
+        <label class="ga-label" asp-for="PhoneNumber">Phone number <span class="ga-required" aria-hidden="true">*</span></label>
+        <input class="ga-control @(phoneInvalid ? "ga-control--invalid" : null)"
+               asp-for="PhoneNumber"
+               type="tel"
+               autocomplete="tel"
+               maxlength="20"
+               required
+               aria-required="true"
+               aria-invalid="@(phoneInvalid ? "true" : null)"
+               aria-describedby="@($"PhoneNumber-hint{(phoneInvalid ? " PhoneNumber-error" : string.Empty)}")" />
+        <span class="ga-field-hint" id="PhoneNumber-hint">For example 0300 1234567. 7 to 15 digits, with an optional leading +.</span>
+        @if (phoneInvalid)
+        {
+            <span class="ga-field-error" id="PhoneNumber-error" asp-validation-for="PhoneNumber"></span>
+        }
+    </div>
+
+    <div class="ga-field">
+        <label class="ga-label" asp-for="DateOfBirth">Date of birth</label>
+        <input class="ga-control @(dateInvalid ? "ga-control--invalid" : null)"
+               asp-for="DateOfBirth"
+               type="date"
+               autocomplete="bday"
+               min="1900-01-01"
+               max="@PakistanTime.TodayInPakistan().ToString("yyyy-MM-dd")"
+               aria-invalid="@(dateInvalid ? "true" : null)"
+               aria-describedby="@(dateInvalid ? "DateOfBirth-error" : null)" />
+        @if (dateInvalid)
+        {
+            <span class="ga-field-error" id="DateOfBirth-error" asp-validation-for="DateOfBirth"></span>
+        }
+    </div>
+</div>
+
+<div class="ga-account__row">
+    <div class="ga-field">
+        <label class="ga-label" asp-for="Address">Address <span class="ga-required" aria-hidden="true">*</span></label>
+        <input class="ga-control @(addressInvalid ? "ga-control--invalid" : null)"
+               asp-for="Address"
+               type="text"
+               autocomplete="street-address"
+               maxlength="250"
+               required
+               aria-required="true"
+               aria-invalid="@(addressInvalid ? "true" : null)"
+               aria-describedby="@(addressInvalid ? "Address-error" : null)" />
+        @if (addressInvalid)
+        {
+            <span class="ga-field-error" id="Address-error" asp-validation-for="Address"></span>
+        }
+    </div>
+
+    <div class="ga-field">
+        <label class="ga-label" asp-for="Profession">Profession</label>
+        <input class="ga-control @(professionInvalid ? "ga-control--invalid" : null)"
+               asp-for="Profession"
+               type="text"
+               autocomplete="organization-title"
+               maxlength="100"
+               aria-invalid="@(professionInvalid ? "true" : null)"
+               aria-describedby="@(professionInvalid ? "Profession-error" : null)" />
+        @if (professionInvalid)
+        {
+            <span class="ga-field-error" id="Profession-error" asp-validation-for="Profession"></span>
+        }
+    </div>
+</div>
+
+<div class="ga-myaccount__actions">
+    <button class="ga-btn ga-btn--primary ga-btn--lg ga-btn--pill" type="submit">Save changes</button>
+    <a class="ga-btn ga-btn--outline ga-btn--lg ga-btn--pill" asp-controller="MyAccount" asp-action="Profile">Cancel</a>
+</div>

@@ -1,0 +1,93 @@
+@model E_project.ViewModels.MyAccount.MyProfileViewModel
+@{
+    ViewData["Title"] = "My Profile";
+
+    var header = new PageHeaderModel(
+        "My Profile",
+        Breadcrumbs: new[]
+        {
+            new BreadcrumbItem("Home", Url.Action("Index", "Home") ?? "/"),
+            new BreadcrumbItem("My Account"),
+            new BreadcrumbItem("My Profile")
+        });
+}
+@*
+    My Profile (DESIGN 7.2): three overview cards, the incomplete-profile banner, and the profile card
+    that swaps between read-only rows and the in-place edit form. The change-password card belongs to
+    P4-03 and is deliberately absent.
+*@
+<section class="ga-myaccount">
+    <div class="ga-container ga-myaccount__layout">
+        <partial name="_AccountNav" model="Model.Navigation" />
+
+        <div class="ga-myaccount__content">
+            <partial name="_AccountPageHeader" model="header" />
+
+            @if (TempData["ProfileSaved"] is string savedMessage && !string.IsNullOrEmpty(savedMessage))
+            {
+                <partial name="_Toast" model="@(new ToastModel(ToastTone.Success, savedMessage))" />
+            }
+
+            @if (TempData["PasswordChanged"] is string passwordMessage && !string.IsNullOrEmpty(passwordMessage))
+            {
+                <partial name="_Toast" model="@(new ToastModel(ToastTone.Success, passwordMessage))" />
+            }
+
+            <div class="ga-myaccount__stats">
+                @foreach (var stat in Model.Stats)
+                {
+                    <div class="ga-myaccount__stat">
+                        <p class="ga-myaccount__stat-value">@stat.Value</p>
+                        <p class="ga-myaccount__stat-label">@stat.Label</p>
+                    </div>
+                }
+            </div>
+
+            <div class="ga-myaccount__card">
+                @if (!Model.IsProfileComplete && !Model.IsEditing)
+                {
+                    <div class="ga-myaccount__banner">
+                        <partial name="_Alert" model="@(new AlertModel(AlertTone.Info, "Your profile is not complete.", Dismissible: false))" />
+                        <a class="ga-myaccount__banner-link" href="@Model.CompleteProfileUrl">Complete profile</a>
+                    </div>
+                }
+
+                @if (Model.IsEditing)
+                {
+                    <form class="ga-account__form" method="post" asp-controller="MyAccount" asp-action="Profile" data-ga-loading>
+                        <partial name="_EditProfile" model="Model.Edit" />
+                    </form>
+                }
+                else
+                {
+                    <div class="ga-myaccount__card-actions">
+                        <a class="ga-btn ga-btn--outline" asp-controller="MyAccount" asp-action="Profile" asp-route-edit="true">Edit profile</a>
+                    </div>
+
+                    <dl class="ga-myaccount__details">
+                        @foreach (var detail in Model.Details)
+                        {
+                            <div class="ga-myaccount__detail">
+                                <dt>@detail.Label</dt>
+                                <dd>@detail.Value</dd>
+                            </div>
+                        }
+                    </dl>
+                }
+            </div>
+
+            <div class="ga-myaccount__card">
+                <h2 class="ga-myaccount__card-title">Change password</h2>
+
+                @if (Model.HasPassword)
+                {
+                    <partial name="_ChangePassword" model="Model.ChangePassword" />
+                }
+                else
+                {
+                    <p class="ga-myaccount__note">You sign in with Google, so there is no password to change.</p>
+                }
+            </div>
+        </div>
+    </div>
+</section>
