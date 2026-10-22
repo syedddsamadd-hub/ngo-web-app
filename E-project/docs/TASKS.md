@@ -133,7 +133,9 @@ Register, sign in, Google, password reset, Complete Profile, and logout. Dev B o
 
 ### P3: Public Pages
 
-The public pages, built on the seeded sample data. Dev B builds causes, donations, NGOs, programmes, and the gallery; Dev A builds the content, help, contact, newsletter, and site contact features.
+The public pages, built on the seeded sample data.
+Dev B builds causes, donations, NGOs, programmes, and the gallery; 
+Dev A builds the content, help, contact, newsletter, and site contact features.
 
 | Status | ID | Task | Owner | Depends on | Refs | Done when |
 |---|---|---|---|---|---|---|
