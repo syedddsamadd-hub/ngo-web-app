@@ -1,0 +1,18 @@
+@model E_project.ViewModels.Admin.CauseFormViewModel
+@{
+    // The create form (DESIGN 8.5; TASKS P5-04). The page owns the <form> so the POST destination is
+    // explicit and the shared partial stays usable by Edit.
+}
+
+<div class="ga-admin-page">
+    <header class="ga-admin-page__header">
+        <h1 class="ga-admin-page__title">Add cause</h1>
+        <p class="ga-admin-page__description">
+            Add a cause to an existing NGO. It appears on the public site once its status is Active.
+        </p>
+    </header>
+
+    <form method="post" asp-action="Create" enctype="multipart/form-data">
+        <partial name="_CauseForm" model="Model" />
+    </form>
+</div>

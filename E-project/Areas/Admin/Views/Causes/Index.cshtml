@@ -1,0 +1,172 @@
+@model E_project.ViewModels.Admin.CauseListViewModel
+@{
+    // The Admin causes list (DESIGN 8.5; TASKS P5-04). The toolbar is the shared filter bar, the table is
+    // the Admin table pattern (real headers on desktop, one labelled card per row below 768px), and the
+    // rows only ever deactivate a cause: RULES Section 7 forbids deleting one.
+    var emptyClearUrl = Model.ClearFiltersUrl ?? Url.Action("Index")!;
+}
+
+<div class="ga-admin-page">
+    @if (TempData["CauseSaved"] is string savedMessage)
+    {
+        <partial name="_Toast" model="@(new ToastModel(ToastTone.Success, savedMessage))" />
+    }
+
+    <header class="ga-admin-page__head">
+        <div class="ga-admin-page__header">
+            <h1 class="ga-admin-page__title">Causes</h1>
+            <p class="ga-admin-page__description">
+                The causes visitors can donate to. The raised amount and the progress bar come from
+                successful donations; deactivating a cause hides its page and donation card without
+                deleting any record.
+            </p>
+        </div>
+
+        <a class="ga-btn ga-btn--primary" asp-action="Create">Add cause</a>
+    </header>
+
+    <partial name="_CausesTabs" model="@("causes")" />
+
+    <partial name="_FilterBar" model="Model.FilterBar" />
+
+    <p class="ga-admin-resultcount" role="status">@Model.ResultCountLabel</p>
+
+    @if (Model.Page.Items.Count == 0)
+    {
+        @if (Model.HasAnyCause)
+        {
+            <partial name="_EmptyState" model="@(new EmptyStateModel(
+                "No causes match your filters",
+                "Try a different name, status, category, or NGO.",
+                "search",
+                new EmptyStateAction("Clear filters", emptyClearUrl)))" />
+        }
+        else
+        {
+            <partial name="_EmptyState" model="@(new EmptyStateModel(
+                "No causes yet",
+                "Add the first cause so visitors can start donating.",
+                "cause",
+                new EmptyStateAction("Create the first cause", Url.Action("Create")!, "ga-btn--primary")))" />
+        }
+    }
+    else
+    {
+        <div class="ga-admin-table-card">
+            <table class="ga-admin-table">
+                <caption class="ga-visually-hidden">Causes</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Image</th>
+                        <th scope="col">Name</th>
+                        <th scope="col">Category</th>
+                        <th scope="col">NGO</th>
+                        <th scope="col" class="ga-admin-table__num">Target</th>
+                        <th scope="col" class="ga-admin-table__num">Raised</th>
+                        <th scope="col">Progress</th>
+                        <th scope="col">Status</th>
+                        <th scope="col"><span class="ga-visually-hidden">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Page.Items)
+                    {
+                        <tr>
+                            <td data-label="Image">
+                                <span class="ga-admin-cause__thumb">
+                                    @if (!string.IsNullOrWhiteSpace(row.ImagePath))
+                                    {
+                                        <img src="@row.ImagePath" alt="" />
+                                    }
+                                    else
+                                    {
+                                        <span class="ga-admin-cause__thumb-empty" aria-hidden="true">—</span>
+                                    }
+                                </span>
+                                <span class="ga-visually-hidden">@row.Name image</span>
+                            </td>
+                            <td data-label="Name">
+                                <span class="ga-admin-ngo__name">@row.Name</span>
+                                <span class="ga-admin-ngo__reg">@row.NgoName</span>
+                            </td>
+                            <td data-label="Category">@row.CategoryName</td>
+                            <td data-label="NGO">@row.NgoName</td>
+                            <td data-label="Target" class="ga-admin-table__num">@row.TargetLabel</td>
+                            <td data-label="Raised" class="ga-admin-table__num">@row.RaisedLabel</td>
+                            <td data-label="Progress">
+                                <div class="ga-admin-cause__progress">
+                                    <div class="ga-progress">
+                                        <progress class="ga-progress__bar"
+                                                  max="100"
+                                                  value="@row.ProgressPercent"
+                                                  aria-label="@($"{row.Name}: {row.ProgressPercent}% of target raised")">
+                                            @row.ProgressPercent%
+                                        </progress>
+                                    </div>
+                                    <span class="ga-progress__value ga-admin-cause__percent"
+                                          aria-hidden="true">@row.ProgressPercent%</span>
+                                </div>
+                            </td>
+                            <td data-label="Status">
+                                <partial name="_StatusBadge" model="row.Status" />
+                            </td>
+                            <td data-label="Actions">
+                                <div class="ga-admin-table__actions">
+                                    <a class="ga-admin-icon-btn" href="@row.EditUrl"
+                                       title="Edit @row.Name" aria-label="Edit @row.Name">
+                                        <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7">
+                                            <path d="M4 20h4l10-10-4-4L4 16z" />
+                                            <path d="M13.5 6.5l4 4" />
+                                        </svg>
+                                    </a>
+
+                                    @if (row.IsActive)
+                                    {
+                                        <button type="button" class="ga-admin-icon-btn ga-admin-icon-btn--danger"
+                                                title="Deactivate @row.Name" aria-label="Deactivate @row.Name"
+                                                data-ga-modal-open="ga-cause-deactivate-@row.Id">
+                                            <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7">
+                                                <circle cx="12" cy="12" r="8" />
+                                                <path d="M8.5 8.5l7 7" />
+                                            </svg>
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        @* Activating needs no confirmation: it puts the cause back on the
+                                           public pages (DESIGN 8.3 confirms the destructive direction). *@
+                                        <form method="post" action="@row.StatusActionUrl">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="ga-admin-icon-btn"
+                                                    title="Activate @row.Name" aria-label="Activate @row.Name">
+                                                <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7">
+                                                    <circle cx="12" cy="12" r="8" />
+                                                    <path d="M8.5 12.5l2.5 2.5 4.5-5" />
+                                                </svg>
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <partial name="_Pagination" model="Model.Pagination" />
+    }
+</div>
+
+@* One confirmation dialog per active cause (DESIGN 8.3 and 9.6); its form posts to the row's action. *@
+@foreach (var row in Model.Page.Items.Where(item => item.IsActive))
+{
+    <partial name="_ConfirmModal" model="@(new ConfirmModalModel(
+        $"ga-cause-deactivate-{row.Id}",
+        "Deactivate cause",
+        $"Deactivating {row.Name} hides it from the public site, so visitors can no longer open it or donate to it. You can activate it again later.",
+        row.StatusActionUrl,
+        "Deactivate",
+        "Cancel",
+        true))" />
+}

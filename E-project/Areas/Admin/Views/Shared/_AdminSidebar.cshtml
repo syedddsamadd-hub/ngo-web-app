@@ -8,9 +8,13 @@
 
     // The sidebar marks the current module (DESIGN 8.2). The area is checked as well, so a public page
     // that shares a controller name never marks an Admin item.
+    // Donation settings is a Causes-module page (DESIGN 8.5), so it keeps the Causes item current even
+    // though it has its own controller for its own form.
     string? Current(string controller) =>
         string.Equals(routeArea, "Admin", StringComparison.OrdinalIgnoreCase)
-        && string.Equals(routeController, controller, StringComparison.OrdinalIgnoreCase)
+        && (string.Equals(routeController, controller, StringComparison.OrdinalIgnoreCase)
+            || (string.Equals(controller, "Causes", StringComparison.OrdinalIgnoreCase)
+                && string.Equals(routeController, "DonationSettings", StringComparison.OrdinalIgnoreCase)))
             ? "page"
             : null;
 

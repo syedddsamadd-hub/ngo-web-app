@@ -9,6 +9,9 @@ public enum UploadFolder
     /// <summary>NGO logos and cover images.</summary>
     Ngos,
 
+    /// <summary>Cause images.</summary>
+    Causes,
+
     /// <summary>Programme images.</summary>
     Programs,
 
@@ -32,6 +35,7 @@ public static class UploadFolderExtensions
     public static string ToFolderName(this UploadFolder folder) => folder switch
     {
         UploadFolder.Ngos => "ngos",
+        UploadFolder.Causes => "causes",
         UploadFolder.Programs => "programs",
         UploadFolder.Gallery => "gallery",
         UploadFolder.Partners => "partners",

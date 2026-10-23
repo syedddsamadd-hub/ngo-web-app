@@ -1,0 +1,164 @@
+@model E_project.ViewModels.Admin.CauseFormViewModel
+@{
+    // The Admin cause form (DESIGN 8.3 and 8.5), shared by Create and Edit. The page owns the <form>
+    // element because its action differs; this partial owns the fields, the image preview, and the sticky
+    // action bar. Every value is server-validated, and the view never reads the database.
+    string? Invalid(string field) =>
+        ViewData.ModelState.TryGetValue(field, out var entry) && entry.Errors.Count > 0 ? "true" : null;
+}
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="ga-error-summary" role="alert">
+        <p class="ga-admin-form-card__heading">Please fix the following:</p>
+        <div asp-validation-summary="All"></div>
+    </div>
+}
+
+<section class="ga-admin-form-card">
+    <h2 class="ga-admin-form-card__heading">Cause details</h2>
+
+    <div class="ga-admin-form-grid">
+        <div class="ga-field ga-admin-form-grid__full">
+            <label class="ga-label" asp-for="Name">
+                Name <span class="ga-required" aria-hidden="true">*</span>
+            </label>
+            <input class="ga-control" asp-for="Name"
+                   aria-invalid="@Invalid(nameof(Model.Name))" />
+            <span class="ga-field-error" asp-validation-for="Name"></span>
+        </div>
+
+        <div class="ga-field">
+            <label class="ga-label" asp-for="CauseCategoryId">
+                Cause category <span class="ga-required" aria-hidden="true">*</span>
+            </label>
+            <select class="ga-control" asp-for="CauseCategoryId"
+                    aria-invalid="@Invalid(nameof(Model.CauseCategoryId))">
+                <option value="0">Choose a category</option>
+                @foreach (var option in Model.CategoryOptions)
+                {
+                    <option value="@option.Id" selected="@(option.Id == Model.CauseCategoryId)">@option.Label</option>
+                }
+            </select>
+            <span class="ga-field-hint">The theme the public category tiles and filters use.</span>
+            <span class="ga-field-error" asp-validation-for="CauseCategoryId"></span>
+        </div>
+
+        <div class="ga-field">
+            <label class="ga-label" asp-for="NgoId">
+                NGO <span class="ga-required" aria-hidden="true">*</span>
+            </label>
+            <select class="ga-control" asp-for="NgoId"
+                    aria-invalid="@Invalid(nameof(Model.NgoId))">
+                <option value="0">Choose an NGO</option>
+                @foreach (var option in Model.NgoOptions)
+                {
+                    <option value="@option.Id" selected="@(option.Id == Model.NgoId)">@option.Label</option>
+                }
+            </select>
+            <span class="ga-field-hint">The partner NGO that runs the cause.</span>
+            <span class="ga-field-error" asp-validation-for="NgoId"></span>
+        </div>
+
+        <div class="ga-field ga-admin-form-grid__full">
+            <label class="ga-label" asp-for="Description">
+                Description <span class="ga-required" aria-hidden="true">*</span>
+            </label>
+            <textarea class="ga-control" asp-for="Description" rows="5"
+                      aria-describedby="ga-cause-description-hint"
+                      aria-invalid="@Invalid(nameof(Model.Description))"></textarea>
+            <span class="ga-field-hint" id="ga-cause-description-hint">
+                Shown on the cause card and the cause page. Plain text only.
+            </span>
+            <span class="ga-field-error" asp-validation-for="Description"></span>
+        </div>
+
+        <div class="ga-field ga-admin-form-grid__full">
+            <label class="ga-label" asp-for="HowItHelps">How your donation helps</label>
+            <textarea class="ga-control" asp-for="HowItHelps" rows="4"
+                      aria-describedby="ga-cause-how-hint"
+                      aria-invalid="@Invalid(nameof(Model.HowItHelps))"></textarea>
+            <span class="ga-field-hint" id="ga-cause-how-hint">
+                Optional. One point per line; each line becomes its own row on the cause page.
+            </span>
+            <span class="ga-field-error" asp-validation-for="HowItHelps"></span>
+        </div>
+
+        <div class="ga-field">
+            <label class="ga-label" asp-for="TargetAmount">
+                Target amount (Rs.) <span class="ga-required" aria-hidden="true">*</span>
+            </label>
+            <input class="ga-control" asp-for="TargetAmount" type="number" inputmode="decimal"
+                   min="1" max="1000000000" step="0.01"
+                   aria-describedby="ga-cause-target-hint"
+                   aria-invalid="@Invalid(nameof(Model.TargetAmount))" />
+            <span class="ga-field-hint" id="ga-cause-target-hint">
+                The public pages show the goal as a whole-rupee amount, up to @Model.TargetAmountLimitLabel.
+            </span>
+            <span class="ga-field-error" asp-validation-for="TargetAmount"></span>
+        </div>
+
+        <div class="ga-field">
+            <label class="ga-label" asp-for="IsActive">Status</label>
+            <select class="ga-control" asp-for="IsActive">
+                <option value="true">Active</option>
+                <option value="false">Inactive</option>
+            </select>
+            <span class="ga-field-hint">An inactive cause and its donation card are hidden from the public site.</span>
+            <span class="ga-field-error" asp-validation-for="IsActive"></span>
+        </div>
+
+        <div class="ga-field ga-admin-form-grid__full">
+            <label class="ga-admin-check">
+                <input type="checkbox" asp-for="IsFeatured" />
+                Featured cause
+            </label>
+            <span class="ga-field-hint">
+                Featured causes are preferred by the public cause lists and the Home page.
+            </span>
+            <span class="ga-field-error" asp-validation-for="IsFeatured"></span>
+        </div>
+    </div>
+</section>
+
+<section class="ga-admin-form-card">
+    <h2 class="ga-admin-form-card__heading">Image</h2>
+
+    <div class="ga-admin-form-grid">
+        <div class="ga-field ga-admin-form-grid__full">
+            <label class="ga-label" asp-for="Image">Cause image</label>
+            <div class="ga-admin-image-field">
+                <div class="ga-admin-image-field__preview">
+                    @if (!string.IsNullOrWhiteSpace(Model.ImagePath))
+                    {
+                        <img src="@Model.ImagePath" alt="The current cause image" />
+                    }
+                    else
+                    {
+                        <span class="ga-field-hint">No image</span>
+                    }
+                </div>
+                <div class="ga-admin-image-field__body">
+                    <input class="ga-control" asp-for="Image" type="file" accept=".jpg,.jpeg,.png,.webp" />
+                    <span class="ga-field-hint">
+                        JPG, PNG, or WebP, up to 2 MB. Without an image the public card shows its placeholder.
+                    </span>
+                    <span class="ga-field-error" asp-validation-for="Image"></span>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.ImagePath))
+                    {
+                        <label class="ga-admin-check">
+                            <input type="checkbox" asp-for="RemoveImage" />
+                            Remove the current image
+                        </label>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="ga-admin-actionbar">
+    <a class="ga-btn ga-btn--outline" asp-action="Index">Cancel</a>
+    <button type="submit" class="ga-btn ga-btn--primary">Save</button>
+</div>

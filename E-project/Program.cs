@@ -161,6 +161,18 @@ builder.Services.AddScoped<INgoAdminService, NgoAdminService>();
 // service because they share their rules. Categories are deactivated, never deleted (RULES Section 7).
 builder.Services.AddScoped<ICategoryAdminService, CategoryAdminService>();
 
+// The Admin Causes module (TASKS P5-04; DESIGN 8.5): the list with its raised/progress figures, the
+// create/edit form with its image, and the activate/deactivate actions. Causes are never deleted.
+builder.Services.AddScoped<IAdminCauseService, AdminCauseService>();
+
+// The Admin Testimonials module (TASKS P5-12; DESIGN 8.16): the list, the create/edit form with its
+// avatar, and the permanent delete the design allows for this one content type.
+builder.Services.AddScoped<IAdminTestimonialService, AdminTestimonialService>();
+
+// The Admin Donation settings page (TASKS P5-05; DESIGN 8.5): the preset amount buttons and the two
+// limits, read by the donation page and the cause details page from the same single record.
+builder.Services.AddScoped<IAdminDonationSettingsService, AdminDonationSettingsService>();
+
 // The signed-in user's own profile and overview figures (P4-02; DESIGN 7.2; ARCHITECTURE 26.2).
 builder.Services.AddScoped<IProfileService, ProfileService>();
 

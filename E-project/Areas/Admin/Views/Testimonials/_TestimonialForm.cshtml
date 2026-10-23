@@ -1,0 +1,123 @@
+@model E_project.ViewModels.Admin.TestimonialFormViewModel
+@{
+    // The Admin testimonial form (DESIGN 8.3 and 8.16), shared by Create and Edit. The page owns the
+    // <form> element because its action differs; this partial owns the fields, the avatar preview, and the
+    // sticky action bar. Every value is server-validated, and the view never reads the database.
+    string? Invalid(string field) =>
+        ViewData.ModelState.TryGetValue(field, out var entry) && entry.Errors.Count > 0 ? "true" : null;
+}
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="ga-error-summary" role="alert">
+        <p class="ga-admin-form-card__heading">Please fix the following:</p>
+        <div asp-validation-summary="All"></div>
+    </div>
+}
+
+<section class="ga-admin-form-card">
+    <h2 class="ga-admin-form-card__heading">Testimonial</h2>
+
+    <div class="ga-admin-form-grid">
+        <div class="ga-field">
+            <label class="ga-label" asp-for="AuthorName">
+                Author name <span class="ga-required" aria-hidden="true">*</span>
+            </label>
+            <input class="ga-control" asp-for="AuthorName" autocomplete="name"
+                   aria-invalid="@Invalid(nameof(Model.AuthorName))" />
+            <span class="ga-field-error" asp-validation-for="AuthorName"></span>
+        </div>
+
+        <div class="ga-field">
+            <label class="ga-label" asp-for="RoleOrOrganization">
+                Role or organization <span class="ga-required" aria-hidden="true">*</span>
+            </label>
+            <input class="ga-control" asp-for="RoleOrOrganization"
+                   aria-describedby="ga-testimonial-role-hint"
+                   aria-invalid="@Invalid(nameof(Model.RoleOrOrganization))" />
+            <span class="ga-field-hint" id="ga-testimonial-role-hint">
+                Shown small under the name, for example "Donor, Karachi".
+            </span>
+            <span class="ga-field-error" asp-validation-for="RoleOrOrganization"></span>
+        </div>
+
+        <div class="ga-field ga-admin-form-grid__full">
+            <label class="ga-label" asp-for="Quote">
+                Quote <span class="ga-required" aria-hidden="true">*</span>
+            </label>
+            <textarea class="ga-control" asp-for="Quote" rows="4" maxlength="220"
+                      aria-describedby="ga-testimonial-quote-hint"
+                      aria-invalid="@Invalid(nameof(Model.Quote))"></textarea>
+            <span class="ga-field-hint" id="ga-testimonial-quote-hint">
+                Plain text, up to 220 characters. The Home carousel clamps it to five lines.
+            </span>
+            <span class="ga-field-error" asp-validation-for="Quote"></span>
+        </div>
+
+        <div class="ga-field">
+            <label class="ga-label" asp-for="DisplayOrder">
+                Display order <span class="ga-required" aria-hidden="true">*</span>
+            </label>
+            <input class="ga-control" asp-for="DisplayOrder" type="number" inputmode="numeric"
+                   min="0" max="999" step="1"
+                   aria-describedby="ga-testimonial-order-hint"
+                   aria-invalid="@Invalid(nameof(Model.DisplayOrder))" />
+            <span class="ga-field-hint" id="ga-testimonial-order-hint">
+                A lower number appears first on Home.
+            </span>
+            <span class="ga-field-error" asp-validation-for="DisplayOrder"></span>
+        </div>
+
+        <div class="ga-field">
+            <label class="ga-label" asp-for="IsActive">Status</label>
+            <select class="ga-control" asp-for="IsActive">
+                <option value="true">Active</option>
+                <option value="false">Inactive</option>
+            </select>
+            <span class="ga-field-hint">Only active testimonials appear on Home.</span>
+            <span class="ga-field-error" asp-validation-for="IsActive"></span>
+        </div>
+    </div>
+</section>
+
+<section class="ga-admin-form-card">
+    <h2 class="ga-admin-form-card__heading">Avatar</h2>
+
+    <div class="ga-admin-form-grid">
+        <div class="ga-field ga-admin-form-grid__full">
+            <label class="ga-label" asp-for="Avatar">Avatar</label>
+            <div class="ga-admin-image-field">
+                <div class="ga-admin-image-field__preview ga-admin-image-field__preview--round">
+                    @if (!string.IsNullOrWhiteSpace(Model.AvatarPath))
+                    {
+                        <img src="@Model.AvatarPath" alt="The current avatar" />
+                    }
+                    else
+                    {
+                        <span aria-hidden="true">@Model.Initials</span>
+                    }
+                </div>
+                <div class="ga-admin-image-field__body">
+                    <input class="ga-control" asp-for="Avatar" type="file" accept=".jpg,.jpeg,.png,.webp" />
+                    <span class="ga-field-hint">
+                        JPG, PNG, or WebP, up to 2 MB. Without an avatar the initials are shown.
+                    </span>
+                    <span class="ga-field-error" asp-validation-for="Avatar"></span>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.AvatarPath))
+                    {
+                        <label class="ga-admin-check">
+                            <input type="checkbox" asp-for="RemoveAvatar" />
+                            Remove the current avatar
+                        </label>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="ga-admin-actionbar">
+    <a class="ga-btn ga-btn--outline" asp-action="Index">Cancel</a>
+    <button type="submit" class="ga-btn ga-btn--primary">Save</button>
+</div>

@@ -1,0 +1,136 @@
+@model E_project.ViewModels.Admin.TestimonialListViewModel
+@{
+    // The Admin testimonials list (DESIGN 8.16; TASKS P5-12). Testimonials are entered only by the Admin,
+    // and Home shows the active ones in this order. Unlike the other content modules, DESIGN 8.16 allows a
+    // permanent delete, so the row action opens the shared confirmation dialog and posts to Delete.
+    var emptyClearUrl = Model.ClearFiltersUrl ?? Url.Action("Index")!;
+}
+
+<div class="ga-admin-page">
+    @if (TempData["TestimonialSaved"] is string savedMessage)
+    {
+        <partial name="_Toast" model="@(new ToastModel(ToastTone.Success, savedMessage))" />
+    }
+
+    <header class="ga-admin-page__head">
+        <div class="ga-admin-page__header">
+            <h1 class="ga-admin-page__title">Testimonials</h1>
+            <p class="ga-admin-page__description">
+                What visitors say about Give-AID. Home shows the active testimonials in the order set here;
+                inactive ones stay hidden.
+            </p>
+        </div>
+
+        <a class="ga-btn ga-btn--primary" asp-action="Create">Add testimonial</a>
+    </header>
+
+    <partial name="_FilterBar" model="Model.FilterBar" />
+
+    <p class="ga-admin-resultcount" role="status">@Model.ResultCountLabel</p>
+
+    @if (Model.Page.Items.Count == 0)
+    {
+        @if (Model.HasAnyTestimonial)
+        {
+            <partial name="_EmptyState" model="@(new EmptyStateModel(
+                "No testimonials match your filters",
+                "Try a different name or status.",
+                "search",
+                new EmptyStateAction("Clear filters", emptyClearUrl)))" />
+        }
+        else
+        {
+            <partial name="_EmptyState" model="@(new EmptyStateModel(
+                "No testimonials yet",
+                "Add the first testimonial to show on Home.",
+                "query",
+                new EmptyStateAction("Create the first testimonial", Url.Action("Create")!, "ga-btn--primary")))" />
+        }
+    }
+    else
+    {
+        <div class="ga-admin-table-card">
+            <table class="ga-admin-table">
+                <caption class="ga-visually-hidden">Testimonials</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Avatar</th>
+                        <th scope="col">Author</th>
+                        <th scope="col">Quote</th>
+                        <th scope="col" class="ga-admin-table__num">Order</th>
+                        <th scope="col">Status</th>
+                        <th scope="col"><span class="ga-visually-hidden">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Page.Items)
+                    {
+                        <tr>
+                            <td data-label="Avatar">
+                                <span class="ga-admin-avatar">
+                                    @if (!string.IsNullOrWhiteSpace(row.AvatarPath))
+                                    {
+                                        <img src="@row.AvatarPath" alt="" />
+                                    }
+                                    else
+                                    {
+                                        <span aria-hidden="true">@row.Initials</span>
+                                    }
+                                </span>
+                                <span class="ga-visually-hidden">@row.AuthorName avatar</span>
+                            </td>
+                            <td data-label="Author">
+                                <span class="ga-admin-ngo__name">@row.AuthorName</span>
+                                <span class="ga-admin-ngo__reg">@row.RoleOrOrganization</span>
+                            </td>
+                            <td data-label="Quote">
+                                <span class="ga-admin-testimonial__quote">“@row.Quote”</span>
+                            </td>
+                            <td data-label="Order" class="ga-admin-table__num">@row.DisplayOrder</td>
+                            <td data-label="Status">
+                                <partial name="_StatusBadge" model="row.Status" />
+                            </td>
+                            <td data-label="Actions">
+                                <div class="ga-admin-table__actions">
+                                    <a class="ga-admin-icon-btn" href="@row.EditUrl"
+                                       title="Edit @row.AuthorName" aria-label="Edit @row.AuthorName">
+                                        <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7">
+                                            <path d="M4 20h4l10-10-4-4L4 16z" />
+                                            <path d="M13.5 6.5l4 4" />
+                                        </svg>
+                                    </a>
+
+                                    <button type="button" class="ga-admin-icon-btn ga-admin-icon-btn--danger"
+                                            title="Delete @row.AuthorName" aria-label="Delete @row.AuthorName"
+                                            data-ga-modal-open="ga-testimonial-delete-@row.Id">
+                                        <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7">
+                                            <path d="M4 7h16" />
+                                            <path d="M9 7V5h6v2" />
+                                            <path d="M6 7l1 13h10l1-13" />
+                                            <path d="M10 11v5M14 11v5" />
+                                        </svg>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <partial name="_Pagination" model="Model.Pagination" />
+    }
+</div>
+
+@* One confirmation dialog per row (DESIGN 8.16 and 9.6); its form posts to the permanent delete. *@
+@foreach (var row in Model.Page.Items)
+{
+    <partial name="_ConfirmModal" model="@(new ConfirmModalModel(
+        $"ga-testimonial-delete-{row.Id}",
+        "Delete testimonial",
+        $"Deleting the testimonial from {row.AuthorName} removes it permanently, along with its avatar. This cannot be undone.",
+        row.DeleteUrl,
+        "Delete",
+        "Cancel",
+        true))" />
+}

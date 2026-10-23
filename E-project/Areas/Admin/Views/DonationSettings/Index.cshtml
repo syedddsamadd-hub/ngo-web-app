@@ -1,0 +1,95 @@
+@model E_project.ViewModels.Admin.DonationSettingsViewModel
+@{
+    // The Admin donation settings page (DESIGN 8.5; TASKS P5-05). One record feeds the donation page's
+    // quick amount buttons and the minimum and maximum it accepts, plus the cause details page's pills.
+    // The tab strip is the shared Causes module strip, with this tab current.
+    string? Invalid(string field) =>
+        ViewData.ModelState.TryGetValue(field, out var entry) && entry.Errors.Count > 0 ? "true" : null;
+}
+
+<div class="ga-admin-page">
+    @if (TempData["DonationSettingsSaved"] is string savedMessage)
+    {
+        <partial name="_Toast" model="@(new ToastModel(ToastTone.Success, savedMessage))" />
+    }
+
+    <header class="ga-admin-page__header">
+        <h1 class="ga-admin-page__title">Donation settings</h1>
+        <p class="ga-admin-page__description">
+            The quick amount buttons and the minimum and maximum a donation may use. The donation page and
+            every cause page read these values.
+        </p>
+    </header>
+
+    <partial name="_CausesTabs" model="@("donation-settings")" />
+
+    <form method="post" asp-action="Index">
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="ga-error-summary" role="alert">
+                <p class="ga-admin-form-card__heading">Please fix the following:</p>
+                <div asp-validation-summary="All"></div>
+            </div>
+        }
+
+        <section class="ga-admin-form-card">
+            <h2 class="ga-admin-form-card__heading">Quick amount buttons</h2>
+
+            <div class="ga-admin-form-grid">
+                <div class="ga-field ga-admin-form-grid__full">
+                    <label class="ga-label" asp-for="PresetAmountsText">Preset amounts</label>
+                    <input class="ga-control" asp-for="PresetAmountsText" inputmode="numeric"
+                           aria-describedby="ga-donation-presets-hint"
+                           aria-invalid="@Invalid(nameof(Model.PresetAmountsText))" />
+                    <span class="ga-field-hint" id="ga-donation-presets-hint">
+                        Comma-separated whole rupees, for example 500, 1000, 2500, 5000. Leave empty to show
+                        only the custom amount field. Up to @Model.PresetLimit amounts.
+                    </span>
+                    <span class="ga-field-error" asp-validation-for="PresetAmountsText"></span>
+                </div>
+            </div>
+        </section>
+
+        <section class="ga-admin-form-card">
+            <h2 class="ga-admin-form-card__heading">Donation limits</h2>
+
+            <div class="ga-admin-form-grid">
+                <div class="ga-field">
+                    <label class="ga-label" asp-for="MinAmount">
+                        Minimum donation (Rs.) <span class="ga-required" aria-hidden="true">*</span>
+                    </label>
+                    <input class="ga-control" asp-for="MinAmount" type="number" inputmode="numeric"
+                           min="1" max="1000000000" step="1"
+                           aria-invalid="@Invalid(nameof(Model.MinAmount))" />
+                    <span class="ga-field-error" asp-validation-for="MinAmount"></span>
+                </div>
+
+                <div class="ga-field">
+                    <label class="ga-label" asp-for="MaxAmount">
+                        Maximum donation (Rs.) <span class="ga-required" aria-hidden="true">*</span>
+                    </label>
+                    <input class="ga-control" asp-for="MaxAmount" type="number" inputmode="numeric"
+                           min="1" max="1000000000" step="1"
+                           aria-describedby="ga-donation-max-hint"
+                           aria-invalid="@Invalid(nameof(Model.MaxAmount))" />
+                    <span class="ga-field-hint" id="ga-donation-max-hint">
+                        Whole rupees, up to @Model.MaxLimitLabel. Must be at least the minimum.
+                    </span>
+                    <span class="ga-field-error" asp-validation-for="MaxAmount"></span>
+                </div>
+            </div>
+
+            @if (Model.UpdatedAtUtc is DateTimeOffset updatedAt)
+            {
+                <p class="ga-field-hint">
+                    Last saved @PakistanTime.FormatDateTime(updatedAt).
+                </p>
+            }
+        </section>
+
+        <div class="ga-admin-actionbar">
+            <a class="ga-btn ga-btn--outline" asp-area="Admin" asp-controller="Causes" asp-action="Index">Cancel</a>
+            <button type="submit" class="ga-btn ga-btn--primary">Save</button>
+        </div>
+    </form>
+</div>

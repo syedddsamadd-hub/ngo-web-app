@@ -921,3 +921,99 @@
   background-color: var(--color-bg);
   overflow-wrap: anywhere;
 }
+
+/* --- 10. Causes list (DESIGN 8.5) ----------------------------------------
+   The causes list reuses the Admin table (Section 5) and the NGO name styles
+   (Section 8); it adds its image thumbnail and the raised-versus-target bar
+   that the public cause cards also draw (site.css Section 9). Every value
+   comes from tokens.css. */
+.ga-admin-cause__thumb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-avatar);
+  height: var(--size-avatar);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg);
+}
+
+.ga-admin-cause__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ga-admin-cause__thumb-empty {
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+}
+
+/* The bar and its percentage stay on one line: the table column is narrow, so
+   the percentage sits beside the bar instead of under it. */
+.ga-admin-cause__progress {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: calc(var(--space-8) * 2);
+}
+
+.ga-admin-cause__percent {
+  flex: none;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+@media (max-width: 767.98px) {
+  /* In the mobile card the bar takes the row and the percentage keeps its place. */
+  .ga-admin-cause__progress {
+    min-width: 0;
+  }
+}
+
+/* --- 11. Testimonials list (DESIGN 8.16) --------------------------------
+   The testimonials list reuses the Admin table (Section 5) and the NGO name
+   styles (Section 8); it adds the round avatar tile, the clamped quote cell,
+   and the round preview in the form. Every value comes from tokens.css. */
+.ga-admin-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-touch);
+  height: var(--size-touch);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-primary-soft);
+  font-family: var(--font-heading);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  color: var(--color-primary-dark);
+}
+
+.ga-admin-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The list shows the start of the quote; the full text stays in the record and
+   is readable on the edit form. */
+.ga-admin-testimonial__quote {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  color: var(--color-text-muted);
+}
+
+/* The avatar preview is a circle, the shape the Home card draws (DESIGN 4). */
+.ga-admin-image-field__preview--round {
+  border-radius: var(--radius-pill);
+}
+
+.ga-admin-image-field__preview--round img {
+  object-fit: cover;
+}
