@@ -42,6 +42,8 @@ public class HomeController : Controller
         var homeUrl = Url.Action(nameof(Index), "Home") ?? "/";
         var galleryUrl = Url.Action("Index", "Gallery") ?? "/Gallery";
         var causesUrl = Url.Action("Index", "Cause") ?? "/Causes";
+        var ngosUrl = Url.Action("Index", "Ngo") ?? "/NGOs";
+        var programmesUrl = Url.Action("Index", "Program") ?? "/Programmes";
 
         // The What We Do pillars (DESIGN 4). The copy is static; the links are the Causes page filtered by
         // the category name, resolved here so the view never builds a route.
@@ -148,6 +150,9 @@ public class HomeController : Controller
             // The Hero and Welcome destinations (DESIGN 4): Donate Now opens the Causes page, the start of
             // the donation flow; both Learn More actions open the About Us pages.
             CausesUrl = causesUrl,
+            NgosUrl = ngosUrl,
+            ProgrammesUrl = programmesUrl,
+            GalleryUrl = galleryUrl,
             MissionPillars = missionPillars,
             MissionBackgroundImageUrl = data.Media.MissionBackgroundImageUrl,
             AboutUrl = Url.Action("Index", "About") ?? "/About",

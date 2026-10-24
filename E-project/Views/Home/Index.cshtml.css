@@ -459,3 +459,584 @@
     display: inline;
   }
 }
+
+/* ---------- Partner NGOs (DESIGN 4) ---------- */
+
+.ga-ngos {
+  padding-block: var(--section-py);
+  background-color: var(--color-surface);
+}
+
+/* Mobile centres the header; the listing action is then the outline button below the cards. */
+.ga-ngos__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+  text-align: center;
+}
+
+.ga-ngos__eyebrow {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+  color: var(--color-primary);
+}
+
+.ga-ngos__title {
+  margin: 0 0 var(--space-2);
+  color: var(--color-heading);
+}
+
+.ga-ngos__subtitle {
+  margin: 0;
+  font-size: var(--fs-md);
+  color: var(--color-text-muted);
+}
+
+/* Desktop only: the "View all NGOs" link at the right end of the header row (DESIGN 4). */
+.ga-ngos__all-link {
+  display: none;
+  align-items: center;
+  gap: var(--space-1);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.ga-ngos__all-link:hover,
+.ga-ngos__all-link:focus-visible {
+  text-decoration: underline;
+}
+
+/* Tablet and mobile: the outline pill centred below the cards (DESIGN 4). */
+.ga-ngos__all-btn {
+  margin-top: var(--space-6);
+  text-align: center;
+}
+
+.ga-ngos__grid {
+  align-items: stretch;
+}
+
+@media (min-width: 768px) {
+  .ga-ngos__head {
+    text-align: left;
+  }
+}
+
+@media (min-width: 992px) {
+  .ga-ngos__head {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-6);
+  }
+
+  .ga-ngos__all-link {
+    display: inline-flex;
+  }
+
+  .ga-ngos__all-btn {
+    display: none;
+  }
+}
+
+/* ---------- Our Programmes (DESIGN 4) ---------- */
+
+.ga-programmes {
+  padding-block: var(--section-py);
+  background-color: var(--color-bg);
+}
+
+.ga-programmes__head {
+  text-align: center;
+}
+
+.ga-programmes__badge {
+  display: inline-block;
+  margin: 0 0 var(--space-3);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  color: var(--color-primary-dark);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-programmes__title {
+  margin: 0 0 var(--space-3);
+  color: var(--color-heading);
+}
+
+/* DESIGN 4 asks for a two-line measure of about 620px; expressed as a share of the container token. */
+.ga-programmes__lead {
+  margin: 0 auto;
+  max-width: calc(var(--container-max) * 0.52);
+  font-size: var(--fs-md);
+  color: var(--color-text-muted);
+}
+
+/* A medium approved gap before the chips (DESIGN 4). */
+.ga-programmes__filters {
+  margin-top: var(--space-5);
+}
+
+/* One centred chip row on wide screens and a single scrollable row on mobile; never wrapped. */
+.ga-programmes__chips {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0 0 var(--space-1);
+  overflow-x: auto;
+  list-style: none;
+}
+
+.ga-programmes__chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--size-touch);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+  color: var(--color-text-muted);
+  background-color: var(--color-surface);
+  text-decoration: none;
+}
+
+.ga-programmes__chip:hover,
+.ga-programmes__chip:focus-visible {
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+/* The chip that produced the current tiles is filled; the text still carries the state (DESIGN 4). */
+.ga-programmes__chip.is-current {
+  border-color: var(--color-primary);
+  color: var(--color-on-dark);
+  background-color: var(--color-primary);
+}
+
+/* A large approved gap from the chips to the tiles (DESIGN 4). */
+.ga-programmes__grid {
+  margin-top: var(--space-7);
+}
+
+.ga-programmes__empty {
+  margin: var(--space-7) 0 0;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.ga-programmes__more {
+  margin-top: var(--space-6);
+  text-align: center;
+}
+
+@media (min-width: 768px) {
+  .ga-programmes__chips {
+    justify-content: center;
+  }
+}
+
+/* ---------- Testimonials (DESIGN 4) ---------- */
+
+.ga-testimonials {
+  padding-block: var(--section-py);
+  background-color: var(--color-bg);
+}
+
+/* Tablet and mobile stack the intro above the carousel; desktop puts them side by side. */
+.ga-testimonials__grid {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.ga-testimonials__eyebrow {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+  color: var(--color-primary);
+}
+
+.ga-testimonials__title {
+  margin: 0;
+  color: var(--color-heading);
+}
+
+/* Lets the flex track shrink inside the grid column instead of widening the page. */
+.ga-testimonials__carousel {
+  min-width: 0;
+}
+
+/* Native horizontal scrolling with one-card snapping (DESIGN 4); no carousel library. The focus ring
+   appears only once site.js makes the region focusable, which happens only while it can scroll. */
+/* No padding here: a scroll container's padding becomes part of its scroll origin, so the track
+   would start at scrollLeft 4 instead of 0 and Previous would not be disabled at the first card. */
+.ga-testimonials__track {
+  display: flex;
+  gap: var(--space-5);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+}
+
+.ga-testimonials__slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+/* The card is not clickable and has no hover movement (DESIGN 4); it only fills its slide. */
+.ga-testimonials__slide .ga-testimonial {
+  height: 100%;
+}
+
+.ga-testimonials__controls {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+/* The controls exist only once JavaScript has measured the carousel, and only while it can scroll. */
+.ga-testimonials.is-enhanced.is-scrollable .ga-testimonials__controls {
+  display: flex;
+}
+
+.ga-testimonials__nav {
+  display: grid;
+  place-items: center;
+  width: var(--size-touch);
+  height: var(--size-touch);
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  color: var(--color-primary);
+  background-color: var(--color-surface);
+  transition: color var(--transition-base), border-color var(--transition-base);
+}
+
+.ga-testimonials__nav:hover:not([aria-disabled="true"]),
+.ga-testimonials__nav:focus-visible {
+  border-color: var(--color-primary);
+}
+
+/* site.js marks the ends with aria-disabled (DESIGN 4 allows either) so keyboard focus stays put. */
+.ga-testimonials__nav:disabled,
+.ga-testimonials__nav[aria-disabled="true"] {
+  opacity: 0.55;
+  color: var(--color-text-muted);
+  cursor: default;
+}
+
+.ga-testimonials__status {
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  color: var(--color-text-muted);
+}
+
+/* Tablet: the intro sits above the carousel, the controls below it at its left edge. */
+@media (min-width: 768px) {
+  .ga-testimonials__controls {
+    justify-content: flex-start;
+  }
+
+  .ga-testimonials__status {
+    display: none;
+  }
+}
+
+/* DESIGN 4 asks for two cards per view on the wider tablets; 880px is the midpoint of the approved
+   768px to 991px band (the design names no breakpoint inside it, so this value is recorded in TASKS
+   Section 4 as a pending owner confirmation). */
+@media (min-width: 880px) {
+  .ga-testimonials__slide {
+    flex-basis: calc((100% - var(--space-5)) / 2);
+  }
+}
+
+/* Desktop: the intro takes about a third and the carousel the rest, with two cards per view. */
+@media (min-width: 992px) {
+  .ga-testimonials__grid {
+    grid-template-columns: 5fr 7fr;
+    align-items: center;
+    gap: var(--space-7);
+  }
+}
+
+/* DESIGN 4: a programmatic move is instant under reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  .ga-testimonials__track {
+    scroll-behavior: auto;
+  }
+}
+
+/* ---------- Gallery masonry (DESIGN 4) ---------- */
+
+.ga-gallery {
+  padding-block: var(--section-py);
+  background-color: var(--color-surface);
+}
+
+.ga-gallery__head {
+  margin-bottom: var(--space-6);
+  text-align: center;
+}
+
+.ga-gallery__eyebrow {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+  color: var(--color-primary);
+}
+
+.ga-gallery__title {
+  margin: 0;
+  font-size: var(--fs-h2);
+  color: var(--color-heading);
+}
+
+/* CSS multi-column masonry, so photos keep their own aspect ratios and a tile never splits (DESIGN 4). */
+.ga-gallery__grid {
+  columns: 2;
+  column-gap: var(--space-4);
+}
+
+.ga-gallery__tile {
+  display: block;
+  margin: 0 0 var(--space-4);
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  break-inside: avoid;
+}
+
+.ga-gallery__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: transform var(--transition-base);
+}
+
+.ga-gallery__tile:hover .ga-gallery__img,
+.ga-gallery__tile:focus-visible .ga-gallery__img {
+  transform: scale(1.03);
+}
+
+.ga-gallery__empty {
+  margin: 0;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.ga-gallery__more {
+  margin-top: var(--space-7);
+  text-align: center;
+}
+
+@media (min-width: 768px) {
+  .ga-gallery__grid {
+    columns: 3;
+  }
+}
+
+@media (min-width: 992px) {
+  .ga-gallery__grid {
+    columns: 4;
+  }
+}
+
+/* ---------- Corporate Partners marquee (DESIGN 4) ---------- */
+
+.ga-partners {
+  padding-block: var(--section-py);
+  background-color: var(--color-bg);
+}
+
+.ga-partners__head {
+  margin-bottom: var(--space-6);
+  text-align: center;
+}
+
+.ga-partners__eyebrow {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+  color: var(--color-primary);
+}
+
+.ga-partners__title {
+  margin: 0;
+  font-size: var(--fs-h2);
+  color: var(--color-heading);
+}
+
+.ga-partners__viewport {
+  overflow: hidden;
+}
+
+/* Fewer than six logos, no JavaScript, or reduced motion: a centred wrapping static row (DESIGN 4). */
+.ga-partners__track {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-5);
+}
+
+.ga-partners__set {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ga-partners__duplicate {
+  display: none;
+}
+
+.ga-partners__tile {
+  display: grid;
+  place-items: center;
+  width: calc(var(--space-7) * 4);
+  height: calc(var(--space-7) * 5 / 3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+}
+
+.ga-partners__logo {
+  max-width: 100%;
+  width: auto;
+  height: var(--size-logo-h);
+  object-fit: contain;
+}
+
+.ga-partners__controls {
+  display: none;
+  justify-content: center;
+  margin-top: var(--space-5);
+}
+
+.ga-partners__pause {
+  display: grid;
+  place-items: center;
+  width: var(--size-touch);
+  height: var(--size-touch);
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  color: var(--color-primary);
+  background-color: var(--color-surface);
+}
+
+.ga-partners__pause:hover,
+.ga-partners__pause:focus-visible {
+  border-color: var(--color-primary);
+}
+
+.ga-partners__icon--play {
+  display: none;
+}
+
+.ga-partners__pause[aria-pressed="true"] .ga-partners__icon--pause {
+  display: none;
+}
+
+.ga-partners__pause[aria-pressed="true"] .ga-partners__icon--play {
+  display: block;
+}
+
+/* site.js adds is-marquee only when motion is allowed, so the static row is the no-JavaScript state. */
+.ga-partners.is-marquee .ga-partners__track {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  width: max-content;
+  gap: 0;
+  animation: ga-partners-scroll var(--marquee-duration) linear infinite;
+}
+
+/* The padding is the gap between the two sets, so -50% is exactly one full set and the loop is seamless. */
+.ga-partners.is-marquee .ga-partners__set {
+  flex-wrap: nowrap;
+  padding-right: var(--space-5);
+}
+
+.ga-partners.is-marquee .ga-partners__duplicate {
+  display: flex;
+}
+
+.ga-partners.is-marquee .ga-partners__viewport {
+  mask-image: linear-gradient(to right, transparent 0, var(--color-text) 6%, var(--color-text) 94%, transparent 100%);
+}
+
+.ga-partners.is-marquee .ga-partners__controls {
+  display: flex;
+}
+
+.ga-partners.is-marquee .ga-partners__viewport:hover .ga-partners__track,
+.ga-partners.is-marquee .ga-partners__viewport.is-paused .ga-partners__track {
+  animation-play-state: paused;
+}
+
+@keyframes ga-partners-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .ga-partners__tile {
+    width: calc(var(--space-7) * 3);
+    height: var(--space-7);
+    padding: var(--space-2);
+  }
+
+  .ga-partners__logo {
+    height: calc(var(--size-logo-h) * 2 / 3);
+  }
+}
+
+/* DESIGN 4: no scaling and no marquee under reduced motion, with no duplicate set and no control. */
+@media (prefers-reduced-motion: reduce) {
+  .ga-gallery__img {
+    transition: none;
+  }
+
+  .ga-gallery__tile:hover .ga-gallery__img,
+  .ga-gallery__tile:focus-visible .ga-gallery__img {
+    transform: none;
+  }
+
+  .ga-partners.is-marquee .ga-partners__track {
+    flex-wrap: wrap;
+    justify-content: center;
+    width: auto;
+    animation: none;
+  }
+
+  .ga-partners.is-marquee .ga-partners__set {
+    flex-wrap: wrap;
+    padding-right: 0;
+  }
+
+  .ga-partners.is-marquee .ga-partners__duplicate,
+  .ga-partners.is-marquee .ga-partners__controls {
+    display: none;
+  }
+}

@@ -327,7 +327,10 @@ public sealed class HomeService : IHomeService
         return rows
             .Where(row => ImageExists(row.ImagePath))
             .Take(GalleryPhotoCount)
-            .Select(row => new HomeGalleryPhoto(row.Id, row.ImagePath, row.Title.Trim()))
+            .Select(row => new HomeGalleryPhoto(
+                row.Id,
+                row.ImagePath,
+                string.IsNullOrWhiteSpace(row.Title) ? "Photo from a Give-AID programme" : row.Title.Trim()))
             .ToList();
     }
 

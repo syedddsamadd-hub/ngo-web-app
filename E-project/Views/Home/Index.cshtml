@@ -1,8 +1,10 @@
 @model E_project.ViewModels.Home.HomeViewModel
 @*
     Home page (DESIGN 3 and 4). P6-02 built the Hero (mosaic) and the Welcome / About introduction with its
-    two server-computed progress bars; P6-03 adds Featured Causes and the What We Do mission pillars. The
-    remaining sections arrive with P6-04 to P6-07.
+    two server-computed progress bars; P6-03 added Featured Causes and the What We Do mission pillars;
+    P6-04 adds the Partner NGOs cards and Our Programmes tiles with their server-side category chips;
+    P6-05 added the Testimonials carousel and P6-06 adds the Gallery masonry and the corporate partner
+    logo marquee. The Closing CTA arrives with P6-07.
 
     Featured Causes reuses the shared Cause Card and its three/two/one grid; the eyebrow and heading copy
     are the approved DESIGN 4 lines, and the section keeps its header with the approved message when no
@@ -14,8 +16,25 @@
     The mosaic photos are decorative (the section carries no essential text), so they use empty alt text and
     the mosaic is hidden from assistive technology; the section headings carry the meaning.
 
+    Partner NGOs reuses the shared NGO Card and hides itself when no active NGO exists. Our Programmes
+    reuses the shared Programme tile on the four/three/two grid; its chips are links whose URLs the
+    controller built from routing, so the category filter runs on the server over the whole catalogue
+    (ARCHITECTURE 22.3) and every chip keeps a working destination. The section keeps its header, chips,
+    and "View all programmes" action when a filter returns nothing, and shows the approved message.
+
+    The Testimonials carousel is native CSS scroll-snap: without JavaScript it still scrolls and swipes,
+    and site.js only adds the Previous/Next controls, their one-card stride, the disabled end states, and
+    the mobile "1 / N" indicator. There is no autoplay and no looping, and the section never renders when
+    the Admin has published nothing (DESIGN 4).
+
+    The Gallery is a CSS multi-column masonry (no library): every tile is one link to the Gallery page,
+    photos keep their own aspect ratio, and a missing image file is filtered out by HomeService before it
+    reaches this view. The corporate partner marquee is CSS animation only and site.js just adds the
+    class that starts it and the Pause/Play control; with fewer than six logos, or under reduced motion,
+    the logos stay a static wrapping row with no duplicate set and no control (DESIGN 4).
+
     Every percentage is computed by HomeService and passed through the Home ViewModel (DESIGN 4); nothing is
-    calculated here and no JavaScript is involved.
+    calculated here and the only JavaScript is the progressive enhancement above.
 *@
 @{
     ViewData["Title"] = "Home";
@@ -273,3 +292,250 @@
 
     </div>
 </section>
+
+@if (Model.HasPartnerNgos)
+{
+    <section class="ga-ngos" aria-labelledby="ga-ngos-title">
+        <div class="ga-container">
+
+            <div class="ga-ngos__head">
+                <div class="ga-ngos__intro">
+                    <p class="ga-ngos__eyebrow">Our partner NGOs</p>
+                    <h2 class="ga-ngos__title" id="ga-ngos-title">Organisations doing the work</h2>
+                    <p class="ga-ngos__subtitle">Welfare organisations working with Give-AID.</p>
+                </div>
+
+                @* Desktop: the listing action is the link at the right end of the header row (DESIGN 4). *@
+                <a class="ga-ngos__all-link" href="@Model.NgosUrl">
+                    <span>View all NGOs</span>
+                    <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M7 6l6 6-6 6" />
+                        <path d="M13 6l6 6-6 6" />
+                    </svg>
+                </a>
+            </div>
+
+            <div class="ga-card-grid ga-ngos__grid">
+                @foreach (var ngo in Model.PartnerNgos)
+                {
+                    <partial name="_NgoCard" model="ngo" />
+                }
+            </div>
+
+            @* Tablet and mobile: the same action as an outline pill button centred below the cards. *@
+            <div class="ga-ngos__all-btn">
+                <a class="ga-btn ga-btn--outline ga-btn--pill" href="@Model.NgosUrl">
+                    <span>View all NGOs</span>
+                    <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M7 6l6 6-6 6" />
+                        <path d="M13 6l6 6-6 6" />
+                    </svg>
+                </a>
+            </div>
+
+        </div>
+    </section>
+}
+
+<section class="ga-programmes" aria-labelledby="ga-programmes-title">
+    <div class="ga-container">
+
+        <div class="ga-programmes__head">
+            <p class="ga-programmes__badge">Our initiatives</p>
+            <h2 class="ga-programmes__title" id="ga-programmes-title">Our Programmes</h2>
+            <p class="ga-programmes__lead">Welfare drives, camps and training programmes run by our partner NGOs. Join an upcoming one or see what we have already achieved.</p>
+        </div>
+
+        @* The chips are server-side links: ARCHITECTURE 22.3 filters the complete catalogue before the
+           section takes its eight tiles, so each chip carries the URL the controller built. *@
+        @if (Model.HasProgrammeCategories)
+        {
+            <div class="ga-programmes__filters">
+                <ul class="ga-programmes__chips" aria-label="Programme categories">
+                    @foreach (var chip in Model.ProgrammeFilters)
+                    {
+                        <li>
+                            <a class="ga-programmes__chip@(chip.IsSelected ? " is-current" : string.Empty)"
+                               href="@chip.Url"
+                               aria-current="@(chip.IsSelected ? "page" : null)">@chip.Label</a>
+                        </li>
+                    }
+                </ul>
+            </div>
+        }
+
+        @if (Model.HasProgrammes)
+        {
+            <div class="ga-card-grid ga-card-grid--4 ga-programmes__grid">
+                @foreach (var programme in Model.Programmes)
+                {
+                    <partial name="_ProgramTile" model="programme" />
+                }
+            </div>
+        }
+        else
+        {
+            <p class="ga-programmes__empty">No programmes in this category yet.</p>
+        }
+
+        <div class="ga-programmes__more">
+            <a class="ga-btn ga-btn--outline ga-btn--pill" href="@Model.ProgrammesUrl">
+                <span>View all programmes</span>
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M7 6l6 6-6 6" />
+                    <path d="M13 6l6 6-6 6" />
+                </svg>
+            </a>
+        </div>
+
+    </div>
+</section>
+
+@if (Model.HasTestimonials)
+{
+    <section class="ga-testimonials" aria-labelledby="ga-testimonials-title" data-ga-testimonials>
+        <div class="ga-container ga-testimonials__grid">
+
+            <div class="ga-testimonials__intro">
+                <p class="ga-testimonials__eyebrow">Our testimonials</p>
+                <h2 class="ga-testimonials__title" id="ga-testimonials-title">Don't believe us? See what people say</h2>
+            </div>
+
+            <div class="ga-testimonials__carousel">
+                @* The track is a labelled scroll region; site.js makes it focusable only while it can scroll. *@
+                <div class="ga-testimonials__track"
+                     role="group"
+                     aria-label="Testimonials"
+                     data-ga-testimonials-track>
+                    @foreach (var testimonial in Model.Testimonials)
+                    {
+                        <div class="ga-testimonials__slide" data-ga-testimonials-slide>
+                            <partial name="_TestimonialCard" model="testimonial" />
+                        </div>
+                    }
+                </div>
+
+                @* Previous then Next (DESIGN 4). The controls are hidden without JavaScript and whenever
+                   every card already fits; the mobile indicator sits between them. *@
+                <div class="ga-testimonials__controls">
+                    <button type="button" class="ga-testimonials__nav"
+                            data-ga-testimonials-prev
+                            aria-label="Previous testimonial"
+                            disabled aria-disabled="true">
+                        <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 6l-6 6 6 6" />
+                        </svg>
+                    </button>
+
+                    <span class="ga-testimonials__status" data-ga-testimonials-status>1 / @Model.Testimonials.Count</span>
+
+                    <button type="button" class="ga-testimonials__nav"
+                            data-ga-testimonials-next
+                            aria-label="Next testimonial"
+                            disabled aria-disabled="true">
+                        <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M10 6l6 6-6 6" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </section>
+}
+
+<section class="ga-gallery" aria-labelledby="ga-gallery-title">
+    <div class="ga-container">
+
+        <header class="ga-gallery__head">
+            <p class="ga-gallery__eyebrow">Our gallery</p>
+            <h2 class="ga-gallery__title" id="ga-gallery-title">Moments from the field</h2>
+        </header>
+
+        @if (Model.HasGalleryPhotos)
+        {
+            @* CSS multi-column masonry: the DOM fills column by column, which DESIGN 4 accepts. *@
+            <div class="ga-gallery__grid">
+                @foreach (var photo in Model.GalleryPhotos)
+                {
+                    <a class="ga-gallery__tile" href="@photo.Url">
+                        <img class="ga-gallery__img" src="@photo.ImageUrl" alt="@photo.Alt" loading="lazy" />
+                    </a>
+                }
+            </div>
+        }
+        else
+        {
+            <p class="ga-gallery__empty">No photos yet. Please check back soon.</p>
+        }
+
+        <div class="ga-gallery__more">
+            <a class="ga-btn ga-btn--outline ga-btn--lg ga-btn--pill" href="@Model.GalleryUrl">
+                <span>View gallery</span>
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M7 6l6 6-6 6" />
+                    <path d="M13 6l6 6-6 6" />
+                </svg>
+            </a>
+        </div>
+
+    </div>
+</section>
+
+@if (Model.HasPartnerLogos)
+{
+    <section class="ga-partners" aria-labelledby="ga-partners-title" data-ga-partners>
+        <div class="ga-container">
+
+            <header class="ga-partners__head">
+                <p class="ga-partners__eyebrow">Our partners</p>
+                <h2 class="ga-partners__title" id="ga-partners-title">Companies that support our mission</h2>
+            </header>
+
+            <div class="ga-partners__viewport">
+                <div class="ga-partners__track">
+                    <ul class="ga-partners__set">
+                        @foreach (var partner in Model.PartnerLogos)
+                        {
+                            <li class="ga-partners__tile">
+                                <img class="ga-partners__logo" src="@partner.LogoUrl" alt="@partner.Name" loading="lazy" />
+                            </li>
+                        }
+                    </ul>
+
+                    @* The second set makes the loop seamless; it is only shown while the marquee runs. *@
+                    @if (Model.HasMarqueePartnerLogos)
+                    {
+                        <ul class="ga-partners__set ga-partners__duplicate" aria-hidden="true">
+                            @foreach (var partner in Model.PartnerLogos)
+                            {
+                                <li class="ga-partners__tile">
+                                    <img class="ga-partners__logo" src="@partner.LogoUrl" alt="" loading="lazy" />
+                                </li>
+                            }
+                        </ul>
+                    }
+                </div>
+            </div>
+
+            @if (Model.HasMarqueePartnerLogos)
+            {
+                <div class="ga-partners__controls">
+                    <button type="button" class="ga-partners__pause"
+                            data-ga-partners-toggle
+                            aria-label="Pause partner logos"
+                            aria-pressed="false">
+                        <svg class="ga-partners__icon ga-partners__icon--pause" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                            <rect x="7" y="5" width="3.5" height="14" rx="1" />
+                            <rect x="13.5" y="5" width="3.5" height="14" rx="1" />
+                        </svg>
+                        <svg class="ga-partners__icon ga-partners__icon--play" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                            <path d="M8 5l11 7-11 7z" />
+                        </svg>
+                    </button>
+                </div>
+            }
+
+        </div>
+    </section>
+}

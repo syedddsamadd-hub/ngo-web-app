@@ -67,6 +67,14 @@
   min-width: 0;
 }
 
+/* DESIGN 4 keeps both lines to one line each, whatever the Admin enters. */
+.ga-testimonial__name,
+.ga-testimonial__role {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
 .ga-testimonial__name {
   font-size: var(--fs-body);
   font-weight: var(--fw-semibold);

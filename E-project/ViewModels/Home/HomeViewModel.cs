@@ -7,9 +7,9 @@ namespace E_project.ViewModels.Home;
 /// per section from <c>IHomeService</c>, and the sections themselves are built by P6-02 to P6-07.
 /// <para>
 /// Each section's approved empty state is decided by its <c>Has…</c> flag, which is derived from the data:
-/// Featured Causes and Gallery keep their header and show a message, while Partner NGOs, Programmes and
-/// Testimonials hide the whole section (DESIGN Section 4). The Welcome progress bars are always shown and
-/// never hidden because of empty data.
+/// Featured Causes, Our Programmes, and Gallery keep their header and show their approved message, while
+/// Partner NGOs and Testimonials hide the whole section (DESIGN Section 4). The Welcome progress bars are
+/// always shown and never hidden because of empty data.
 /// </para>
 /// </summary>
 public sealed class HomeViewModel
@@ -71,6 +71,15 @@ public sealed class HomeViewModel
     /// </summary>
     public string? MissionBackgroundImageUrl { get; init; }
 
+    /// <summary>The NGO listing, the Partner NGOs section's "View all NGOs" destination (DESIGN 4).</summary>
+    public required string NgosUrl { get; init; }
+
+    /// <summary>The Programmes listing, the Our Programmes section's "View all programmes" destination.</summary>
+    public required string ProgrammesUrl { get; init; }
+
+    /// <summary>The Gallery page, the destination of every photo and the "View gallery" button (DESIGN 4).</summary>
+    public required string GalleryUrl { get; init; }
+
     /// <summary>The "Funding goal reached" percentage, computed by the service (DESIGN 4).</summary>
     public required int FundingGoalReachedPercent { get; init; }
 
@@ -83,7 +92,10 @@ public sealed class HomeViewModel
     /// <summary>The Partner NGOs section is hidden when no active NGO exists (DESIGN 4).</summary>
     public bool HasPartnerNgos => PartnerNgos.Count > 0;
 
-    /// <summary>The empty programme state is the approved "No programmes in this category yet." (DESIGN 4).</summary>
+    /// <summary>
+    /// False when no programme matches the current filter, which shows the approved empty message
+    /// "No programmes in this category yet." while the section keeps its header, chips, and action (DESIGN 4).
+    /// </summary>
     public bool HasProgrammes => Programmes.Count > 0;
 
     /// <summary>The whole Testimonials section is hidden when nothing is published (DESIGN 4).</summary>
@@ -94,6 +106,9 @@ public sealed class HomeViewModel
 
     /// <summary>The whole corporate Partners section is hidden when no partner has a usable logo (DESIGN 4).</summary>
     public bool HasPartnerLogos => PartnerLogos.Count > 0;
+
+    /// <summary>Six or more logos scroll; fewer than six show the approved static, wrapping row (DESIGN 4).</summary>
+    public bool HasMarqueePartnerLogos => PartnerLogos.Count >= 6;
 
     /// <summary>True when at least one real category chip exists beside "All".</summary>
     public bool HasProgrammeCategories => ProgrammeFilters.Count > 1;
