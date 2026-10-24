@@ -1,0 +1,461 @@
+/* Home Hero and Welcome (DESIGN 4). Token values only; the buttons, the container, and the shared progress
+   bar come from site.css. Literals are limited to the allowed ones: 0, 1px borders, aspect-ratio values,
+   percentages, and media-query breakpoints. A missing owner photo is a --color-primary-soft placeholder
+   that keeps the tile's or photo's box (DESIGN 4), so nothing shifts when the files are added later. */
+
+/* ---------- Hero (mosaic) ---------- */
+
+.ga-hero {
+  padding-block: var(--section-py);
+  background-color: var(--color-bg);
+}
+
+.ga-hero__grid {
+  display: grid;
+  gap: var(--space-7);
+  align-items: center;
+}
+
+.ga-hero__badge {
+  display: inline-block;
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  color: var(--color-primary-dark);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-hero__title {
+  margin: var(--space-4) 0 var(--space-4);
+  font-family: var(--font-heading);
+  font-size: var(--fs-h1);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-tight);
+  color: var(--color-heading);
+}
+
+/* DESIGN 4 asks for a measure of about 480px; expressed as a share of the container token. */
+.ga-hero__lead {
+  margin: 0 0 var(--space-6);
+  max-width: calc(var(--container-max) * 0.42);
+  font-size: var(--fs-md);
+  color: var(--color-text-muted);
+}
+
+.ga-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.ga-hero__mosaic {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.ga-hero__col {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+}
+
+.ga-hero__tile {
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-hero__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ga-hero__placeholder {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-color: var(--color-primary-soft);
+}
+
+/* Mobile: the same staggered mosaic with smaller heights (DESIGN 4). */
+.ga-hero__tile--tall-a,
+.ga-hero__tile--tall-b {
+  aspect-ratio: 1 / 1;
+}
+
+.ga-hero__tile--short-a,
+.ga-hero__tile--short-b {
+  aspect-ratio: 4 / 3;
+}
+
+@media (max-width: 767.98px) {
+  /* DESIGN 4: both Hero buttons stack full width, Donate Now first. */
+  .ga-hero__actions {
+    flex-direction: column;
+  }
+
+  .ga-hero__actions .ga-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* Tablet: one column, with the mosaic below at a smaller height than the desktop mosaic. */
+@media (min-width: 768px) {
+  .ga-hero__mosaic,
+  .ga-hero__col {
+    gap: var(--space-4);
+  }
+
+  .ga-hero__tile--tall-a,
+  .ga-hero__tile--tall-b {
+    aspect-ratio: 16 / 9;
+  }
+
+  .ga-hero__tile--short-a,
+  .ga-hero__tile--short-b {
+    aspect-ratio: 21 / 9;
+  }
+}
+
+/* Desktop: two equal columns and the staggered mosaic whose two column heights match (DESIGN 4). */
+@media (min-width: 992px) {
+  .ga-hero__grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .ga-hero__tile--tall-a {
+    aspect-ratio: 6 / 7;
+  }
+
+  .ga-hero__tile--short-a {
+    aspect-ratio: 13 / 9;
+  }
+
+  .ga-hero__tile--short-b {
+    aspect-ratio: 13 / 10;
+  }
+
+  .ga-hero__tile--tall-b {
+    aspect-ratio: 13 / 14;
+  }
+
+  .ga-hero__col--offset {
+    margin-top: var(--space-7);
+  }
+}
+
+/* ---------- Section header (Featured Causes, What We Do) ---------- */
+
+.ga-section-head {
+  margin-bottom: var(--space-6);
+  text-align: center;
+}
+
+.ga-section-head__eyebrow {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  color: var(--color-primary);
+}
+
+.ga-section-head__title {
+  margin: 0;
+  font-size: var(--fs-h2);
+}
+
+/* The dark band uses the on-dark palette (DESIGN 4, What We Do). */
+.ga-section-head--on-dark .ga-section-head__eyebrow {
+  color: var(--color-primary-on-dark);
+}
+
+.ga-section-head--on-dark .ga-section-head__title {
+  color: var(--color-on-dark);
+}
+
+/* ---------- Featured Causes ---------- */
+
+.ga-featured {
+  padding-block: var(--section-py);
+  background-color: var(--color-bg);
+}
+
+/* The shared card grid is already three/two/one columns with equal gaps, and the Cause Card
+   composition keeps the amounts and Donate action aligned at the bottom of every card. */
+.ga-featured__grid {
+  align-items: stretch;
+}
+
+.ga-featured__more {
+  margin-top: var(--space-6);
+  text-align: center;
+}
+
+.ga-featured__empty {
+  margin: 0;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+/* ---------- What We Do / Mission pillars ---------- */
+
+.ga-mission {
+  position: relative;
+  overflow: hidden;
+  padding-block: var(--section-py);
+  background-color: var(--color-surface-dark);
+}
+
+/* An owner photo sits behind the shared overlay as subtle texture; when the file is missing this
+   element is not rendered and the dark surface is the approved fallback (DESIGN 4). */
+.ga-mission__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ga-mission__overlay {
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-overlay);
+}
+
+.ga-mission__inner {
+  position: relative;
+  z-index: 1;
+}
+
+/* A large approved gap from the header to the pillars (DESIGN 4). */
+.ga-mission__head {
+  margin-bottom: var(--space-8);
+}
+
+.ga-mission__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+/* Equal-height pillars with the link pushed to the bottom (DESIGN 4). */
+.ga-mission__pillar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-block: var(--space-5);
+  text-align: center;
+}
+
+.ga-mission__pillar + .ga-mission__pillar {
+  border-top: 1px solid var(--color-border-on-dark);
+}
+
+.ga-mission__icon {
+  display: inline-flex;
+  margin-bottom: var(--space-3);
+  color: var(--color-primary-on-dark);
+}
+
+.ga-mission__title {
+  margin: 0 0 var(--space-2);
+  color: var(--color-on-dark);
+}
+
+.ga-mission__text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  margin: 0 0 var(--space-5);
+  max-width: calc(var(--container-max) * 0.25);
+  color: var(--color-on-dark-muted);
+}
+
+.ga-mission__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: auto;
+  font-weight: var(--fw-medium);
+  color: var(--color-primary-on-dark);
+  text-decoration: none;
+}
+
+.ga-mission__link:hover,
+.ga-mission__link:focus-visible {
+  color: var(--color-on-dark);
+  text-decoration: underline;
+}
+
+/* Focus on the dark band uses the light focus colour (DESIGN 4). */
+.ga-mission :focus-visible {
+  outline-color: var(--color-focus-on-dark);
+}
+
+/* Tablet keeps the three columns with compact padding; the vertical dividers sit between the
+   pillars and match the pillar content height, never the section height (DESIGN 4). */
+@media (min-width: 768px) {
+  .ga-mission__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .ga-mission__pillar {
+    padding: 0 var(--space-5);
+  }
+
+  .ga-mission__pillar + .ga-mission__pillar {
+    border-top: 0;
+    border-left: 1px solid var(--color-border-on-dark);
+  }
+}
+
+/* ---------- Welcome (About introduction) ---------- */
+
+.ga-welcome {
+  padding-block: var(--section-py);
+  background-color: var(--color-bg);
+}
+
+.ga-welcome__grid {
+  display: grid;
+  gap: var(--space-7);
+  align-items: center;
+}
+
+/* The collage keeps the design's overlap: a primary frame behind the portrait photo's top-left corner and
+   a landscape photo over its bottom-left corner, both extending past the photo. The padding is the part
+   that shows beyond the main photo, so nothing leaves the page. */
+.ga-welcome__collage {
+  --ga-collage-gutter: var(--space-3);
+  position: relative;
+  width: 100%;
+  max-width: calc(var(--container-max) * 0.45);
+  margin-inline: auto;
+  padding: var(--ga-collage-gutter) 0 var(--space-3) var(--ga-collage-gutter);
+}
+
+.ga-welcome__frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  /* DESIGN 4: about 70% of the main photo, which is the collage width minus its gutter. */
+  width: calc((100% - var(--ga-collage-gutter)) * 0.7);
+  aspect-ratio: 1 / 1;
+  background-color: var(--color-primary);
+}
+
+.ga-welcome__main,
+.ga-welcome__main--empty {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  margin-left: auto;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius-md);
+}
+
+.ga-welcome__main {
+  object-fit: cover;
+}
+
+.ga-welcome__main--empty {
+  background-color: var(--color-primary-soft);
+}
+
+.ga-welcome__secondary,
+.ga-welcome__secondary--empty {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  bottom: 0;
+  /* DESIGN 4: about 55% of the main photo. */
+  width: calc((100% - var(--ga-collage-gutter)) * 0.55);
+  aspect-ratio: 4 / 3;
+  border: var(--space-1) solid var(--color-surface);
+  border-radius: var(--radius-md);
+}
+
+.ga-welcome__secondary {
+  object-fit: cover;
+}
+
+.ga-welcome__secondary--empty {
+  background-color: var(--color-primary-soft);
+}
+
+.ga-welcome__eyebrow {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+  color: var(--color-primary);
+}
+
+.ga-welcome__title {
+  margin: 0 0 var(--space-4);
+  font-family: var(--font-heading);
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-tight);
+  color: var(--color-heading);
+}
+
+/* DESIGN 4 breaks the heading after "each other" on desktop only. */
+.ga-welcome__break {
+  display: none;
+}
+
+/* DESIGN 4 asks for a measure of about 60 to 65 characters; expressed as a share of the container token. */
+.ga-welcome__lead {
+  margin: 0 0 var(--space-5);
+  max-width: calc(var(--container-max) * 0.55);
+  font-size: var(--fs-body);
+  color: var(--color-text-muted);
+}
+
+.ga-welcome__bars {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.ga-welcome__bar {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.ga-welcome__bar-label {
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  color: var(--color-primary);
+}
+
+.ga-welcome__progress {
+  margin-top: var(--space-1);
+}
+
+.ga-welcome__cta {
+  margin-top: var(--space-6);
+}
+
+@media (min-width: 992px) {
+  .ga-welcome__grid {
+    grid-template-columns: 5fr 7fr;
+  }
+
+  .ga-welcome__collage {
+    --ga-collage-gutter: var(--space-5);
+    max-width: none;
+    margin-inline: 0;
+    padding: var(--space-5) 0 var(--space-3) var(--ga-collage-gutter);
+  }
+
+  .ga-welcome__break {
+    display: inline;
+  }
+}

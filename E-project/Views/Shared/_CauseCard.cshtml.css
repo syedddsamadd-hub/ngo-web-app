@@ -26,8 +26,9 @@
 }
 
 .ga-causecard__panel {
-  /* Surface panel overlapping the image upward, keeping the bottom action area aligned (DESIGN 4). */
-  position: relative;
+  /* Surface panel overlapping the image upward, keeping the bottom action area aligned (DESIGN 4). The
+     panel stays a declared flex item (z-index applies to flex items without positioning), so the stretched
+     link's overlay is positioned against the card and covers the photo too. */
   z-index: 1;
   display: flex;
   flex: 1;
@@ -47,6 +48,13 @@
 }
 
 .ga-causecard__title {
+  /* DESIGN 4: the title clamps to two lines with an ellipsis. The clamp sits on the heading so the
+     stretched link inside it still resolves against the card. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
   margin: 0 0 var(--space-2);
   font-size: var(--fs-lg);
   font-weight: var(--fw-semibold);

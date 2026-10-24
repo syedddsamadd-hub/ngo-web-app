@@ -1,8 +1,275 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@model E_project.ViewModels.Home.HomeViewModel
+@*
+    Home page (DESIGN 3 and 4). P6-02 built the Hero (mosaic) and the Welcome / About introduction with its
+    two server-computed progress bars; P6-03 adds Featured Causes and the What We Do mission pillars. The
+    remaining sections arrive with P6-04 to P6-07.
+
+    Featured Causes reuses the shared Cause Card and its three/two/one grid; the eyebrow and heading copy
+    are the approved DESIGN 4 lines, and the section keeps its header with the approved message when no
+    active cause exists. The What We Do band is a dark full-bleed section whose owner photo sits behind the
+    shared overlay; a missing file simply leaves the approved dark-surface fallback.
+
+    Both sections use the static owner artwork paths that HomeService checks: a file the owner has not added
+    yet renders the approved neutral placeholder tile, never a broken image and never a stock substitute.
+    The mosaic photos are decorative (the section carries no essential text), so they use empty alt text and
+    the mosaic is hidden from assistive technology; the section headings carry the meaning.
+
+    Every percentage is computed by HomeService and passed through the Home ViewModel (DESIGN 4); nothing is
+    calculated here and no JavaScript is involved.
+*@
+@{
+    ViewData["Title"] = "Home";
+
+    string? HeroPhoto(int index) => index < Model.HeroPhotos.Count ? Model.HeroPhotos[index] : null;
+
+    var bars = new[]
+    {
+        (
+            Id: "ga-welcome-funding-label",
+            Label: "Funding goal reached",
+            Percent: Model.FundingGoalReachedPercent,
+            TextAlternative: $"{Model.FundingGoalReachedPercent}% of the funding goal reached."
+        ),
+        (
+            Id: "ga-welcome-programmes-label",
+            Label: "Programmes completed",
+            Percent: Model.ProgrammesCompletedPercent,
+            TextAlternative: $"{Model.ProgrammesCompletedPercent}% of programmes completed."
+        )
+    };
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="ga-hero" aria-labelledby="ga-hero-title">
+    <div class="ga-container ga-hero__grid">
+
+        <div class="ga-hero__copy">
+            <p class="ga-hero__badge">Partner NGOs, one platform</p>
+            <h1 class="ga-hero__title" id="ga-hero-title">Give hope.<br />Change lives.</h1>
+            <p class="ga-hero__lead">Discover partner NGOs, choose a cause you care about and donate in a few simple steps.</p>
+
+            <div class="ga-hero__actions">
+                <a class="ga-btn ga-btn--donate ga-btn--lg ga-btn--pill" href="@Model.CausesUrl">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 20s-7-4.35-7-9a4 4 0 017-2.65A4 4 0 0119 11c0 4.65-7 9-7 9z" />
+                    </svg>
+                    <span>Donate Now</span>
+                </a>
+                <a class="ga-btn ga-btn--outline ga-btn--lg ga-btn--pill" href="@Model.AboutUrl">
+                    <span>Learn More</span>
+                    <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M7 6l6 6-6 6" />
+                        <path d="M13 6l6 6-6 6" />
+                    </svg>
+                </a>
+            </div>
+        </div>
+
+        <div class="ga-hero__mosaic" aria-hidden="true">
+            <div class="ga-hero__col">
+                <div class="ga-hero__tile ga-hero__tile--tall-a">
+                    @if (HeroPhoto(0) is { } tallA)
+                    {
+                        <img class="ga-hero__img" src="@tallA" alt="" width="600" height="700" />
+                    }
+                    else
+                    {
+                        <span class="ga-hero__placeholder"></span>
+                    }
+                </div>
+                <div class="ga-hero__tile ga-hero__tile--short-a">
+                    @if (HeroPhoto(1) is { } shortA)
+                    {
+                        <img class="ga-hero__img" src="@shortA" alt="" width="650" height="450" loading="lazy" />
+                    }
+                    else
+                    {
+                        <span class="ga-hero__placeholder"></span>
+                    }
+                </div>
+            </div>
+
+            <div class="ga-hero__col ga-hero__col--offset">
+                <div class="ga-hero__tile ga-hero__tile--short-b">
+                    @if (HeroPhoto(2) is { } shortB)
+                    {
+                        <img class="ga-hero__img" src="@shortB" alt="" width="650" height="500" loading="lazy" />
+                    }
+                    else
+                    {
+                        <span class="ga-hero__placeholder"></span>
+                    }
+                </div>
+                <div class="ga-hero__tile ga-hero__tile--tall-b">
+                    @if (HeroPhoto(3) is { } tallB)
+                    {
+                        <img class="ga-hero__img" src="@tallB" alt="" width="600" height="700" loading="lazy" />
+                    }
+                    else
+                    {
+                        <span class="ga-hero__placeholder"></span>
+                    }
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<section class="ga-welcome" aria-labelledby="ga-welcome-title">
+    <div class="ga-container ga-welcome__grid">
+
+        <div class="ga-welcome__collage">
+            <span class="ga-welcome__frame" aria-hidden="true"></span>
+
+            @if (Model.WelcomeMainImageUrl is { } mainImage)
+            {
+                <img class="ga-welcome__main" src="@mainImage" alt="" width="640" height="800" loading="lazy" />
+            }
+            else
+            {
+                <span class="ga-welcome__main ga-welcome__main--empty" aria-hidden="true"></span>
+            }
+
+            @if (Model.WelcomeSecondaryImageUrl is { } secondaryImage)
+            {
+                <img class="ga-welcome__secondary" src="@secondaryImage" alt="" width="480" height="360" loading="lazy" />
+            }
+            else
+            {
+                <span class="ga-welcome__secondary ga-welcome__secondary--empty" aria-hidden="true"></span>
+            }
+        </div>
+
+        <div class="ga-welcome__copy">
+            <p class="ga-welcome__eyebrow">Welcome to Give-AID</p>
+            <h2 class="ga-welcome__title" id="ga-welcome-title">
+                Helping each other<br class="ga-welcome__break" /> can make the world better
+            </h2>
+            <p class="ga-welcome__lead">Give-AID brings partner NGOs together on one platform. Choose a cause, see where your help goes and follow the programmes it supports.</p>
+
+            <div class="ga-welcome__bars">
+                @foreach (var bar in bars)
+                {
+                    <div class="ga-welcome__bar">
+                        <span class="ga-welcome__bar-label" id="@bar.Id">@bar.Label</span>
+
+                        <div class="ga-progress ga-progress--lg ga-welcome__progress"
+                             role="progressbar"
+                             aria-labelledby="@bar.Id"
+                             aria-valuemin="0"
+                             aria-valuemax="100"
+                             aria-valuenow="@bar.Percent">
+                            <progress class="ga-progress__bar" max="100" value="@bar.Percent" aria-hidden="true"></progress>
+
+                            @if (bar.Percent > 15)
+                            {
+                                <span class="ga-progress__value ga-progress__value--inside" aria-hidden="true">@(bar.Percent)%</span>
+                            }
+                            else
+                            {
+                                <span class="ga-progress__value ga-progress__value--outside" aria-hidden="true">@(bar.Percent)%</span>
+                            }
+                        </div>
+
+                        <p class="ga-visually-hidden">@bar.TextAlternative</p>
+                    </div>
+                }
+            </div>
+
+            <a class="ga-btn ga-btn--primary ga-btn--lg ga-btn--pill ga-welcome__cta" href="@Model.WhatWeDoUrl">
+                <span>Learn more</span>
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M7 6l6 6-6 6" />
+                    <path d="M13 6l6 6-6 6" />
+                </svg>
+            </a>
+        </div>
+
+    </div>
+</section>
+
+<section class="ga-featured" aria-labelledby="ga-featured-title">
+    <div class="ga-container">
+
+        <div class="ga-section-head">
+            <p class="ga-section-head__eyebrow">Help the people</p>
+            <h2 class="ga-section-head__title" id="ga-featured-title">Be the reason of someone's smile</h2>
+        </div>
+
+        @if (Model.HasFeaturedCauses)
+        {
+            <div class="ga-card-grid ga-featured__grid">
+                @foreach (var cause in Model.FeaturedCauses)
+                {
+                    <partial name="_CauseCard" model="cause" />
+                }
+            </div>
+
+            <div class="ga-featured__more">
+                <a class="ga-btn ga-btn--outline ga-btn--pill" href="@Model.CausesUrl">View all causes</a>
+            </div>
+        }
+        else
+        {
+            <p class="ga-featured__empty">No active causes right now. Please check back soon.</p>
+        }
+
+    </div>
+</section>
+
+<section class="ga-mission" aria-labelledby="ga-mission-title">
+    @if (Model.MissionBackgroundImageUrl is { } missionImage)
+    {
+        <img class="ga-mission__bg" src="@missionImage" alt="" aria-hidden="true" loading="lazy" />
+        <span class="ga-mission__overlay" aria-hidden="true"></span>
+    }
+
+    <div class="ga-container ga-mission__inner">
+
+        <div class="ga-section-head ga-section-head--on-dark ga-mission__head">
+            <p class="ga-section-head__eyebrow">What we do</p>
+            <h2 class="ga-section-head__title" id="ga-mission-title">A mission to make giving simple</h2>
+        </div>
+
+        <div class="ga-mission__grid">
+            @foreach (var pillar in Model.MissionPillars)
+            {
+                <div class="ga-mission__pillar">
+                    <span class="ga-mission__icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            @switch (pillar.IconKey)
+                            {
+                                case "heart":
+                                    <path d="M12 20s-7-4.35-7-9a4 4 0 017-2.65A4 4 0 0119 11c0 4.65-7 9-7 9z" />
+                                    <path d="M5 11h3l1.5-2.5L12 14l1.5-3H19" />
+                                    break;
+                                case "meal":
+                                    <path d="M4 12h16a8 8 0 01-16 0z" />
+                                    <path d="M9 9c0-1 1-1 1-2s-1-1-1-2" />
+                                    <path d="M14 9c0-1 1-1 1-2s-1-1-1-2" />
+                                    break;
+                                default:
+                                    <path d="M3 9l9-4 9 4-9 4-9-4z" />
+                                    <path d="M7 11v4c0 1.5 2.2 3 5 3s5-1.5 5-3v-4" />
+                                    <path d="M21 9v5" />
+                                    break;
+                            }
+                        </svg>
+                    </span>
+
+                    <h3 class="ga-mission__title">@pillar.Title</h3>
+                    <p class="ga-mission__text">@pillar.Description</p>
+
+                    <a class="ga-mission__link" href="@pillar.Url" aria-label="Learn more about @pillar.Title">
+                        <span>Learn more</span>
+                        <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M7 6l6 6-6 6" />
+                            <path d="M13 6l6 6-6 6" />
+                        </svg>
+                    </a>
+                </div>
+            }
+        </div>
+
+    </div>
+</section>

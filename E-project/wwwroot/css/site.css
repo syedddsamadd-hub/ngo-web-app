@@ -691,6 +691,26 @@ textarea.ga-control {
   text-align: right;
 }
 
+/* Large progress variant (DESIGN 4, Home Welcome): a taller pill bar with the border-coloured track and
+   the primary fill. It keeps the shared percentage label (inside the fill, or below-right when the fill is
+   too small to hold it) because CSP forbids the inline width a centred label would need. */
+.ga-progress--lg .ga-progress__bar {
+  height: var(--space-5);
+  background-color: var(--color-border);
+}
+
+.ga-progress--lg .ga-progress__bar::-webkit-progress-bar {
+  background-color: var(--color-border);
+}
+
+.ga-progress--lg .ga-progress__bar::-webkit-progress-value {
+  background-color: var(--color-primary);
+}
+
+.ga-progress--lg .ga-progress__bar::-moz-progress-bar {
+  background-color: var(--color-primary);
+}
+
 /* Centered message card, shared by the system pages and the newsletter pages (DESIGN 6.15). The
    measure follows the same token-only approach as the page header: half the container is about the
    approved 560px. */
