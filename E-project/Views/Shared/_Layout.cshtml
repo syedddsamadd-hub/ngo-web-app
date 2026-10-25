@@ -21,6 +21,9 @@
     <link rel="stylesheet" href="~/css/tokens.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/E-project.styles.css" asp-append-version="true" />
+
+    @* Adds the reveal class before the first paint; the file is tiny and the CSP allows only self scripts. *@
+    <script src="~/js/reveal.js" asp-append-version="true"></script>
 </head>
 <body>
     @* Layout order is fixed by DESIGN 2.1: skip link, _Navbar, <main id="main">, _Footer. *@

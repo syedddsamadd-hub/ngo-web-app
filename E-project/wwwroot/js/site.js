@@ -909,3 +909,174 @@
 
  
 
+=======
+// Home Testimonials carousel (DESIGN 4, TASKS P6-05). Native CSS scroll-snap does the scrolling and the
+// touch swipe, so the cards work without this block. The script only adds the Previous/Next controls,
+// their one-card stride, the disabled end states, the mobile "1 / N" indicator, and the focusable scroll
+// region while it can scroll. There is no autoplay, no looping, and no hover animation on the cards.
+(function () {
+    "use strict";
+
+    Array.prototype.forEach.call(document.querySelectorAll("[data-ga-testimonials]"), function (root) {
+        var track = root.querySelector("[data-ga-testimonials-track]");
+        var slides = Array.prototype.slice.call(root.querySelectorAll("[data-ga-testimonials-slide]"));
+        var previous = root.querySelector("[data-ga-testimonials-prev]");
+        var next = root.querySelector("[data-ga-testimonials-next]");
+        var status = root.querySelector("[data-ga-testimonials-status]");
+
+        if (!track || slides.length === 0 || !previous || !next) {
+            return;
+        }
+
+        var reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+        var frame = null;
+
+        // One card stride, taken from the distance between two slides so the gap is included. With a
+        // single slide the card's own width is the stride.
+        var stride = function () {
+            if (slides.length > 1) {
+                var step = slides[1].offsetLeft - slides[0].offsetLeft;
+
+                if (step > 0) {
+                    return step;
+                }
+            }
+
+            return slides[0].getBoundingClientRect().width;
+        };
+
+        var maxScroll = function () {
+            return Math.max(0, track.scrollWidth - track.clientWidth);
+        };
+
+        // aria-disabled rather than native disabled: a disabled button drops keyboard focus back to the
+        // body the moment Next reaches the last card, while aria-disabled keeps focus on the control.
+        var setEnabled = function (button, enabled) {
+            button.disabled = false;
+            button.setAttribute("aria-disabled", enabled ? "false" : "true");
+        };
+
+        var isEnabled = function (button) {
+            return button.getAttribute("aria-disabled") !== "true";
+        };
+
+        var sync = function () {
+            frame = null;
+
+            var max = maxScroll();
+            var canScroll = max > 1;
+            var atStart = track.scrollLeft <= 2;
+            var atEnd = track.scrollLeft >= max - 2;
+
+            root.classList.toggle("is-scrollable", canScroll);
+
+            if (canScroll) {
+                track.setAttribute("tabindex", "0");
+            } else {
+                track.removeAttribute("tabindex");
+            }
+
+            // No loop: Previous stops at the first position and Next at the last (DESIGN 4).
+            setEnabled(previous, canScroll && !atStart);
+            setEnabled(next, canScroll && !atEnd);
+
+            if (status) {
+                var index = Math.round(track.scrollLeft / stride()) + 1;
+                index = Math.min(Math.max(index, 1), slides.length);
+                status.textContent = index + " / " + slides.length;
+            }
+        };
+
+        var schedule = function () {
+            if (frame === null) {
+                frame = window.requestAnimationFrame(sync);
+            }
+        };
+
+        var move = function (direction) {
+            track.scrollBy({
+                left: direction * stride(),
+                behavior: reduced.matches ? "auto" : "smooth"
+            });
+        };
+
+        previous.addEventListener("click", function () {
+            if (isEnabled(previous)) {
+                move(-1);
+            }
+        });
+
+        next.addEventListener("click", function () {
+            if (isEnabled(next)) {
+                move(1);
+            }
+        });
+
+        track.addEventListener("scroll", schedule, { passive: true });
+        window.addEventListener("resize", schedule);
+
+        if (typeof reduced.addEventListener === "function") {
+            reduced.addEventListener("change", schedule);
+        }
+
+        // The controls only appear once this block has run, so nothing dead is shown without it.
+        root.classList.add("is-enhanced");
+        sync();
+    });
+})();
+
+// Home corporate partner marquee (DESIGN 4, TASKS P6-06). The animation is CSS; this block only starts it
+// when motion is allowed, so the no-JavaScript state is the approved static row, and it runs the Pause/Play
+// control. Under reduced motion the marquee class is removed, which also hides the duplicate set and the
+// control through CSS.
+(function () {
+    "use strict";
+
+    var roots = document.querySelectorAll("[data-ga-partners]");
+
+    if (roots.length === 0) {
+        return;
+    }
+
+    var reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    Array.prototype.forEach.call(roots, function (root) {
+        var viewport = root.querySelector(".ga-partners__viewport");
+        var toggle = root.querySelector("[data-ga-partners-toggle]");
+        // Fewer than six logos render no duplicate set, so there is nothing to loop over.
+        var duplicate = root.querySelector(".ga-partners__duplicate");
+
+        if (!viewport) {
+            return;
+        }
+
+        var setPaused = function (paused) {
+            viewport.classList.toggle("is-paused", paused);
+
+            if (toggle) {
+                toggle.setAttribute("aria-pressed", paused ? "true" : "false");
+                toggle.setAttribute("aria-label", paused ? "Play partner logos" : "Pause partner logos");
+            }
+        };
+
+        var apply = function () {
+            root.classList.toggle("is-marquee", !reduced.matches && duplicate !== null);
+
+            if (reduced.matches) {
+                setPaused(false);
+            }
+        };
+
+        if (toggle) {
+            toggle.addEventListener("click", function () {
+                setPaused(!viewport.classList.contains("is-paused"));
+            });
+        }
+
+        if (typeof reduced.addEventListener === "function") {
+            reduced.addEventListener("change", apply);
+        }
+
+        apply();
+    });
+})();

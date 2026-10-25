@@ -150,6 +150,11 @@ builder.Services.AddScoped<IFaqService, FaqService>();
 builder.Services.AddScoped<IContactQueryService, ContactQueryService>();
 builder.Services.AddScoped<INewsletterService, NewsletterService>();
 
+// The Home page snapshot (TASKS P6-01; ARCHITECTURE 21 and 22): the featured causes, the three NGO cards,
+// the eight programme tiles with their category scope, the testimonials, the gallery and partner assets,
+// and the two Welcome percentages. One call per request; nothing is cached or stored.
+builder.Services.AddScoped<IHomeService, HomeService>();
+
 // The Admin dashboard's six figures and its two recent panels (P5-01; DESIGN 8.15).
 builder.Services.AddScoped<IAdminDashboardService, AdminDashboardService>();
 

@@ -1,0 +1,972 @@
+/* Home Hero and Welcome (DESIGN 4). Token values only; the buttons, the container, and the shared progress
+   bar come from site.css. Literals are limited to the allowed ones: 0, 1px borders, aspect-ratio values,
+   percentages, and media-query breakpoints. A missing owner photo is a --color-primary-soft placeholder
+   that keeps the tile's or photo's box (DESIGN 4), so nothing shifts when the files are added later. */
+
+/* ---------- Hero (mosaic) ---------- */
+
+.ga-hero {
+  padding-block: var(--section-py);
+  background-color: var(--color-bg);
+}
+
+.ga-hero__grid {
+  display: grid;
+  gap: var(--space-7);
+  align-items: center;
+}
+
+.ga-hero__badge {
+  display: inline-block;
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  color: var(--color-primary-dark);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-hero__title {
+  margin: var(--space-4) 0 var(--space-4);
+  font-family: var(--font-heading);
+  /* Owner instruction (24 Oct 2026): the hero heading beside the mosaic is larger than DESIGN 4's
+     --fs-h1. The value stays derived from the token scale rather than a raw size. */
+  font-size: calc(var(--fs-3xl) * 1.15);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-tight);
+  color: var(--color-heading);
+}
+
+/* DESIGN 4 asks for a measure of about 480px; expressed as a share of the container token. */
+.ga-hero__lead {
+  margin: 0 0 var(--space-6);
+  max-width: calc(var(--container-max) * 0.46);
+  /* Owner instruction (24 Oct 2026): the hero wording is one step larger than DESIGN 4's --fs-md. */
+  font-size: var(--fs-xl);
+  color: var(--color-text-muted);
+}
+
+.ga-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.ga-hero__mosaic {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.ga-hero__col {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+}
+
+.ga-hero__tile {
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-hero__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ga-hero__placeholder {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-color: var(--color-primary-soft);
+}
+
+/* Mobile: the same staggered mosaic with smaller heights (DESIGN 4). */
+.ga-hero__tile--tall-a,
+.ga-hero__tile--tall-b {
+  aspect-ratio: 1 / 1;
+}
+
+.ga-hero__tile--short-a,
+.ga-hero__tile--short-b {
+  aspect-ratio: 4 / 3;
+}
+
+@media (max-width: 767.98px) {
+  /* DESIGN 4: both Hero buttons stack full width, Donate Now first. */
+  .ga-hero__actions {
+    flex-direction: column;
+  }
+
+  .ga-hero__actions .ga-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* Tablet: one column, with the mosaic below at a smaller height than the desktop mosaic. */
+@media (min-width: 768px) {
+  .ga-hero__mosaic,
+  .ga-hero__col {
+    gap: var(--space-4);
+  }
+
+  .ga-hero__tile--tall-a,
+  .ga-hero__tile--tall-b {
+    aspect-ratio: 16 / 9;
+  }
+
+  .ga-hero__tile--short-a,
+  .ga-hero__tile--short-b {
+    aspect-ratio: 21 / 9;
+  }
+}
+
+/* Desktop: two equal columns and the staggered mosaic whose two column heights match (DESIGN 4). */
+@media (min-width: 992px) {
+  .ga-hero__grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .ga-hero__tile--tall-a {
+    aspect-ratio: 6 / 7;
+  }
+
+  .ga-hero__tile--short-a {
+    aspect-ratio: 13 / 9;
+  }
+
+  .ga-hero__tile--short-b {
+    aspect-ratio: 13 / 10;
+  }
+
+  .ga-hero__tile--tall-b {
+    aspect-ratio: 13 / 14;
+  }
+
+  .ga-hero__col--offset {
+    margin-top: var(--space-7);
+  }
+}
+
+/* ---------- Section header (Featured Causes, What We Do) ---------- */
+
+.ga-section-head {
+  margin-bottom: var(--space-6);
+  text-align: center;
+}
+
+.ga-section-head__eyebrow {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  color: var(--color-primary);
+}
+
+.ga-section-head__title {
+  margin: 0;
+  font-size: var(--fs-h2);
+}
+
+/* The dark band uses the on-dark palette (DESIGN 4, What We Do). */
+.ga-section-head--on-dark .ga-section-head__eyebrow {
+  color: var(--color-primary-on-dark);
+}
+
+.ga-section-head--on-dark .ga-section-head__title {
+  color: var(--color-on-dark);
+}
+
+/* ---------- Featured Causes ---------- */
+
+.ga-featured {
+  padding-block: var(--section-py);
+  background-color: var(--color-bg);
+}
+
+/* The shared card grid is already three/two/one columns with equal gaps, and the Cause Card
+   composition keeps the amounts and Donate action aligned at the bottom of every card. */
+.ga-featured__grid {
+  align-items: stretch;
+}
+
+.ga-featured__more {
+  margin-top: var(--space-6);
+  text-align: center;
+}
+
+.ga-featured__empty {
+  margin: 0;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+/* ---------- What We Do / Mission pillars ---------- */
+
+.ga-mission {
+  position: relative;
+  overflow: hidden;
+  padding-block: var(--section-py);
+  background-color: var(--color-surface-dark);
+}
+
+/* An owner photo sits behind the shared overlay as subtle texture; when the file is missing this
+   element is not rendered and the dark surface is the approved fallback (DESIGN 4). */
+.ga-mission__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ga-mission__overlay {
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-overlay);
+}
+
+.ga-mission__inner {
+  position: relative;
+  z-index: 1;
+}
+
+/* A large approved gap from the header to the pillars (DESIGN 4). */
+.ga-mission__head {
+  margin-bottom: var(--space-8);
+}
+
+.ga-mission__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+/* Equal-height pillars with the link pushed to the bottom (DESIGN 4). */
+.ga-mission__pillar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-block: var(--space-5);
+  text-align: center;
+}
+
+.ga-mission__pillar + .ga-mission__pillar {
+  border-top: 1px solid var(--color-border-on-dark);
+}
+
+.ga-mission__icon {
+  display: inline-flex;
+  margin-bottom: var(--space-3);
+  color: var(--color-primary-on-dark);
+}
+
+.ga-mission__title {
+  margin: 0 0 var(--space-2);
+  color: var(--color-on-dark);
+}
+
+.ga-mission__text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  margin: 0 0 var(--space-5);
+  max-width: calc(var(--container-max) * 0.25);
+  color: var(--color-on-dark-muted);
+}
+
+.ga-mission__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: auto;
+  font-weight: var(--fw-medium);
+  color: var(--color-primary-on-dark);
+  text-decoration: none;
+}
+
+.ga-mission__link:hover,
+.ga-mission__link:focus-visible {
+  color: var(--color-on-dark);
+  text-decoration: underline;
+}
+
+/* Focus on the dark band uses the light focus colour (DESIGN 4). */
+.ga-mission :focus-visible {
+  outline-color: var(--color-focus-on-dark);
+}
+
+/* Tablet keeps the three columns with compact padding; the vertical dividers sit between the
+   pillars and match the pillar content height, never the section height (DESIGN 4). */
+@media (min-width: 768px) {
+  .ga-mission__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .ga-mission__pillar {
+    padding: 0 var(--space-5);
+  }
+
+  .ga-mission__pillar + .ga-mission__pillar {
+    border-top: 0;
+    border-left: 1px solid var(--color-border-on-dark);
+  }
+}
+
+/* ---------- Welcome (About introduction) ---------- */
+
+.ga-welcome {
+  padding-block: var(--section-py);
+  background-color: var(--color-bg);
+}
+
+.ga-welcome__grid {
+  display: grid;
+  gap: var(--space-7);
+  align-items: center;
+}
+
+/* The collage keeps the design's overlap: a primary frame behind the portrait photo's top-left corner and
+   a landscape photo over its bottom-left corner, both extending past the photo. The padding is the part
+   that shows beyond the main photo, so nothing leaves the page. */
+.ga-welcome__collage {
+  --ga-collage-gutter: var(--space-3);
+  position: relative;
+  width: 100%;
+  max-width: calc(var(--container-max) * 0.45);
+  margin-inline: auto;
+  padding: var(--ga-collage-gutter) 0 var(--space-3) var(--ga-collage-gutter);
+}
+
+.ga-welcome__frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  /* DESIGN 4: about 70% of the main photo, which is the collage width minus its gutter. */
+  width: calc((100% - var(--ga-collage-gutter)) * 0.7);
+  aspect-ratio: 1 / 1;
+  background-color: var(--color-primary);
+}
+
+.ga-welcome__main,
+.ga-welcome__main--empty {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  margin-left: auto;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius-md);
+}
+
+.ga-welcome__main {
+  object-fit: cover;
+}
+
+.ga-welcome__main--empty {
+  background-color: var(--color-primary-soft);
+}
+
+.ga-welcome__secondary,
+.ga-welcome__secondary--empty {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  bottom: 0;
+  /* DESIGN 4: about 55% of the main photo. */
+  width: calc((100% - var(--ga-collage-gutter)) * 0.55);
+  aspect-ratio: 4 / 3;
+  border: var(--space-1) solid var(--color-surface);
+  border-radius: var(--radius-md);
+}
+
+.ga-welcome__secondary {
+  object-fit: cover;
+}
+
+.ga-welcome__secondary--empty {
+  background-color: var(--color-primary-soft);
+}
+
+.ga-welcome__eyebrow {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+  color: var(--color-primary);
+}
+
+.ga-welcome__title {
+  margin: 0 0 var(--space-4);
+  font-family: var(--font-heading);
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-tight);
+  color: var(--color-heading);
+}
+
+/* DESIGN 4 breaks the heading after "each other" on desktop only. */
+.ga-welcome__break {
+  display: none;
+}
+
+/* DESIGN 4 asks for a measure of about 60 to 65 characters; expressed as a share of the container token. */
+.ga-welcome__lead {
+  margin: 0 0 var(--space-5);
+  max-width: calc(var(--container-max) * 0.55);
+  font-size: var(--fs-body);
+  color: var(--color-text-muted);
+}
+
+.ga-welcome__bars {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.ga-welcome__bar {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.ga-welcome__bar-label {
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  color: var(--color-primary);
+}
+
+.ga-welcome__progress {
+  margin-top: var(--space-1);
+}
+
+.ga-welcome__cta {
+  margin-top: var(--space-6);
+}
+
+@media (min-width: 992px) {
+  .ga-welcome__grid {
+    grid-template-columns: 5fr 7fr;
+  }
+
+  .ga-welcome__collage {
+    --ga-collage-gutter: var(--space-5);
+    max-width: none;
+    margin-inline: 0;
+    padding: var(--space-5) 0 var(--space-3) var(--ga-collage-gutter);
+  }
+
+  .ga-welcome__break {
+    display: inline;
+  }
+}
+
+/* ---------- Partner NGOs (DESIGN 4) ---------- */
+
+.ga-ngos {
+  padding-block: var(--section-py);
+  background-color: var(--color-surface);
+}
+
+/* Mobile centres the header; the listing action is then the outline button below the cards. */
+.ga-ngos__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+  text-align: center;
+}
+
+.ga-ngos__eyebrow {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+  color: var(--color-primary);
+}
+
+.ga-ngos__title {
+  margin: 0 0 var(--space-2);
+  color: var(--color-heading);
+}
+
+.ga-ngos__subtitle {
+  margin: 0;
+  font-size: var(--fs-md);
+  color: var(--color-text-muted);
+}
+
+/* Desktop only: the "View all NGOs" link at the right end of the header row (DESIGN 4). */
+.ga-ngos__all-link {
+  display: none;
+  align-items: center;
+  gap: var(--space-1);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.ga-ngos__all-link:hover,
+.ga-ngos__all-link:focus-visible {
+  text-decoration: underline;
+}
+
+/* Tablet and mobile: the outline pill centred below the cards (DESIGN 4). */
+.ga-ngos__all-btn {
+  margin-top: var(--space-6);
+  text-align: center;
+}
+
+.ga-ngos__grid {
+  align-items: stretch;
+}
+
+@media (min-width: 768px) {
+  .ga-ngos__head {
+    text-align: left;
+  }
+}
+
+@media (min-width: 992px) {
+  .ga-ngos__head {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-6);
+  }
+
+  .ga-ngos__all-link {
+    display: inline-flex;
+  }
+
+  .ga-ngos__all-btn {
+    display: none;
+  }
+}
+
+/* ---------- Our Programmes (DESIGN 4) ---------- */
+
+.ga-programmes {
+  padding-block: var(--section-py);
+  background-color: var(--color-bg);
+}
+
+.ga-programmes__head {
+  text-align: center;
+}
+
+.ga-programmes__badge {
+  display: inline-block;
+  margin: 0 0 var(--space-3);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  color: var(--color-primary-dark);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-programmes__title {
+  margin: 0 0 var(--space-3);
+  color: var(--color-heading);
+}
+
+/* DESIGN 4 asks for a two-line measure of about 620px; expressed as a share of the container token. */
+.ga-programmes__lead {
+  margin: 0 auto;
+  max-width: calc(var(--container-max) * 0.52);
+  font-size: var(--fs-md);
+  color: var(--color-text-muted);
+}
+
+/* A medium approved gap before the chips (DESIGN 4). */
+.ga-programmes__filters {
+  margin-top: var(--space-5);
+}
+
+/* One centred chip row on wide screens and a single scrollable row on mobile; never wrapped. */
+.ga-programmes__chips {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0 0 var(--space-1);
+  overflow-x: auto;
+  list-style: none;
+}
+
+.ga-programmes__chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--size-touch);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+  color: var(--color-text-muted);
+  background-color: var(--color-surface);
+  text-decoration: none;
+}
+
+.ga-programmes__chip:hover,
+.ga-programmes__chip:focus-visible {
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+/* The chip that produced the current tiles is filled; the text still carries the state (DESIGN 4). */
+.ga-programmes__chip.is-current {
+  border-color: var(--color-primary);
+  color: var(--color-on-dark);
+  background-color: var(--color-primary);
+}
+
+/* A large approved gap from the chips to the tiles (DESIGN 4). */
+.ga-programmes__grid {
+  margin-top: var(--space-7);
+}
+
+.ga-programmes__empty {
+  margin: var(--space-7) 0 0;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.ga-programmes__more {
+  margin-top: var(--space-6);
+  text-align: center;
+}
+
+@media (min-width: 768px) {
+  .ga-programmes__chips {
+    justify-content: center;
+  }
+}
+
+/* ---------- Testimonials (DESIGN 4) ---------- */
+
+.ga-testimonials {
+  padding-block: var(--section-py);
+  background-color: var(--color-bg);
+}
+
+/* Tablet and mobile stack the intro above the carousel; desktop puts them side by side. */
+.ga-testimonials__grid {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.ga-testimonials__eyebrow {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+  color: var(--color-primary);
+}
+
+.ga-testimonials__title {
+  margin: 0;
+  color: var(--color-heading);
+}
+
+/* Lets the flex track shrink inside the grid column instead of widening the page. */
+.ga-testimonials__carousel {
+  min-width: 0;
+}
+
+/* Native horizontal scrolling with one-card snapping (DESIGN 4); no carousel library. The focus ring
+   appears only once site.js makes the region focusable, which happens only while it can scroll. */
+/* No padding here: a scroll container's padding becomes part of its scroll origin, so the track
+   would start at scrollLeft 4 instead of 0 and Previous would not be disabled at the first card. */
+.ga-testimonials__track {
+  display: flex;
+  gap: var(--space-5);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  /* The owner asked for no visible horizontal scrollbar; the track still scrolls by touch, wheel,
+     keyboard and the Previous/Next controls. */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.ga-testimonials__track::-webkit-scrollbar {
+  display: none;
+}
+
+.ga-testimonials__slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+/* The card is not clickable and has no hover movement (DESIGN 4); it only fills its slide. */
+.ga-testimonials__slide .ga-testimonial {
+  height: 100%;
+}
+
+.ga-testimonials__controls {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+/* The controls exist only once JavaScript has measured the carousel, and only while it can scroll. */
+.ga-testimonials.is-enhanced.is-scrollable .ga-testimonials__controls {
+  display: flex;
+}
+
+.ga-testimonials__nav {
+  display: grid;
+  place-items: center;
+  width: var(--size-touch);
+  height: var(--size-touch);
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  color: var(--color-primary);
+  background-color: var(--color-surface);
+  transition: color var(--transition-base), border-color var(--transition-base);
+}
+
+.ga-testimonials__nav:hover:not([aria-disabled="true"]),
+.ga-testimonials__nav:focus-visible {
+  border-color: var(--color-primary);
+}
+
+/* site.js marks the ends with aria-disabled (DESIGN 4 allows either) so keyboard focus stays put. */
+.ga-testimonials__nav:disabled,
+.ga-testimonials__nav[aria-disabled="true"] {
+  opacity: 0.55;
+  color: var(--color-text-muted);
+  cursor: default;
+}
+
+.ga-testimonials__status {
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  color: var(--color-text-muted);
+}
+
+/* Tablet: the intro sits above the carousel, the controls below it at its left edge. */
+@media (min-width: 768px) {
+  .ga-testimonials__controls {
+    justify-content: flex-start;
+  }
+
+  .ga-testimonials__status {
+    display: none;
+  }
+}
+
+/* DESIGN 4 asks for two cards per view on the wider tablets; 880px is the midpoint of the approved
+   768px to 991px band (the design names no breakpoint inside it, so this value is recorded in TASKS
+   Section 4 as a pending owner confirmation). */
+@media (min-width: 880px) {
+  .ga-testimonials__slide {
+    flex-basis: calc((100% - var(--space-5)) / 2);
+  }
+}
+
+/* Desktop: the intro takes about a third and the carousel the rest, with two cards per view. */
+@media (min-width: 992px) {
+  .ga-testimonials__grid {
+    grid-template-columns: 5fr 7fr;
+    align-items: center;
+    gap: var(--space-7);
+  }
+}
+
+/* DESIGN 4: a programmatic move is instant under reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  .ga-testimonials__track {
+    scroll-behavior: auto;
+  }
+}
+
+/* ---------- Our Partners logo marquee (owner layout, 24 Oct 2026) ---------- */
+
+/* A compact strip directly below Our Programmes. It adds no section fill or heading: the page
+   background shows through and only the logos are visible. */
+.ga-partners {
+  padding-block: var(--space-6);
+  background-color: transparent;
+}
+
+.ga-partners__viewport {
+  overflow: hidden;
+}
+
+/* No JavaScript or reduced motion: a centred wrapping static row. */
+.ga-partners__track {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+.ga-partners__set {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ga-partners__duplicate {
+  display: none;
+}
+
+/* Logos only: no tile fill, border, or padding. The minimum width keeps the two-set loop wider than
+   the viewport when only a few partners exist, so no blank gap appears mid-scroll. */
+.ga-partners__tile {
+  display: grid;
+  place-items: center;
+  min-width: calc(var(--space-7) * 3);
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.ga-partners__logo {
+  max-width: calc(var(--space-7) * 3);
+  width: auto;
+  height: var(--size-logo-h);
+  object-fit: contain;
+}
+
+/* The owner adds logo files later; until then each partner shows its name as a quiet wordmark. */
+.ga-partners__placeholder {
+  font-family: var(--font-heading);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.ga-partners__controls {
+  display: none;
+  justify-content: center;
+  margin-top: var(--space-3);
+}
+
+.ga-partners__pause {
+  display: grid;
+  place-items: center;
+  width: var(--size-touch);
+  height: var(--size-touch);
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  color: var(--color-primary);
+  background-color: var(--color-surface);
+}
+
+.ga-partners__pause:hover,
+.ga-partners__pause:focus-visible {
+  border-color: var(--color-primary);
+}
+
+.ga-partners__icon--play {
+  display: none;
+}
+
+.ga-partners__pause[aria-pressed="true"] .ga-partners__icon--pause {
+  display: none;
+}
+
+.ga-partners__pause[aria-pressed="true"] .ga-partners__icon--play {
+  display: block;
+}
+
+/* site.js adds is-marquee only when motion is allowed, so the static row is the no-JavaScript state. */
+.ga-partners.is-marquee .ga-partners__track {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  width: max-content;
+  gap: 0;
+  animation: ga-partners-scroll var(--marquee-duration) linear infinite;
+}
+
+/* The padding is the gap between the two sets, so -50% is exactly one full set and the loop is seamless. */
+.ga-partners.is-marquee .ga-partners__set {
+  flex-wrap: nowrap;
+  padding-right: var(--space-6);
+}
+
+.ga-partners.is-marquee .ga-partners__duplicate {
+  display: flex;
+}
+
+.ga-partners.is-marquee .ga-partners__viewport {
+  mask-image: linear-gradient(to right, transparent 0, var(--color-text) 6%, var(--color-text) 94%, transparent 100%);
+}
+
+.ga-partners.is-marquee .ga-partners__controls {
+  display: flex;
+}
+
+.ga-partners.is-marquee .ga-partners__viewport:hover .ga-partners__track,
+.ga-partners.is-marquee .ga-partners__viewport.is-paused .ga-partners__track {
+  animation-play-state: paused;
+}
+
+@keyframes ga-partners-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .ga-partners {
+    padding-block: var(--space-5);
+  }
+
+  .ga-partners__tile {
+    min-width: calc(var(--space-7) * 2);
+  }
+
+  .ga-partners__logo {
+    max-width: calc(var(--space-7) * 2);
+    height: calc(var(--size-logo-h) * 2 / 3);
+  }
+
+  .ga-partners__placeholder {
+    font-size: var(--fs-body);
+  }
+}
+
+/* DESIGN 4: no marquee under reduced motion, with no duplicate set and no control. */
+@media (prefers-reduced-motion: reduce) {
+  .ga-partners.is-marquee .ga-partners__track {
+    flex-wrap: wrap;
+    justify-content: center;
+    width: auto;
+    animation: none;
+  }
+
+  .ga-partners.is-marquee .ga-partners__set {
+    flex-wrap: wrap;
+    padding-right: 0;
+  }
+
+  .ga-partners.is-marquee .ga-partners__duplicate,
+  .ga-partners.is-marquee .ga-partners__controls {
+    display: none;
+  }
+}
