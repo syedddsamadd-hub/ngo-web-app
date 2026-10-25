@@ -195,6 +195,11 @@ builder.Services.AddScoped<IAdminQueryService, AdminQueryService>();
 // registered date range. It only reads and never projects a password hash or sign-in token.
 builder.Services.AddScoped<IAdminUserService, AdminUserService>();
 
+// The read-only Admin donations list (TASKS P5-15; DESIGN 8.13): the status, NGO, cause, and date filters,
+// the successful count and amount, and the paged history. Donations are never edited or deleted, and no
+// card data exists to project.
+builder.Services.AddScoped<IAdminDonationService, AdminDonationService>();
+
 // The Admin Donation settings page (TASKS P5-05; DESIGN 8.5): the preset amount buttons and the two
 // limits, read by the donation page and the cause details page from the same single record.
 builder.Services.AddScoped<IAdminDonationSettingsService, AdminDonationSettingsService>();

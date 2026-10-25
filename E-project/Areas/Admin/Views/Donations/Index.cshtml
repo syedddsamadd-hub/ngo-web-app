@@ -1,0 +1,165 @@
+@model E_project.ViewModels.Admin.DonationListViewModel
+@{
+    // The read-only Admin donations list (DESIGN 8.13; TASKS P5-15). The filter row is a normal GET form
+    // (status, NGO, cause, and the date range), the totals count successful donations only, and the table
+    // reflows into one labelled card per row below 768px. There is no row action: donations are never
+    // edited or deleted, and no card data exists to show.
+    var emptyClearUrl = Model.ClearFiltersUrl ?? Url.Action("Index", "Donations", new { area = "Admin" })!;
+}
+
+<div class="ga-admin-page">
+    <header class="ga-admin-page__head">
+        <div class="ga-admin-page__header">
+            <h1 class="ga-admin-page__title">Donations</h1>
+            <p class="ga-admin-page__description">
+                Every demo donation recorded on Give-AID, newest first. This list is read-only; the demo
+                payment form validates card details and discards them, so there is nothing sensitive here.
+            </p>
+        </div>
+    </header>
+
+    <form class="ga-admin-donations__filters" method="get" action="@Model.FilterActionUrl">
+        <div class="ga-field">
+            <label class="ga-label" for="ga-admin-donations-status">Status</label>
+            <select class="ga-control" id="ga-admin-donations-status" name="status">
+                @foreach (var option in Model.Filters.Statuses)
+                {
+                    <option value="@option.Value" selected="@(option.Selected ? "selected" : null)">@option.Text</option>
+                }
+            </select>
+        </div>
+
+        <div class="ga-field">
+            <label class="ga-label" for="ga-admin-donations-ngo">NGO</label>
+            <select class="ga-control" id="ga-admin-donations-ngo" name="ngo">
+                @foreach (var option in Model.Filters.Ngos)
+                {
+                    <option value="@option.Value" selected="@(option.Selected ? "selected" : null)">@option.Text</option>
+                }
+            </select>
+        </div>
+
+        <div class="ga-field">
+            <label class="ga-label" for="ga-admin-donations-cause">Cause</label>
+            <select class="ga-control" id="ga-admin-donations-cause" name="cause">
+                @foreach (var option in Model.Filters.Causes)
+                {
+                    <option value="@option.Value" selected="@(option.Selected ? "selected" : null)">@option.Text</option>
+                }
+            </select>
+        </div>
+
+        <div class="ga-field">
+            <label class="ga-label" for="ga-admin-donations-from">From</label>
+            <input class="ga-control" id="ga-admin-donations-from" type="date" name="from" value="@Model.Filters.FromValue" />
+        </div>
+
+        <div class="ga-field">
+            <label class="ga-label" for="ga-admin-donations-to">To</label>
+            <input class="ga-control" id="ga-admin-donations-to" type="date" name="to" value="@Model.Filters.ToValue" />
+        </div>
+
+        <div class="ga-admin-donations__actions">
+            <button type="submit" class="ga-btn ga-btn--outline">Apply</button>
+            @if (Model.Filters.HasActiveFilters && !string.IsNullOrWhiteSpace(Model.Filters.ClearUrl))
+            {
+                <a class="ga-admin-donations__clear" href="@Model.Filters.ClearUrl">Clear</a>
+            }
+        </div>
+
+        @if (Model.Filters.HasActiveFilters)
+        {
+            <ul class="ga-admin-donations__chips">
+                @foreach (var chip in Model.Filters.Chips)
+                {
+                    <li class="ga-admin-donations__chip">
+                        <span>@chip.Text</span>
+                        <a class="ga-admin-donations__chip-remove" href="@chip.RemoveUrl" aria-label="Remove filter: @chip.Text">
+                            <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M6 6l12 12M18 6L6 18" />
+                            </svg>
+                        </a>
+                    </li>
+                }
+            </ul>
+        }
+    </form>
+
+    <div class="ga-admin-donations__totals">
+        <div class="ga-admin-donations__total">
+            <p class="ga-admin-donations__total-value">@Model.Totals.SuccessfulCount</p>
+            <p class="ga-admin-donations__total-label">Successful donations (demo)</p>
+        </div>
+
+        <div class="ga-admin-donations__total">
+            <p class="ga-admin-donations__total-value">@Model.Totals.SuccessfulAmountText</p>
+            <p class="ga-admin-donations__total-label">Total amount (demo)</p>
+        </div>
+
+        <p class="ga-admin-donations__note">Matching the current filters.</p>
+    </div>
+
+    <p class="ga-admin-resultcount" role="status">@Model.ResultCountLabel</p>
+
+    @if (Model.Page.Items.Count == 0)
+    {
+        @if (Model.HasAnyDonation)
+        {
+            <partial name="_EmptyState" model="@(new EmptyStateModel(
+                "No donations match your filters",
+                "Try a different status, NGO, cause, or date range.",
+                "search",
+                new EmptyStateAction("Clear filters", emptyClearUrl)))" />
+        }
+        else
+        {
+            <partial name="_EmptyState" model="@(new EmptyStateModel(
+                "No donations yet",
+                "Demo donations appear here as soon as someone completes the donation form.",
+                "donation"))" />
+        }
+    }
+    else
+    {
+        <div class="ga-admin-table-card">
+            <table class="ga-admin-table">
+                <caption class="ga-visually-hidden">Donations</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Date</th>
+                        <th scope="col">Donor</th>
+                        <th scope="col">Cause</th>
+                        <th scope="col">NGO</th>
+                        <th scope="col" class="ga-admin-table__num">Amount</th>
+                        <th scope="col">Method</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Reference</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Page.Items)
+                    {
+                        <tr>
+                            <td data-label="Date">@row.DateText</td>
+                            <td data-label="Donor">
+                                <span class="@(row.IsAnonymous ? "ga-admin-donation__anonymous" : "ga-admin-donation__donor")">@row.DonorLabel</span>
+                            </td>
+                            <td data-label="Cause">@row.CauseName</td>
+                            <td data-label="NGO">@row.NgoName</td>
+                            <td data-label="Amount" class="ga-admin-table__num">@row.AmountText</td>
+                            <td data-label="Method">@row.MethodLabel</td>
+                            <td data-label="Status">
+                                <partial name="_StatusBadge" model="row.Status" />
+                            </td>
+                            <td data-label="Reference">
+                                <span class="ga-admin-donation__reference">@row.Reference</span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <partial name="_Pagination" model="Model.Pagination" />
+    }
+</div>

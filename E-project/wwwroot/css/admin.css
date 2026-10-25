@@ -1247,3 +1247,127 @@
 .ga-admin-user__missing {
   color: var(--color-text-muted);
 }
+
+/* --- 19. Donations list (DESIGN 8.13) ------------------------------------
+   The list reuses the Admin table and its below-768px card reflow, the
+   status badge (Section 5), and the shared form field classes. It adds the
+   filter grid, the totals row above the table, and the donor and reference
+   cells. Donations are read-only, so there is no actions column. */
+.ga-admin-donations__filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+@media (min-width: 768px) {
+  .ga-admin-donations__filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+  }
+}
+
+@media (min-width: 1200px) {
+  .ga-admin-donations__filters {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) auto;
+  }
+}
+
+.ga-admin-donations__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.ga-admin-donations__clear {
+  color: var(--color-primary);
+  font-size: var(--fs-small);
+  text-decoration: underline;
+}
+
+.ga-admin-donations__totals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-4) var(--space-8);
+  margin-bottom: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+.ga-admin-donations__total-value {
+  font-family: var(--font-heading);
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-semibold);
+  color: var(--color-heading);
+}
+
+.ga-admin-donations__total-label {
+  color: var(--color-text-muted);
+  font-size: var(--fs-small);
+}
+
+.ga-admin-donations__note {
+  margin-left: auto;
+  color: var(--color-text-muted);
+  font-size: var(--fs-small);
+}
+
+.ga-admin-donation__donor {
+  font-weight: var(--fw-semibold);
+  color: var(--color-heading);
+}
+
+.ga-admin-donation__anonymous {
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+.ga-admin-donation__reference {
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+/* The active-filter chips sit under the filter grid (DESIGN 9.2). They mirror
+   the shared filter bar's chips, which are scoped to its own partial. */
+.ga-admin-donations__chips {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ga-admin-donations__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  color: var(--color-primary-dark);
+  background-color: var(--color-primary-soft);
+  font-size: var(--fs-caption);
+}
+
+.ga-admin-donations__chip-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-5);
+  height: var(--space-5);
+  border-radius: var(--radius-pill);
+  color: inherit;
+}
+
+.ga-admin-donations__chip-remove:hover {
+  background-color: var(--color-surface);
+}
