@@ -90,22 +90,16 @@ public sealed record HomeTestimonialItem(
     string? AvatarPath);
 
 /// <summary>
-/// One photo of the Home gallery masonry (DESIGN 4): the latest eight uploaded items whose image file
-/// exists. Home links every photo to the Gallery page, so no story destination is needed.
-/// </summary>
-/// <param name="Id">The gallery item key.</param>
-/// <param name="ImagePath">The stored relative image path.</param>
-/// <param name="Alt">The image's alternative text (the item's title; the model has no caption field).</param>
-public sealed record HomeGalleryPhoto(int Id, string ImagePath, string Alt);
-
-/// <summary>
-/// One corporate partner logo of the Home marquee (DESIGN 4): active partners with a usable logo file,
-/// in alphabetical order. The logo is the partner's name for alternative text.
+/// One corporate partner logo of the Home marquee (DESIGN 4): every active partner in alphabetical order.
+/// The logo is the partner's name for alternative text.
 /// </summary>
 /// <param name="Id">The partner key.</param>
 /// <param name="Name">The partner name.</param>
-/// <param name="LogoPath">The stored relative logo path.</param>
-public sealed record HomePartnerLogo(int Id, string Name, string LogoPath);
+/// <param name="LogoPath">
+/// The stored relative logo path, or <c>null</c> when the owner has not added a logo file yet; Home then
+/// renders the partner's name as a placeholder wordmark (owner instruction, 24 Oct 2026).
+/// </param>
+public sealed record HomePartnerLogo(int Id, string Name, string? LogoPath);
 
 /// <summary>
 /// One slot of the static Hero mosaic (DESIGN 4). The photos are owner-supplied files under
@@ -116,23 +110,27 @@ public sealed record HomePartnerLogo(int Id, string Name, string LogoPath);
 public sealed record HomeHeroPhoto(string? Url);
 
 /// <summary>
-/// The static owner-supplied Home artwork (DESIGN 4): the four Hero mosaic photos and the two Welcome
-/// collage photos. Every path is checked against <c>wwwroot</c>, so a file that has not been added yet is
-/// reported as <c>null</c> and the section shows its approved placeholder rather than a broken image.
+/// The static owner-supplied Home artwork (DESIGN 4): the four Hero mosaic photos, the two Welcome
+/// collage photos, the What We Do background, and the Closing CTA background. Every path is checked
+/// against <c>wwwroot</c>, so a file that has not been added yet is reported as <c>null</c> and the
+/// section shows its approved placeholder or dark-surface fallback rather than a broken image.
 /// </summary>
 /// <param name="HeroPhotos">Four slots in the design's tall, short, short, tall order.</param>
 /// <param name="WelcomeMainImageUrl">The portrait Welcome photo, or <c>null</c>.</param>
 /// <param name="WelcomeSecondaryImageUrl">The landscape Welcome photo, or <c>null</c>.</param>
+/// <param name="MissionBackgroundImageUrl">The What We Do background, or <c>null</c>.</param>
+/// <param name="ClosingCtaImageUrl">The Closing CTA background, or <c>null</c>.</param>
 public sealed record HomeMedia(
     IReadOnlyList<HomeHeroPhoto> HeroPhotos,
     string? WelcomeMainImageUrl,
     string? WelcomeSecondaryImageUrl,
-    string? MissionBackgroundImageUrl);
+    string? MissionBackgroundImageUrl,
+    string? ClosingCtaImageUrl);
 
 /// <summary>
 /// Everything the Home page needs in one call (ARCHITECTURE Section 21 and 22): the four data-contract
-/// sections plus the gallery, the corporate partner logos, the two Welcome progress percentages, and the
-/// static owner artwork. Every figure is computed here or by the database; nothing is stored.
+/// sections plus the corporate partner logos, the two Welcome progress percentages, and the static owner
+/// artwork. Every figure is computed here or by the database; nothing is stored.
 /// </summary>
 /// <param name="FeaturedCauses">Up to three active causes of active NGOs, featured first (ARCHITECTURE 22.1).</param>
 /// <param name="PartnerNgos">Up to three active NGOs with their figures (ARCHITECTURE 22.2).</param>
@@ -140,8 +138,7 @@ public sealed record HomeMedia(
 /// <param name="ProgrammeCategories">The active programme categories offered as Home filter chips.</param>
 /// <param name="SelectedProgrammeCategory">The resolved category, or <c>null</c> when all programmes are shown.</param>
 /// <param name="Testimonials">Up to six active testimonials in the Admin's order (ARCHITECTURE 22.4).</param>
-/// <param name="GalleryPhotos">The latest eight gallery items whose image file exists (DESIGN 4).</param>
-/// <param name="PartnerLogos">Every active corporate partner whose logo file exists, by name (DESIGN 4).</param>
+/// <param name="PartnerLogos">Every active corporate partner by name, with a null path where no logo file exists (DESIGN 4).</param>
 /// <param name="FundingGoalReachedPercent">
 /// Raised over target across the active causes of active NGOs, rounded and clamped (DESIGN 4).
 /// </param>
@@ -155,7 +152,6 @@ public sealed record HomePageData(
     IReadOnlyList<string> ProgrammeCategories,
     string? SelectedProgrammeCategory,
     IReadOnlyList<HomeTestimonialItem> Testimonials,
-    IReadOnlyList<HomeGalleryPhoto> GalleryPhotos,
     IReadOnlyList<HomePartnerLogo> PartnerLogos,
     int FundingGoalReachedPercent,
     int ProgrammesCompletedPercent,

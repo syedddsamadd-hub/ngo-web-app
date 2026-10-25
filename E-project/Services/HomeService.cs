@@ -12,8 +12,8 @@ namespace E_project.Services;
 /// <c>Services/Home/HomeModels.cs</c>.
 /// <para>
 /// Shared rules: only active records of active NGOs are ever selected; raised amounts come from successful
-/// donations only; the percentages are rounded and clamped by <see cref="Progress"/>; and the gallery and
-/// partner sections skip an item whose image file is not on disk (DESIGN 4).
+/// donations only; the percentages are rounded and clamped by <see cref="Progress"/>; and a partner logo
+/// whose image file is not on disk renders its wordmark placeholder (DESIGN 4).
 /// </para>
 /// </summary>
 public sealed class HomeService : IHomeService
@@ -29,9 +29,6 @@ public sealed class HomeService : IHomeService
 
     /// <summary>At most six testimonials (ARCHITECTURE 22.4).</summary>
     private const int TestimonialCount = 6;
-
-    /// <summary>The latest eight gallery photos (DESIGN 4).</summary>
-    private const int GalleryPhotoCount = 8;
 
     /// <summary>The four owner-supplied Hero mosaic photos (DESIGN 4).</summary>
     private const int HeroPhotoCount = 4;
@@ -56,6 +53,9 @@ public sealed class HomeService : IHomeService
 
     /// <summary>The owner-supplied What We Do background photo named by DESIGN 4.</summary>
     private const string MissionBackgroundImagePath = "/images/mission-bg.jpg";
+
+    /// <summary>The owner-supplied Closing CTA background photo named by DESIGN 4.</summary>
+    private const string ClosingCtaBackgroundImagePath = "/images/home/closing-cta-bg.jpg";
 
     /// <summary>The NGO card clamps two lines, so no more than this is sent (the listing's limit).</summary>
     private const int NgoDescriptionLength = 240;
@@ -86,7 +86,6 @@ public sealed class HomeService : IHomeService
             programmes.Categories,
             programmes.SelectedCategory,
             await GetTestimonialsAsync(cancellationToken),
-            await GetGalleryPhotosAsync(cancellationToken),
             await GetPartnerLogosAsync(cancellationToken),
             fundingPercent,
             completedPercent,
@@ -310,33 +309,9 @@ public sealed class HomeService : IHomeService
             .ToListAsync(cancellationToken);
 
     /// <summary>
-    /// The latest eight gallery photos (DESIGN 4). An item whose stored image file is missing is skipped
-    /// rather than rendered as a blank tile. The gallery has no caption field, so the item's title is the
-    /// image's alternative text (`GalleryItem` in ARCHITECTURE 28.4).
-    /// </summary>
-    private async Task<IReadOnlyList<HomeGalleryPhoto>> GetGalleryPhotosAsync(
-        CancellationToken cancellationToken)
-    {
-        var rows = await _context.GalleryItems
-            .AsNoTracking()
-            .OrderByDescending(item => item.CreatedAtUtc)
-            .ThenByDescending(item => item.Id)
-            .Select(item => new { item.Id, item.Title, item.ImagePath })
-            .ToListAsync(cancellationToken);
-
-        return rows
-            .Where(row => ImageExists(row.ImagePath))
-            .Take(GalleryPhotoCount)
-            .Select(row => new HomeGalleryPhoto(
-                row.Id,
-                row.ImagePath,
-                string.IsNullOrWhiteSpace(row.Title) ? "Photo from a Give-AID programme" : row.Title.Trim()))
-            .ToList();
-    }
-
-    /// <summary>
-    /// Every active corporate partner whose logo file exists, in alphabetical order (DESIGN 4). A partner
-    /// without a usable logo is skipped, and Home hides the whole section when none is left.
+    /// Every active corporate partner in alphabetical order (DESIGN 4). A partner whose owner-supplied
+    /// logo file is missing is still returned, with a null path, so Home can show the approved placeholder
+    /// wordmark until the owner adds the logo (owner instruction, 24 Oct 2026).
     /// </summary>
     private async Task<IReadOnlyList<HomePartnerLogo>> GetPartnerLogosAsync(
         CancellationToken cancellationToken)
@@ -349,8 +324,10 @@ public sealed class HomeService : IHomeService
             .ToListAsync(cancellationToken);
 
         return rows
-            .Where(row => ImageExists(row.LogoPath))
-            .Select(row => new HomePartnerLogo(row.Id, row.Name, row.LogoPath))
+            .Select(row => new HomePartnerLogo(
+                row.Id,
+                row.Name,
+                ImageExists(row.LogoPath) ? row.LogoPath : null))
             .ToList();
     }
 
@@ -391,10 +368,10 @@ public sealed class HomeService : IHomeService
     }
 
     /// <summary>
-    /// The static owner artwork: the four Hero slots, the two Welcome collage photos, and the What We Do
-    /// background (DESIGN 4). The four Hero slots always exist, so the mosaic keeps its staggered shape; a
-    /// slot whose owner file is missing is reported as <c>null</c> and the view draws the approved
-    /// placeholder tile (or the dark section fallback) instead of a broken image.
+    /// The static owner artwork: the four Hero slots, the two Welcome collage photos, the What We Do
+    /// background, and the Closing CTA background (DESIGN 4). The four Hero slots always exist, so the
+    /// mosaic keeps its staggered shape; a slot whose owner file is missing is reported as <c>null</c> and
+    /// the view draws the approved placeholder tile (or the dark section fallback) instead of a broken image.
     /// </summary>
     private HomeMedia GetMedia()
     {
@@ -407,7 +384,8 @@ public sealed class HomeService : IHomeService
             heroPhotos,
             ImageExists(WelcomeMainImagePath) ? WelcomeMainImagePath : null,
             ImageExists(WelcomeSecondaryImagePath) ? WelcomeSecondaryImagePath : null,
-            ImageExists(MissionBackgroundImagePath) ? MissionBackgroundImagePath : null);
+            ImageExists(MissionBackgroundImagePath) ? MissionBackgroundImagePath : null,
+            ImageExists(ClosingCtaBackgroundImagePath) ? ClosingCtaBackgroundImagePath : null);
     }
 
     /// <summary>

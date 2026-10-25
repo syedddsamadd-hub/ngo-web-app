@@ -30,7 +30,9 @@
 .ga-hero__title {
   margin: var(--space-4) 0 var(--space-4);
   font-family: var(--font-heading);
-  font-size: var(--fs-h1);
+  /* Owner instruction (24 Oct 2026): the hero heading beside the mosaic is larger than DESIGN 4's
+     --fs-h1. The value stays derived from the token scale rather than a raw size. */
+  font-size: calc(var(--fs-3xl) * 1.15);
   font-weight: var(--fw-medium);
   line-height: var(--lh-tight);
   color: var(--color-heading);
@@ -39,8 +41,9 @@
 /* DESIGN 4 asks for a measure of about 480px; expressed as a share of the container token. */
 .ga-hero__lead {
   margin: 0 0 var(--space-6);
-  max-width: calc(var(--container-max) * 0.42);
-  font-size: var(--fs-md);
+  max-width: calc(var(--container-max) * 0.46);
+  /* Owner instruction (24 Oct 2026): the hero wording is one step larger than DESIGN 4's --fs-md. */
+  font-size: var(--fs-xl);
   color: var(--color-text-muted);
 }
 
@@ -686,6 +689,14 @@
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scroll-behavior: smooth;
+  /* The owner asked for no visible horizontal scrollbar; the track still scrolls by touch, wheel,
+     keyboard and the Previous/Next controls. */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.ga-testimonials__track::-webkit-scrollbar {
+  display: none;
 }
 
 .ga-testimonials__slide {
@@ -780,122 +791,34 @@
   }
 }
 
-/* ---------- Gallery masonry (DESIGN 4) ---------- */
+/* ---------- Our Partners logo marquee (owner layout, 24 Oct 2026) ---------- */
 
-.ga-gallery {
-  padding-block: var(--section-py);
-  background-color: var(--color-surface);
-}
-
-.ga-gallery__head {
-  margin-bottom: var(--space-6);
-  text-align: center;
-}
-
-.ga-gallery__eyebrow {
-  margin: 0 0 var(--space-2);
-  font-size: var(--fs-body);
-  font-weight: var(--fw-medium);
-  color: var(--color-primary);
-}
-
-.ga-gallery__title {
-  margin: 0;
-  font-size: var(--fs-h2);
-  color: var(--color-heading);
-}
-
-/* CSS multi-column masonry, so photos keep their own aspect ratios and a tile never splits (DESIGN 4). */
-.ga-gallery__grid {
-  columns: 2;
-  column-gap: var(--space-4);
-}
-
-.ga-gallery__tile {
-  display: block;
-  margin: 0 0 var(--space-4);
-  overflow: hidden;
-  border-radius: var(--radius-md);
-  break-inside: avoid;
-}
-
-.ga-gallery__img {
-  display: block;
-  width: 100%;
-  height: auto;
-  transition: transform var(--transition-base);
-}
-
-.ga-gallery__tile:hover .ga-gallery__img,
-.ga-gallery__tile:focus-visible .ga-gallery__img {
-  transform: scale(1.03);
-}
-
-.ga-gallery__empty {
-  margin: 0;
-  text-align: center;
-  color: var(--color-text-muted);
-}
-
-.ga-gallery__more {
-  margin-top: var(--space-7);
-  text-align: center;
-}
-
-@media (min-width: 768px) {
-  .ga-gallery__grid {
-    columns: 3;
-  }
-}
-
-@media (min-width: 992px) {
-  .ga-gallery__grid {
-    columns: 4;
-  }
-}
-
-/* ---------- Corporate Partners marquee (DESIGN 4) ---------- */
-
+/* A compact strip directly below Our Programmes. It adds no section fill or heading: the page
+   background shows through and only the logos are visible. */
 .ga-partners {
-  padding-block: var(--section-py);
-  background-color: var(--color-bg);
-}
-
-.ga-partners__head {
-  margin-bottom: var(--space-6);
-  text-align: center;
-}
-
-.ga-partners__eyebrow {
-  margin: 0 0 var(--space-2);
-  font-size: var(--fs-body);
-  font-weight: var(--fw-medium);
-  color: var(--color-primary);
-}
-
-.ga-partners__title {
-  margin: 0;
-  font-size: var(--fs-h2);
-  color: var(--color-heading);
+  padding-block: var(--space-6);
+  background-color: transparent;
 }
 
 .ga-partners__viewport {
   overflow: hidden;
 }
 
-/* Fewer than six logos, no JavaScript, or reduced motion: a centred wrapping static row (DESIGN 4). */
+/* No JavaScript or reduced motion: a centred wrapping static row. */
 .ga-partners__track {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: var(--space-5);
+  align-items: center;
+  gap: var(--space-6);
 }
 
 .ga-partners__set {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: var(--space-5);
+  align-items: center;
+  gap: var(--space-6);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -905,28 +828,37 @@
   display: none;
 }
 
+/* Logos only: no tile fill, border, or padding. The minimum width keeps the two-set loop wider than
+   the viewport when only a few partners exist, so no blank gap appears mid-scroll. */
 .ga-partners__tile {
   display: grid;
   place-items: center;
-  width: calc(var(--space-7) * 4);
-  height: calc(var(--space-7) * 5 / 3);
-  padding: var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background-color: var(--color-surface);
+  min-width: calc(var(--space-7) * 3);
+  padding: 0;
+  border: 0;
+  background: none;
 }
 
 .ga-partners__logo {
-  max-width: 100%;
+  max-width: calc(var(--space-7) * 3);
   width: auto;
   height: var(--size-logo-h);
   object-fit: contain;
 }
 
+/* The owner adds logo files later; until then each partner shows its name as a quiet wordmark. */
+.ga-partners__placeholder {
+  font-family: var(--font-heading);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
 .ga-partners__controls {
   display: none;
   justify-content: center;
-  margin-top: var(--space-5);
+  margin-top: var(--space-3);
 }
 
 .ga-partners__pause {
@@ -970,7 +902,7 @@
 /* The padding is the gap between the two sets, so -50% is exactly one full set and the loop is seamless. */
 .ga-partners.is-marquee .ga-partners__set {
   flex-wrap: nowrap;
-  padding-right: var(--space-5);
+  padding-right: var(--space-6);
 }
 
 .ga-partners.is-marquee .ga-partners__duplicate {
@@ -1001,28 +933,26 @@
 }
 
 @media (max-width: 767.98px) {
+  .ga-partners {
+    padding-block: var(--space-5);
+  }
+
   .ga-partners__tile {
-    width: calc(var(--space-7) * 3);
-    height: var(--space-7);
-    padding: var(--space-2);
+    min-width: calc(var(--space-7) * 2);
   }
 
   .ga-partners__logo {
+    max-width: calc(var(--space-7) * 2);
     height: calc(var(--size-logo-h) * 2 / 3);
+  }
+
+  .ga-partners__placeholder {
+    font-size: var(--fs-body);
   }
 }
 
-/* DESIGN 4: no scaling and no marquee under reduced motion, with no duplicate set and no control. */
+/* DESIGN 4: no marquee under reduced motion, with no duplicate set and no control. */
 @media (prefers-reduced-motion: reduce) {
-  .ga-gallery__img {
-    transition: none;
-  }
-
-  .ga-gallery__tile:hover .ga-gallery__img,
-  .ga-gallery__tile:focus-visible .ga-gallery__img {
-    transform: none;
-  }
-
   .ga-partners.is-marquee .ga-partners__track {
     flex-wrap: wrap;
     justify-content: center;

@@ -2180,3 +2180,135 @@ textarea.ga-control {
     flex: 1 1 auto;
   }
 }
+
+/* ============================================================================
+   Home scroll reveal (owner request, 24 Oct 2026)
+   ----------------------------------------------------------------------------
+   A small IntersectionObserver in wwwroot/js/reveal.js adds is-visible once a
+   marked element enters the viewport. Only opacity and transform animate, so no
+   layout shifts occur, and the motion is disabled entirely under reduced motion.
+   The hidden state requires the ga-js class, so the page stays fully visible
+   without JavaScript.
+   ========================================================================== */
+
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    --ga-reveal-y: var(--space-6);
+    --ga-reveal-x: var(--space-7);
+    /* The project's motion tokens pair a duration with its easing ("600ms ease"), which cannot be
+       split across the transition and animation longhands, so the reveal keeps its own pair: the
+       same 600ms as --transition-slide with a softer deceleration. */
+    --ga-reveal-duration: 600ms;
+    --ga-reveal-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* A single marked element: fade plus its direction. */
+  .ga-js [data-ga-reveal] {
+    opacity: 0;
+    will-change: opacity, transform;
+    transition:
+      opacity var(--ga-reveal-duration) var(--ga-reveal-ease),
+      transform var(--ga-reveal-duration) var(--ga-reveal-ease);
+  }
+
+  .ga-js [data-ga-reveal="up"] {
+    transform: translate3d(0, var(--ga-reveal-y), 0);
+  }
+
+  .ga-js [data-ga-reveal="left"] {
+    transform: translate3d(calc(var(--ga-reveal-x) * -1), 0, 0);
+  }
+
+  .ga-js [data-ga-reveal="right"] {
+    transform: translate3d(var(--ga-reveal-x), 0, 0);
+  }
+
+  .ga-js [data-ga-reveal="fade"] {
+    transform: none;
+  }
+
+  .ga-js [data-ga-reveal].is-visible {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    will-change: auto;
+  }
+
+  /* The Hero copy lands first and its mosaic follows a beat later on page load. */
+  .ga-js .ga-hero__mosaic[data-ga-reveal] {
+    transition-delay: 120ms;
+  }
+
+  /* A group (card grid, pillar row): its children stagger upward into view. The animation is
+     separate from each card's own hover transition, so the hover lift keeps its normal timing. */
+  .ga-js [data-ga-reveal-group]:not(.is-visible) > * {
+    opacity: 0;
+    will-change: opacity, transform;
+  }
+
+  .ga-js [data-ga-reveal-group].is-visible > * {
+    animation: ga-reveal-up var(--ga-reveal-duration) var(--ga-reveal-ease) backwards;
+  }
+
+  .ga-js [data-ga-reveal-group].is-visible > *:nth-child(2) {
+    animation-delay: 60ms;
+  }
+
+  .ga-js [data-ga-reveal-group].is-visible > *:nth-child(3) {
+    animation-delay: 120ms;
+  }
+
+  .ga-js [data-ga-reveal-group].is-visible > *:nth-child(4) {
+    animation-delay: 180ms;
+  }
+
+  .ga-js [data-ga-reveal-group].is-visible > *:nth-child(5) {
+    animation-delay: 240ms;
+  }
+
+  .ga-js [data-ga-reveal-group].is-visible > *:nth-child(6) {
+    animation-delay: 300ms;
+  }
+
+  .ga-js [data-ga-reveal-group].is-visible > *:nth-child(7) {
+    animation-delay: 360ms;
+  }
+
+  .ga-js [data-ga-reveal-group].is-visible > *:nth-child(8) {
+    animation-delay: 420ms;
+  }
+
+  @keyframes ga-reveal-up {
+    from {
+      opacity: 0;
+      transform: translate3d(0, var(--ga-reveal-y), 0);
+    }
+
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+}
+
+/* Phones: shorter travel, and the two-sided entrances become vertical so a sideways transform can
+   never widen the page or add a horizontal scrollbar. */
+@media (prefers-reduced-motion: no-preference) and (max-width: 767.98px) {
+  :root {
+    --ga-reveal-y: var(--space-5);
+    --ga-reveal-x: var(--space-6);
+  }
+
+  .ga-js [data-ga-reveal="left"],
+  .ga-js [data-ga-reveal="right"] {
+    transform: translate3d(0, var(--ga-reveal-y), 0);
+  }
+}
+
+/* Fallback (no observer or a stalled script): show everything immediately. */
+.ga-reveal-fallback [data-ga-reveal],
+.ga-reveal-fallback [data-ga-reveal-group] > * {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+  animation: none !important;
+}

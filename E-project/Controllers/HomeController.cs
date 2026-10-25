@@ -40,7 +40,6 @@ public class HomeController : Controller
         var data = await _homeService.GetPageAsync(programmeCategory, cancellationToken);
 
         var homeUrl = Url.Action(nameof(Index), "Home") ?? "/";
-        var galleryUrl = Url.Action("Index", "Gallery") ?? "/Gallery";
         var causesUrl = Url.Action("Index", "Cause") ?? "/Causes";
         var ngosUrl = Url.Action("Index", "Ngo") ?? "/NGOs";
         var programmesUrl = Url.Action("Index", "Program") ?? "/Programmes";
@@ -139,10 +138,6 @@ public class HomeController : Controller
                     AvatarImageUrl: testimonial.AvatarPath))
                 .ToList(),
 
-            GalleryPhotos = data.GalleryPhotos
-                .Select(photo => new HomeGalleryPhotoModel(photo.ImagePath, photo.Alt, galleryUrl))
-                .ToList(),
-
             PartnerLogos = data.PartnerLogos
                 .Select(partner => new HomePartnerLogoModel(partner.Name, partner.LogoPath))
                 .ToList(),
@@ -152,12 +147,24 @@ public class HomeController : Controller
             CausesUrl = causesUrl,
             NgosUrl = ngosUrl,
             ProgrammesUrl = programmesUrl,
-            GalleryUrl = galleryUrl,
             MissionPillars = missionPillars,
             MissionBackgroundImageUrl = data.Media.MissionBackgroundImageUrl,
             AboutUrl = Url.Action("Index", "About") ?? "/About",
             WhatWeDoUrl = Url.Action("Index", "About", new { page = "what-we-do" })
                 ?? "/About?page=what-we-do",
+
+            // The Closing CTA is Home's last section (DESIGN 4). Its copy is approved and both buttons
+            // open the Causes page, the start of the donation flow; the owner photo is optional, so a
+            // missing file leaves the shared band's dark surface in place.
+            ClosingCta = new CtaBandModel(
+                "Your small help can change a life",
+                "Pick a cause, choose an amount and donate in a few simple steps.",
+                data.Media.ClosingCtaImageUrl,
+                new[]
+                {
+                    new CtaBandAction("Donate Now", causesUrl, CtaBandActionStyle.Donate, "heart"),
+                    new CtaBandAction("Explore causes", causesUrl, CtaBandActionStyle.Light)
+                }),
 
             HeroPhotos = data.Media.HeroPhotos.Select(photo => photo.Url).ToList(),
             WelcomeMainImageUrl = data.Media.WelcomeMainImageUrl,

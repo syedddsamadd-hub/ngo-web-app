@@ -7,9 +7,9 @@ namespace E_project.ViewModels.Home;
 /// per section from <c>IHomeService</c>, and the sections themselves are built by P6-02 to P6-07.
 /// <para>
 /// Each section's approved empty state is decided by its <c>Has…</c> flag, which is derived from the data:
-/// Featured Causes, Our Programmes, and Gallery keep their header and show their approved message, while
-/// Partner NGOs and Testimonials hide the whole section (DESIGN Section 4). The Welcome progress bars are
-/// always shown and never hidden because of empty data.
+/// Featured Causes and Our Programmes keep their header and show their approved message, while Partner
+/// NGOs and Testimonials hide the whole section (DESIGN Section 4). The compact Partners strip hides only
+/// when no active partner exists, and the Welcome progress bars are always shown.
 /// </para>
 /// </summary>
 public sealed class HomeViewModel
@@ -32,10 +32,11 @@ public sealed class HomeViewModel
     /// <summary>Up to six Testimonial Cards in the Admin's order (DESIGN 4; ARCHITECTURE 22.4).</summary>
     public required IReadOnlyList<TestimonialCardModel> Testimonials { get; init; }
 
-    /// <summary>The latest eight gallery photos, every one linking to the Gallery page (DESIGN 4).</summary>
-    public required IReadOnlyList<HomeGalleryPhotoModel> GalleryPhotos { get; init; }
-
-    /// <summary>The corporate partner logos of the marquee, alphabetically (DESIGN 4).</summary>
+    /// <summary>
+    /// The active corporate partners of the compact logo marquee, alphabetically (DESIGN 4). A partner
+    /// without a stored logo file carries a null <see cref="HomePartnerLogoModel.LogoUrl"/> and renders
+    /// its name as a wordmark placeholder instead (owner instruction, 24 Oct 2026).
+    /// </summary>
     public required IReadOnlyList<HomePartnerLogoModel> PartnerLogos { get; init; }
 
     /// <summary>The Causes page, the start of the donation flow (DESIGN 4 Hero and the navbar's rule).</summary>
@@ -77,8 +78,11 @@ public sealed class HomeViewModel
     /// <summary>The Programmes listing, the Our Programmes section's "View all programmes" destination.</summary>
     public required string ProgrammesUrl { get; init; }
 
-    /// <summary>The Gallery page, the destination of every photo and the "View gallery" button (DESIGN 4).</summary>
-    public required string GalleryUrl { get; init; }
+    /// <summary>
+    /// The Closing CTA, Home's last section before the footer (DESIGN 4). It reuses the shared CTA Band
+    /// with the approved copy, the two Causes buttons, and the optional owner photo.
+    /// </summary>
+    public required CtaBandModel ClosingCta { get; init; }
 
     /// <summary>The "Funding goal reached" percentage, computed by the service (DESIGN 4).</summary>
     public required int FundingGoalReachedPercent { get; init; }
@@ -101,14 +105,15 @@ public sealed class HomeViewModel
     /// <summary>The whole Testimonials section is hidden when nothing is published (DESIGN 4).</summary>
     public bool HasTestimonials => Testimonials.Count > 0;
 
-    /// <summary>The Gallery keeps its header and shows "No photos yet. Please check back soon." (DESIGN 4).</summary>
-    public bool HasGalleryPhotos => GalleryPhotos.Count > 0;
-
-    /// <summary>The whole corporate Partners section is hidden when no partner has a usable logo (DESIGN 4).</summary>
+    /// <summary>The compact Partners strip is hidden only when the Admin has no active partner at all.</summary>
     public bool HasPartnerLogos => PartnerLogos.Count > 0;
 
-    /// <summary>Six or more logos scroll; fewer than six show the approved static, wrapping row (DESIGN 4).</summary>
-    public bool HasMarqueePartnerLogos => PartnerLogos.Count >= 6;
+    /// <summary>
+    /// True whenever a partner exists, so the strip always scrolls where motion is allowed. This follows
+    /// the owner's instruction of 24 Oct 2026 (a continuously moving logo marquee) over DESIGN 4's
+    /// six-logo threshold; reduced motion still shows the static row.
+    /// </summary>
+    public bool HasMarqueePartnerLogos => PartnerLogos.Count > 0;
 
     /// <summary>True when at least one real category chip exists beside "All".</summary>
     public bool HasProgrammeCategories => ProgrammeFilters.Count > 1;
@@ -132,13 +137,7 @@ public sealed record HomeProgrammeFilterModel(
 /// <param name="IconKey">Which approved pillar icon to draw: <c>heart</c>, <c>meal</c>, or <c>education</c>.</param>
 public sealed record HomeMissionPillarModel(string Title, string Description, string Url, string IconKey);
 
-/// <summary>One Home gallery photo (DESIGN 4): the whole tile is a link to the Gallery page.</summary>
-/// <param name="ImageUrl">The stored relative image path, which the controller also confirmed exists.</param>
-/// <param name="Alt">The image's alternative text.</param>
-/// <param name="Url">The Gallery page destination.</param>
-public sealed record HomeGalleryPhotoModel(string ImageUrl, string Alt, string Url);
-
 /// <summary>One corporate partner logo tile (DESIGN 4): not clickable, with the name as its alt text.</summary>
 /// <param name="Name">The partner name, used for the logo's alternative text.</param>
 /// <param name="LogoUrl">The stored relative logo path.</param>
-public sealed record HomePartnerLogoModel(string Name, string LogoUrl);
+public sealed record HomePartnerLogoModel(string Name, string? LogoUrl);
