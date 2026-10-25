@@ -9,50 +9,132 @@
     ViewData["Title"] = "Gallery";
 }
 
-<h1 class="ga-visually-hidden">Gallery</h1>
-
 @if (Model.HasSlides)
 {
-    <section class="ga-carousel"
+    <section class="ga-gallery-hero"
              data-ga-carousel
              role="region"
              aria-roledescription="carousel"
              aria-label="Gallery stories">
-        <div class="ga-carousel__viewport">
-            <ul class="ga-carousel__track" data-ga-carousel-track aria-live="off">
+
+        <div class="ga-gallery-hero__viewport">
+            <ul class="ga-gallery-hero__track"
+                data-ga-carousel-track
+                aria-live="off">
+
                 @for (var index = 0; index < Model.Slides.Count; index++)
                 {
                     var slide = Model.Slides[index];
                     var isFirst = index == 0;
 
-                    <li class="ga-carousel__slide@(isFirst ? " is-active" : null)"
+                    <li class="ga-gallery-hero__slide@(isFirst ? " is-active" : "")"
                         data-ga-slide
                         role="group"
                         aria-roledescription="slide"
                         aria-label="@(index + 1) of @Model.Slides.Count"
-                        aria-hidden="@(isFirst ? null : "true")"
-                        inert="@(isFirst ? null : "true")">
-                        <img class="ga-carousel__image"
+                        aria-hidden="@(isFirst ? "false" : "true")"
+                        inert="@(!isFirst ? "" : null)">
+
+                        <img class="ga-gallery-hero__image"
                              src="@slide.ImagePath"
                              alt=""
                              loading="@(isFirst ? "eager" : "lazy")"
                              fetchpriority="@(isFirst ? "high" : null)" />
-                        <span class="ga-carousel__overlay" aria-hidden="true"></span>
 
-                        <div class="ga-carousel__content">
-                            <div class="ga-container">
-                                <div class="ga-carousel__text">
-                                    <span class="ga-carousel__chip">@slide.NgoName</span>
-                                    <h2 class="ga-carousel__title">@slide.Title</h2>
-                                    <p class="ga-carousel__desc">@slide.ShortDescription</p>
-                                    <a class="ga-btn ga-btn--light ga-btn--lg ga-btn--pill" href="@slide.Url">
-                                        <span>Learn more</span>
-                                        <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
-                                            <path d="M7 6l6 6-6 6" />
-                                            <path d="M13 6l6 6-6 6" />
-                                        </svg>
-                                    </a>
+                        <div class="ga-gallery-hero__shade" aria-hidden="true"></div>
+
+                        <div class="ga-gallery-hero__layout">
+                            <div class="ga-container ga-gallery-hero__inner">
+
+                                <div class="ga-gallery-hero__copy">
+                                    <span class="ga-gallery-hero__eyebrow">
+                                        Our Gallery
+                                    </span>
+
+                                    <h1 class="ga-gallery-hero__title">
+                                        @slide.Title
+                                    </h1>
+
+                                    <p class="ga-gallery-hero__description">
+                                        @slide.ShortDescription
+                                    </p>
+
+                                    <div class="ga-gallery-hero__actions">
+                                        <a class="ga-gallery-btn ga-gallery-btn--primary"
+                                           href="@slide.Url">
+                                            <svg aria-hidden="true" viewBox="0 0 24 24"
+                                                 width="19" height="19" fill="none"
+                                                 stroke="currentColor" stroke-width="1.8">
+                                                <path d="M12 20s-7-4.35-7-9a4 4 0 017-2.65A4 4 0 0119 11c0 4.65-7 9-7 9z" />
+                                            </svg>
+                                            <span>Support the Cause</span>
+                                            <span aria-hidden="true">→</span>
+                                        </a>
+
+                                        <a class="ga-gallery-btn ga-gallery-btn--outline"
+                                           href="#gallery-stories-title">
+                                            Browse Gallery
+                                            <span aria-hidden="true">↗</span>
+                                        </a>
+                                    </div>
+
+                                    <div class="ga-gallery-hero__slide-caption">
+                                        <span class="ga-gallery-hero__caption-line"></span>
+                                        <span>@slide.NgoName</span>
+                                    </div>
                                 </div>
+
+                                @* <aside class="ga-gallery-donation"
+                                       aria-label="Donation information">
+
+                                    <div class="ga-gallery-donation__top">
+                                        <span class="ga-gallery-donation__heart"
+                                              aria-hidden="true">♥</span>
+                                        <span>Quick Donation</span>
+                                    </div>
+
+                                    <div class="ga-gallery-donation__leaf"
+                                         aria-hidden="true">❧</div>
+
+                                    <h2 class="ga-gallery-donation__title">
+                                        Help Create Brighter Futures
+                                    </h2>
+
+                                    <p class="ga-gallery-donation__description">
+                                        Your support can help communities access
+                                        education, healthcare and new opportunities.
+                                    </p>
+
+                                    <div class="ga-gallery-donation__amounts"
+                                         aria-label="Suggested donation amounts">
+
+                                        <span>$10</span>
+                                        <span class="is-selected">$25</span>
+                                        <span>$50</span>
+                                        <span>$100</span>
+                                    </div>
+
+                                    <div class="ga-gallery-donation__frequency">
+                                        <span class="ga-gallery-donation__calendar"
+                                              aria-hidden="true">▦</span>
+                                        <span>Give Monthly</span>
+                                        <span class="ga-gallery-donation__switch"
+                                              aria-hidden="true">
+                                            <span></span>
+                                        </span>
+                                    </div>
+
+                                    <a class="ga-gallery-donation__button"
+                                       href="@slide.Url">
+                                        Donate Now
+                                        <span aria-hidden="true">→</span>
+                                    </a>
+
+                                    <p class="ga-gallery-donation__note">
+                                        Every contribution can make a difference.
+                                    </p>
+                                </aside> *@
+
                             </div>
                         </div>
                     </li>
@@ -62,82 +144,114 @@
 
         @if (Model.HasControls)
         {
-            <button class="ga-carousel__arrow ga-carousel__arrow--prev"
+            <button class="ga-gallery-hero__arrow ga-gallery-hero__arrow--prev"
                     type="button"
                     data-ga-carousel-prev
                     aria-label="Previous slide">
-                <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M15 6l-6 6 6 6" />
-                </svg>
+                <span aria-hidden="true">←</span>
             </button>
 
-            <button class="ga-carousel__arrow ga-carousel__arrow--next"
+            <button class="ga-gallery-hero__arrow ga-gallery-hero__arrow--next"
                     type="button"
                     data-ga-carousel-next
                     aria-label="Next slide">
-                <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M9 6l6 6-6 6" />
-                </svg>
+                <span aria-hidden="true">→</span>
             </button>
 
-            <div class="ga-carousel__dots" role="group" aria-label="Choose slide">
+            <div class="ga-gallery-hero__controls"
+                 role="group"
+                 aria-label="Choose gallery slide">
+
                 @for (var index = 0; index < Model.Slides.Count; index++)
                 {
                     var isFirst = index == 0;
 
-                    <button class="ga-carousel__dot@(isFirst ? " is-active" : null)"
+                    <button class="ga-gallery-hero__dot@(isFirst ? " is-active" : "")"
                             type="button"
                             data-ga-carousel-dot
                             data-index="@index"
                             aria-label="Go to slide @(index + 1) of @Model.Slides.Count"
                             aria-current="@(isFirst ? "true" : null)">
-                        <span class="ga-carousel__dot-mark" aria-hidden="true"></span>
+                        <span></span>
                     </button>
                 }
-            </div>
 
-            <button class="ga-carousel__toggle"
-                    type="button"
-                    data-ga-carousel-toggle
-                    aria-pressed="false"
-                    aria-label="Pause slideshow">
-                <svg class="ga-carousel__icon-pause" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-                    <rect x="7" y="5" width="3.5" height="14" rx="1" />
-                    <rect x="13.5" y="5" width="3.5" height="14" rx="1" />
-                </svg>
-                <svg class="ga-carousel__icon-play" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-                    <path d="M8 5l11 7-11 7z" />
-                </svg>
-            </button>
+                <button class="ga-gallery-hero__toggle"
+                        type="button"
+                        data-ga-carousel-toggle
+                        aria-pressed="false"
+                        aria-label="Pause slideshow">
+                    <span class="ga-gallery-hero__pause-icon" aria-hidden="true">Ⅱ</span>
+                    <span class="ga-gallery-hero__play-icon" aria-hidden="true">▶</span>
+                </button>
+            </div>
         }
     </section>
 }
 
-<section class="ga-gallery-stories" aria-labelledby="gallery-stories-title">
-    <div class="ga-container">
-        <header class="ga-gallery-stories__head">
-            <p class="ga-gallery-stories__eyebrow">Our gallery</p>
-            <h2 class="ga-gallery-stories__title" id="gallery-stories-title">Moments from our programmes</h2>
-            <p class="ga-gallery-stories__subtitle">Photos and stories from the work of our partner NGOs.</p>
-        </header>
+@* <section class="ga-gallery-impact" aria-label="Our impact">
+    <div class="ga-container ga-gallery-impact__grid">
 
-        @if (Model.EmptyState is not null)
-        {
-            <partial name="_EmptyState" model="Model.EmptyState" />
-        }
-        else
-        {
-            <div class="ga-card-grid ga-gallery-stories__grid">
-                @foreach (var story in Model.Stories)
-                {
-                    <partial name="_StoryCard" model="story" />
-                }
+        <div class="ga-gallery-impact__item">
+            <span class="ga-gallery-impact__icon" aria-hidden="true">♧</span>
+            <div>
+                <strong>50,000+</strong>
+                <span>Lives Impacted</span>
             </div>
+        </div>
 
-            @if (Model.Pagination is not null)
+        <div class="ga-gallery-impact__item">
+            <span class="ga-gallery-impact__icon" aria-hidden="true">▤</span>
+            <div>
+                <strong>12,000+</strong>
+                <span>Children Educated</span>
+            </div>
+        </div>
+
+        <div class="ga-gallery-impact__item">
+            <span class="ga-gallery-impact__icon" aria-hidden="true">♥</span>
+            <div>
+                <strong>8,500+</strong>
+                <span>Healthcare Support</span>
+            </div>
+        </div>
+
+        <div class="ga-gallery-impact__item">
+            <span class="ga-gallery-impact__icon" aria-hidden="true">❧</span>
+            <div>
+                <strong>3,200+</strong>
+                <span>Families Empowered</span>
+            </div>
+        </div>
+
+        <div class="ga-gallery-impact__trust">
+            <span class="ga-gallery-impact__shield" aria-hidden="true">✓</span>
+            <p>Give with purpose.<br />Build a better tomorrow.</p>
+        </div>
+
+    </div>
+</section> *@
+
+
+
+<section class="ga-gallery-stories">
+    <div class="ga-container">
+        <div class="ga-pinterest-grid">
+            @foreach (var story in Model.Stories)
             {
-                <partial name="_Pagination" model="Model.Pagination" />
+                @if (!string.IsNullOrWhiteSpace(story.ImageUrl))
+                {
+                    <div class="ga-pinterest-item">
+                        <img src="@story.ImageUrl"
+                             alt="@story.ImageAlt"
+                             loading="lazy" />
+                    </div>
+                }
             }
-        }
+        </div>
     </div>
 </section>
+
+
+
+

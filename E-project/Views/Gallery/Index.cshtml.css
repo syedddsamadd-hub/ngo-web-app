@@ -3,277 +3,655 @@
    by site.js: without JavaScript the first slide shows and the rest stay inert, so no dead controls
    appear. Heights follow the design's fluid band through the spacing tokens. */
 
-.ga-carousel {
-  position: relative;
-  width: 100%;
-  height: calc(var(--space-9) * 3);
-  overflow: hidden;
-  background-color: var(--color-surface-dark);
-}
+/* ==========================================
+   GIVE-AID GALLERY PAGE
+   Brand green: #1F6F5C
+========================================== */
 
-.ga-carousel__viewport {
-  height: 100%;
-}
-
-.ga-carousel__track {
-  display: flex;
-  height: 100%;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  transition: transform var(--transition-slide);
-}
-
-.ga-carousel__slide {
-  position: relative;
-  flex: 0 0 100%;
-  height: 100%;
-  overflow: hidden;
-}
-
-.ga-carousel__image {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-}
-
-/* The design's dimming layer; mobile uses the stronger overlay so white text stays readable. */
-.ga-carousel__overlay {
-  position: absolute;
-  inset: 0;
-  background-color: var(--color-overlay);
-}
-
-/* The text block sits at the bottom-left on mobile and is vertically centred from 768px. */
-.ga-carousel__content {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: flex-end;
-  padding-bottom: var(--space-7);
-}
-
-.ga-carousel__text {
-  display: grid;
-  justify-items: start;
-  gap: var(--space-3);
-  max-width: calc(var(--container-max) / 2);
-  color: var(--color-on-dark);
-}
-
-.ga-carousel__chip {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--space-5);
-  padding-inline: var(--space-3);
-  border-radius: var(--radius-pill);
-  font-size: var(--fs-small);
-  font-weight: var(--fw-medium);
-  color: var(--color-primary-dark);
-  background-color: var(--color-surface);
-}
-
-.ga-carousel__title {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  overflow: hidden;
-  margin: 0;
-  font-family: var(--font-heading);
-  font-size: var(--fs-h1);
-  font-weight: var(--fw-medium);
-  line-height: var(--lh-tight);
-  color: var(--color-on-dark);
-}
-
-.ga-carousel__desc {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  overflow: hidden;
-  margin: 0;
-  font-size: var(--fs-md);
-  color: var(--color-on-dark);
-}
-
-/* Controls: hidden until JavaScript enhances the carousel (progressive). */
-.ga-carousel__arrow,
-.ga-carousel__dots,
-.ga-carousel__toggle {
-  display: none;
-}
-
-.ga-carousel__arrow {
-  position: absolute;
-  top: 50%;
-  z-index: 2;
-  align-items: center;
-  justify-content: center;
-  width: var(--size-touch);
-  height: var(--size-touch);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-  color: var(--color-text);
-  background-color: var(--color-surface);
-  transform: translateY(-50%);
-  cursor: pointer;
-}
-
-.ga-carousel__arrow--prev {
-  left: var(--space-3);
-}
-
-.ga-carousel__arrow--next {
-  right: var(--space-3);
-}
-
-.ga-carousel.is-enhanced .ga-carousel__arrow {
-  display: inline-flex;
-}
-
-.ga-carousel__dots {
-  position: absolute;
-  bottom: var(--space-2);
-  left: 50%;
-  z-index: 2;
-  transform: translateX(-50%);
-}
-
-.ga-carousel.is-enhanced .ga-carousel__dots {
-  display: flex;
-}
-
-.ga-carousel__dot {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: var(--size-touch);
-  min-height: var(--size-touch);
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-}
-
-.ga-carousel__dot-mark {
-  display: block;
-  width: var(--space-3);
-  height: var(--space-3);
-  border-radius: var(--radius-pill);
-  background-color: var(--color-on-dark);
-  opacity: 0.6;
-}
-
-.ga-carousel__dot.is-active .ga-carousel__dot-mark {
-  width: var(--space-5);
-  opacity: 1;
-}
-
-.ga-carousel__toggle {
-  position: absolute;
-  right: var(--space-3);
-  bottom: var(--space-3);
-  z-index: 2;
-  align-items: center;
-  justify-content: center;
-  width: var(--size-touch);
-  height: var(--size-touch);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-  color: var(--color-text);
-  background-color: var(--color-surface);
-  cursor: pointer;
-}
-
-.ga-carousel.is-enhanced .ga-carousel__toggle {
-  display: inline-flex;
-}
-
-.ga-carousel__icon-play,
-.ga-carousel.is-paused .ga-carousel__icon-pause {
-  display: none;
-}
-
-.ga-carousel.is-paused .ga-carousel__icon-play {
-  display: block;
-}
-
-/* Story section (DESIGN 6.5): centred heading, then the card grid and pagination. */
+.ga-gallery-hero,
+.ga-gallery-impact,
 .ga-gallery-stories {
-  padding-block: var(--section-py);
-  background-color: var(--color-bg);
+    --gallery-green: #1F6F5C;
+    --gallery-dark: #104C3D;
+    --gallery-mint: #A8E5C7;
+    --gallery-text: #244A3D;
+    --gallery-muted: #647A70;
+    --gallery-border: #E0ECE5;
+    box-sizing: border-box;
 }
 
-.ga-gallery-stories__head {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-2);
-  max-width: calc(var(--container-max) / 2);
-  margin: 0 auto var(--space-6);
-  text-align: center;
+    .ga-gallery-hero *,
+    .ga-gallery-impact *,
+    .ga-gallery-stories * {
+        box-sizing: border-box;
+    }
+
+.ga-gallery-hero {
+    position: relative;
+    overflow: hidden;
+    min-height: 490px;
+    color: #FFFFFF;
+    background: #123C2F;
+    isolation: isolate;
 }
 
-.ga-gallery-stories__eyebrow {
-  margin: 0;
-  font-size: var(--fs-body);
-  font-weight: var(--fw-medium);
-  color: var(--color-primary);
+.ga-gallery-hero__viewport {
+    position: relative;
+    overflow: hidden;
+    min-height: 490px;
 }
 
-.ga-gallery-stories__title {
-  margin: 0;
-  font-size: var(--fs-h2);
+.ga-gallery-hero__track {
+    display: grid;
+    min-height: 490px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
 }
 
-.ga-gallery-stories__subtitle {
-  margin: 0;
-  font-size: var(--fs-md);
-  color: var(--color-text-muted);
+.ga-gallery-hero__slide {
+    position: relative;
+    grid-area: 1 / 1;
+    display: flex;
+    min-width: 0;
+    min-height: 490px;
+    overflow: hidden;
+    align-items: stretch;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 1s ease-in-out, visibility 1s ease-in-out;
+    z-index: 0;
 }
 
-.ga-gallery-stories__grid {
-  margin-bottom: var(--space-6);
+    .ga-gallery-hero__slide.is-active {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        z-index: 1;
+    }
+
+.ga-gallery-hero__image {
+    position: absolute;
+    z-index: -2;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 42%;
+    transform: scale(1.015);
 }
 
-@media (min-width: 768px) {
-  .ga-carousel {
-    height: calc(var(--space-9) * 4);
-  }
+.ga-gallery-hero__shade {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: linear-gradient( 90deg, rgba(5, 37, 26, 0.91) 0%, rgba(7, 48, 33, 0.79) 28%, rgba(9, 49, 34, 0.43) 52%, rgba(9, 43, 31, 0.12) 75%, rgba(9, 43, 31, 0.2) 100% );
+}
 
-  .ga-carousel__overlay {
-    background-color: var(--color-overlay-soft);
-  }
-
-  .ga-carousel__content {
+.ga-gallery-hero__layout {
+    display: flex;
+    width: 100%;
     align-items: center;
-    padding-bottom: 0;
-  }
-
-  .ga-carousel__arrow--prev {
-    left: var(--space-5);
-  }
-
-  .ga-carousel__arrow--next {
-    right: var(--space-5);
-  }
 }
 
-@media (min-width: 992px) {
-  .ga-carousel {
-    /* The design's fluid band: about 18rem to 34rem, following the viewport in between. */
-    height: clamp(calc(var(--space-9) * 3), 45vw, calc(var(--space-9) * 5.5));
-  }
+.ga-gallery-hero__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: 0;
+    width: min(1360px, calc(100% - 80px));
+    margin-inline: auto;
+    padding-block: 45px;
 }
 
-/* DESIGN 6.5: under reduced motion the carousel never advances itself, so its Pause control is not
-   shown (manual arrows, dots, swipe, and keys remain). */
-@media (prefers-reduced-motion: reduce) {
-  .ga-carousel.is-enhanced .ga-carousel__toggle {
+.ga-gallery-hero__copy {
+    width: 100%;
+    max-width: 570px;
+    min-width: 0;
+    animation: gaGalleryCopyIn 0.8s ease both;
+}
+
+.ga-gallery-hero__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    margin-bottom: 20px;
+    padding: 8px 15px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
+    color: #FFFFFF;
+    background: rgba(34, 159, 112, 0.9);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+}
+
+.ga-gallery-hero__title {
+    max-width: 620px;
+    margin: 0 0 19px;
+    color: #FFFFFF;
+    font-size: clamp(40px, 5.1vw, 66px);
+    font-weight: 850;
+    line-height: 1.06;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+}
+
+.ga-gallery-hero__description {
+    max-width: 450px;
+    margin: 0;
+    color: rgba(255, 255, 255, 0.91);
+    font-size: 15px;
+    line-height: 1.85;
+}
+
+.ga-gallery-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 13px;
+    margin-top: 25px;
+}
+
+.ga-gallery-btn {
+    display: inline-flex;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    gap: 11px;
+    padding: 12px 20px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 750;
+    text-decoration: none;
+    transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+}
+
+    .ga-gallery-btn:hover {
+        color: #FFFFFF;
+        transform: translateY(-2px);
+    }
+
+.ga-gallery-btn--primary {
+    background: #078363;
+}
+
+    .ga-gallery-btn--primary:hover {
+        background: #096B51;
+    }
+
+.ga-gallery-btn--outline {
+    border-color: rgba(255, 255, 255, 0.82);
+    background: rgba(255, 255, 255, 0.07);
+}
+
+    .ga-gallery-btn--outline:hover {
+        background: rgba(255, 255, 255, 0.16);
+    }
+
+.ga-gallery-hero__slide-caption {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin-top: 29px;
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 11px;
+    font-weight: 650;
+    letter-spacing: 0.03em;
+}
+
+.ga-gallery-hero__caption-line {
+    width: 27px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--gallery-mint);
+}
+
+.ga-gallery-hero__controls {
+    position: absolute;
+    z-index: 4;
+    right: 32px;
+    bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.ga-gallery-hero__dot {
+    display: grid;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    place-items: center;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+    .ga-gallery-hero__dot span {
+        display: block;
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.6);
+        transition: width 0.3s ease, background-color 0.3s ease;
+    }
+
+    .ga-gallery-hero__dot.is-active span {
+        width: 22px;
+        background: #FFFFFF;
+    }
+
+.ga-gallery-hero__toggle {
+    display: grid;
+    width: 30px;
+    height: 30px;
+    margin-left: 4px;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    border-radius: 50%;
+    color: #FFFFFF;
+    background: rgba(0, 0, 0, 0.16);
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.ga-gallery-hero__play-icon {
     display: none;
-  }
+}
+
+.ga-gallery-hero__toggle[aria-pressed="true"] .ga-gallery-hero__pause-icon {
+    display: none;
+}
+
+.ga-gallery-hero__toggle[aria-pressed="true"] .ga-gallery-hero__play-icon {
+    display: inline;
+}
+
+/* FADE-IN MOTION */
+
+@keyframes gaGalleryCopyIn {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes gaGalleryCardIn {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* TABLETS */
+
+@media (max-width: 1050px) {
+    .ga-gallery-hero__inner {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+        width: calc(100% - 64px);
+    }
+
+    .ga-gallery-hero,
+    .ga-gallery-hero__viewport,
+    .ga-gallery-hero__track,
+    .ga-gallery-hero__slide {
+        min-height: 470px;
+    }
+
+    .ga-gallery-hero__title {
+        font-size: clamp(38px, 5vw, 54px);
+    }
+
+    .ga-gallery-donation {
+        padding: 22px 18px;
+    }
+
+    .ga-gallery-donation__title {
+        font-size: 22px;
+    }
+
+    .ga-gallery-impact__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px 0;
+        width: calc(100% - 64px);
+    }
+
+    .ga-gallery-impact__item {
+        padding: 7px 18px;
+    }
+
+        .ga-gallery-impact__item:nth-child(2n) {
+            border-right: 0;
+        }
+
+        .ga-gallery-impact__item:first-child {
+            padding-left: 18px;
+        }
+
+    .ga-gallery-impact__trust {
+        justify-content: flex-start;
+        padding: 7px 18px;
+    }
+
+    .ga-gallery-stories > .ga-container {
+        width: calc(100% - 64px);
+    }
+
+    .ga-gallery-stories__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* MOBILE */
+
+@media (max-width: 700px) {
+    .ga-gallery-hero,
+    .ga-gallery-hero__viewport,
+    .ga-gallery-hero__track,
+    .ga-gallery-hero__slide {
+        min-height: 0;
+    }
+
+    .ga-gallery-hero__slide {
+        padding: 0;
+    }
+
+    .ga-gallery-hero__image {
+        object-position: center;
+    }
+
+    .ga-gallery-hero__shade {
+        background: linear-gradient( 180deg, rgba(4, 35, 25, 0.62) 0%, rgba(4, 35, 25, 0.7) 40%, rgba(4, 35, 25, 0.93) 100% );
+    }
+
+    .ga-gallery-hero__layout {
+        align-items: flex-start;
+    }
+
+    .ga-gallery-hero__inner {
+        grid-template-columns: 1fr;
+        gap: 28px;
+        width: calc(100% - 36px);
+        padding: 44px 0 58px;
+    }
+
+    .ga-gallery-hero__copy {
+        max-width: 540px;
+    }
+
+    .ga-gallery-hero__eyebrow {
+        margin-bottom: 15px;
+    }
+
+    .ga-gallery-hero__title {
+        max-width: 500px;
+        font-size: clamp(36px, 9vw, 52px);
+    }
+
+    .ga-gallery-hero__description {
+        font-size: 14px;
+    }
+
+    .ga-gallery-hero__actions {
+        gap: 10px;
+        margin-top: 21px;
+    }
+
+    .ga-gallery-btn {
+        min-height: 45px;
+        padding: 11px 15px;
+        font-size: 11px;
+    }
+
+    .ga-gallery-hero__slide-caption {
+        margin-top: 22px;
+    }
+
+    .ga-gallery-donation {
+        max-width: 390px;
+        padding: 22px;
+    }
+
+    .ga-gallery-donation__title {
+        max-width: 280px;
+        font-size: 23px;
+    }
+
+    .ga-gallery-hero__arrow {
+        top: 18px;
+        width: 34px;
+        height: 34px;
+        opacity: 1;
+        transform: none;
+    }
+
+    .ga-gallery-hero__arrow--prev {
+        right: 58px;
+        left: auto;
+    }
+
+    .ga-gallery-hero__arrow--next {
+        right: 16px;
+    }
+
+    .ga-gallery-hero__controls {
+        right: 18px;
+        bottom: 13px;
+    }
+
+    .ga-gallery-impact {
+        padding: 22px 0;
+    }
+
+    .ga-gallery-impact__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 17px 0;
+        width: calc(100% - 36px);
+    }
+
+    .ga-gallery-impact__item,
+    .ga-gallery-impact__item:first-child {
+        gap: 10px;
+        padding: 9px 12px;
+    }
+
+        .ga-gallery-impact__item:nth-child(2n) {
+            border-right: 0;
+        }
+
+    .ga-gallery-impact__icon {
+        font-size: 26px;
+    }
+
+    .ga-gallery-impact__item strong {
+        font-size: 19px;
+    }
+
+    .ga-gallery-impact__item div > span {
+        font-size: 10px;
+    }
+
+    .ga-gallery-impact__trust {
+        grid-column: 1 / -1;
+        justify-content: flex-start;
+        margin-top: 3px;
+        padding: 14px 12px 0;
+        border-top: 1px solid #D3E5D9;
+    }
+
+    .ga-gallery-stories {
+        padding: 42px 0 60px;
+    }
+
+        .ga-gallery-stories > .ga-container {
+            width: calc(100% - 36px);
+        }
+
+    .ga-gallery-stories__grid {
+        gap: 15px;
+    }
+}
+
+/* SMALL PHONES */
+
+@media (max-width: 420px) {
+    .ga-gallery-hero__inner {
+        width: calc(100% - 28px);
+        padding-top: 48px;
+    }
+
+    .ga-gallery-hero__title {
+        font-size: 36px;
+    }
+
+    .ga-gallery-hero__actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .ga-gallery-btn {
+        width: 100%;
+    }
+
+    .ga-gallery-donation {
+        padding: 19px 16px;
+    }
+
+    .ga-gallery-impact__grid {
+        width: calc(100% - 24px);
+    }
+
+    .ga-gallery-impact__item,
+    .ga-gallery-impact__item:first-child {
+        padding-inline: 8px;
+    }
+
+    .ga-gallery-impact__icon {
+        font-size: 22px;
+    }
+
+    .ga-gallery-impact__item strong {
+        font-size: 17px;
+    }
+
+    .ga-gallery-stories > .ga-container {
+        width: calc(100% - 28px);
+    }
+
+    .ga-gallery-stories__grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+    .ga-gallery-hero__slide,
+    .ga-gallery-hero__copy,
+    .ga-gallery-donation,
+    .ga-gallery-stories__grid > * {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+/* Hide left and right carousel arrows */
+.ga-gallery-hero__arrow--prev,
+.ga-gallery-hero__arrow--next {
+    display: none !important;
+}
+
+
+.ga-gallery-stories {
+    padding: 40px 0;
+}
+
+    .ga-gallery-stories .ga-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 16px;
+    }
+
+.ga-pinterest-grid {
+    column-count: 4;
+    column-gap: 16px;
+}
+
+.ga-pinterest-item {
+    break-inside: avoid;
+    margin: 0 0 16px;
+}
+
+    .ga-pinterest-item img {
+        display: block;
+        width: 100% !important;
+        height: auto !important;
+        object-fit: cover !important;
+        border-radius: 16px;
+        background: #eee;
+        transition: transform .3s ease, box-shadow .3s ease;
+    }
+
+    .ga-pinterest-item:hover img {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 24px rgba(0, 0, 0, .18);
+    }
+
+    /* Yahi asli masonry wali height difference banata hai */
+    .ga-pinterest-item:nth-child(7n+1) img {
+        aspect-ratio: 3 / 4;
+    }
+
+    .ga-pinterest-item:nth-child(7n+2) img {
+        aspect-ratio: 1 / 1;
+    }
+
+    .ga-pinterest-item:nth-child(7n+3) img {
+        aspect-ratio: 2 / 3;
+    }
+
+    .ga-pinterest-item:nth-child(7n+4) img {
+        aspect-ratio: 4 / 5;
+    }
+
+    .ga-pinterest-item:nth-child(7n+5) img {
+        aspect-ratio: 3 / 2;
+    }
+
+    .ga-pinterest-item:nth-child(7n+6) img {
+        aspect-ratio: 9 / 16;
+    }
+
+    .ga-pinterest-item:nth-child(7n+7) img {
+        aspect-ratio: 4 / 3;
+    }
+
+@media (max-width: 1100px) {
+    .ga-pinterest-grid {
+        column-count: 3;
+    }
+}
+
+@media (max-width: 700px) {
+    .ga-pinterest-grid {
+        column-count: 2;
+        column-gap: 10px;
+    }
+
+    .ga-pinterest-item {
+        margin-bottom: 10px;
+    }
 }

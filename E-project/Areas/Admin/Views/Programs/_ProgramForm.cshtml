@@ -1,0 +1,197 @@
+@model E_project.ViewModels.Admin.ProgramFormViewModel
+@{
+    // The Admin programme form (DESIGN 8.3 and 8.6), shared by Create and Edit. The page owns the <form>
+    // element because its action differs; this partial owns the fields, the image preview, and the sticky
+    // action bar. Every value is server-validated, and the view never reads the database.
+    string? Invalid(string field) =>
+        ViewData.ModelState.TryGetValue(field, out var entry) && entry.Errors.Count > 0 ? "true" : null;
+}
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="ga-error-summary" role="alert">
+        <p class="ga-admin-form-card__heading">Please fix the following:</p>
+        <div asp-validation-summary="All"></div>
+    </div>
+}
+
+<section class="ga-admin-form-card">
+    <h2 class="ga-admin-form-card__heading">Programme details</h2>
+
+    <div class="ga-admin-form-grid">
+        <div class="ga-field ga-admin-form-grid__full">
+            <label class="ga-label" asp-for="Name">
+                Name <span class="ga-required" aria-hidden="true">*</span>
+            </label>
+            <input class="ga-control" asp-for="Name"
+                   aria-invalid="@Invalid(nameof(Model.Name))" />
+            <span class="ga-field-error" asp-validation-for="Name"></span>
+        </div>
+
+        <div class="ga-field">
+            <label class="ga-label" asp-for="ProgramCategoryId">
+                Programme category <span class="ga-required" aria-hidden="true">*</span>
+            </label>
+            <select class="ga-control" asp-for="ProgramCategoryId"
+                    aria-invalid="@Invalid(nameof(Model.ProgramCategoryId))">
+                <option value="0">Choose a category</option>
+                @foreach (var option in Model.CategoryOptions)
+                {
+                    <option value="@option.Id" selected="@(option.Id == Model.ProgramCategoryId)">@option.Label</option>
+                }
+            </select>
+            <span class="ga-field-hint">The area the public programme filters and tiles use.</span>
+            <span class="ga-field-error" asp-validation-for="ProgramCategoryId"></span>
+        </div>
+
+        <div class="ga-field">
+            <label class="ga-label" asp-for="NgoId">
+                NGO <span class="ga-required" aria-hidden="true">*</span>
+            </label>
+            <select class="ga-control" asp-for="NgoId"
+                    aria-invalid="@Invalid(nameof(Model.NgoId))">
+                <option value="0">Choose an NGO</option>
+                @foreach (var option in Model.NgoOptions)
+                {
+                    <option value="@option.Id" selected="@(option.Id == Model.NgoId)">@option.Label</option>
+                }
+            </select>
+            <span class="ga-field-hint">The partner NGO that runs the programme.</span>
+            <span class="ga-field-error" asp-validation-for="NgoId"></span>
+        </div>
+
+        <div class="ga-field ga-admin-form-grid__full">
+            <label class="ga-label" asp-for="Overview">
+                Overview <span class="ga-required" aria-hidden="true">*</span>
+            </label>
+            <textarea class="ga-control" asp-for="Overview" rows="6"
+                      aria-describedby="ga-program-overview-hint"
+                      aria-invalid="@Invalid(nameof(Model.Overview))"></textarea>
+            <span class="ga-field-hint" id="ga-program-overview-hint">
+                Shown as "About this programme" on the public page. Plain text only.
+            </span>
+            <span class="ga-field-error" asp-validation-for="Overview"></span>
+        </div>
+
+        <div class="ga-field ga-admin-form-grid__full">
+            <label class="ga-label" asp-for="Goals">
+                Goals <span class="ga-required" aria-hidden="true">*</span>
+            </label>
+            <textarea class="ga-control" asp-for="Goals" rows="4"
+                      aria-describedby="ga-program-goals-hint"
+                      aria-invalid="@Invalid(nameof(Model.Goals))"></textarea>
+            <span class="ga-field-hint" id="ga-program-goals-hint">
+                One goal per line; each line becomes its own item on the public page.
+            </span>
+            <span class="ga-field-error" asp-validation-for="Goals"></span>
+        </div>
+
+        <div class="ga-field ga-admin-form-grid__full">
+            <label class="ga-label" asp-for="WhoItHelps">
+                Who it helps <span class="ga-required" aria-hidden="true">*</span>
+            </label>
+            <textarea class="ga-control" asp-for="WhoItHelps" rows="3"
+                      aria-invalid="@Invalid(nameof(Model.WhoItHelps))"></textarea>
+            <span class="ga-field-hint">The people the programme is for, in one or two sentences.</span>
+            <span class="ga-field-error" asp-validation-for="WhoItHelps"></span>
+        </div>
+
+        <div class="ga-field ga-admin-form-grid__full">
+            <label class="ga-label" asp-for="Activities">
+                Activities <span class="ga-required" aria-hidden="true">*</span>
+            </label>
+            <textarea class="ga-control" asp-for="Activities" rows="4"
+                      aria-describedby="ga-program-activities-hint"
+                      aria-invalid="@Invalid(nameof(Model.Activities))"></textarea>
+            <span class="ga-field-hint" id="ga-program-activities-hint">
+                One activity per line; each line becomes its own item on the public page.
+            </span>
+            <span class="ga-field-error" asp-validation-for="Activities"></span>
+        </div>
+
+        <div class="ga-field">
+            <label class="ga-label" asp-for="StartDate">
+                Start date <span class="ga-required" aria-hidden="true">*</span>
+            </label>
+            <input class="ga-control" asp-for="StartDate" type="date" asp-format="{0:yyyy-MM-dd}"
+                   aria-describedby="ga-program-start-hint"
+                   aria-invalid="@Invalid(nameof(Model.StartDate))" />
+            <span class="ga-field-hint" id="ga-program-start-hint">
+                A programme that starts today or later counts as upcoming on the public pages.
+            </span>
+            <span class="ga-field-error" asp-validation-for="StartDate"></span>
+        </div>
+
+        <div class="ga-field">
+            <label class="ga-label" asp-for="EndDate">End date</label>
+            <input class="ga-control" asp-for="EndDate" type="date" asp-format="{0:yyyy-MM-dd}"
+                   aria-describedby="ga-program-end-hint"
+                   aria-invalid="@Invalid(nameof(Model.EndDate))" />
+            <span class="ga-field-hint" id="ga-program-end-hint">
+                Optional. Leave it empty for a single-day or open-ended programme.
+            </span>
+            <span class="ga-field-error" asp-validation-for="EndDate"></span>
+        </div>
+
+        <div class="ga-field">
+            <label class="ga-label" asp-for="Location">
+                Location <span class="ga-required" aria-hidden="true">*</span>
+            </label>
+            <input class="ga-control" asp-for="Location"
+                   aria-invalid="@Invalid(nameof(Model.Location))" />
+            <span class="ga-field-error" asp-validation-for="Location"></span>
+        </div>
+
+        <div class="ga-field">
+            <label class="ga-label" asp-for="IsActive">Status</label>
+            <select class="ga-control" asp-for="IsActive">
+                <option value="true">Active</option>
+                <option value="false">Inactive</option>
+            </select>
+            <span class="ga-field-hint">An inactive programme is hidden from the public site.</span>
+            <span class="ga-field-error" asp-validation-for="IsActive"></span>
+        </div>
+    </div>
+</section>
+
+<section class="ga-admin-form-card">
+    <h2 class="ga-admin-form-card__heading">Image</h2>
+
+    <div class="ga-admin-form-grid">
+        <div class="ga-field ga-admin-form-grid__full">
+            <label class="ga-label" asp-for="Image">Programme image</label>
+            <div class="ga-admin-image-field">
+                <div class="ga-admin-image-field__preview">
+                    @if (!string.IsNullOrWhiteSpace(Model.ImagePath))
+                    {
+                        <img src="@Model.ImagePath" alt="The current programme image" />
+                    }
+                    else
+                    {
+                        <span class="ga-field-hint">No image</span>
+                    }
+                </div>
+                <div class="ga-admin-image-field__body">
+                    <input class="ga-control" asp-for="Image" type="file" accept=".jpg,.jpeg,.png,.webp" />
+                    <span class="ga-field-hint">
+                        JPG, PNG, or WebP, up to 2 MB. Without an image the public card shows its placeholder.
+                    </span>
+                    <span class="ga-field-error" asp-validation-for="Image"></span>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.ImagePath))
+                    {
+                        <label class="ga-admin-check">
+                            <input type="checkbox" asp-for="RemoveImage" />
+                            Remove the current image
+                        </label>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="ga-admin-actionbar">
+    <a class="ga-btn ga-btn--outline" asp-action="Index">Cancel</a>
+    <button type="submit" class="ga-btn ga-btn--primary">Save</button>
+</div>

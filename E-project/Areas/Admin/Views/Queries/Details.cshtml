@@ -1,0 +1,128 @@
+@model E_project.ViewModels.Admin.QueryDetailsViewModel
+@{
+    // The Admin query page (DESIGN 8.11; TASKS P5-13): the subject and sender, the message, the stored
+    // reply, the composer while it can still be answered, and the secondary Close action. Both the sent
+    // text and the stored reply stay plain text and are rendered through the shared encoder.
+    string? Invalid(string field) =>
+        ViewData.ModelState.TryGetValue(field, out var entry) && entry.Errors.Count > 0 ? "true" : null;
+}
+
+<div class="ga-admin-page">
+    @if (TempData["QuerySaved"] is string savedMessage)
+    {
+        <partial name="_Toast" model="@(new ToastModel(ToastTone.Success, savedMessage))" />
+    }
+
+    @if (TempData["QueryWarning"] is string warningMessage)
+    {
+        <partial name="_Toast" model="@(new ToastModel(ToastTone.Warning, warningMessage))" />
+    }
+
+    <header class="ga-admin-page__head">
+        <div class="ga-admin-page__header">
+            <h1 class="ga-admin-page__title">@Model.Details.Subject</h1>
+            <p class="ga-admin-page__description">
+                From @Model.Details.Name &lt;@Model.Details.Email&gt; · received @Model.ReceivedText ·
+                @Model.AgeText old
+            </p>
+        </div>
+
+        <a class="ga-btn ga-btn--outline" href="@Model.BackUrl">Back to queries</a>
+    </header>
+
+    <p class="ga-admin-query__badges">
+        <partial name="_StatusBadge" model="Model.Status" />
+        @if (Model.Details.IsOverdue)
+        {
+            <partial name="_StatusBadge" model="@(new StatusBadgeModel("Overdue", StatusBadgeTone.Warning))" />
+        }
+        @if (Model.RepliedText is not null)
+        {
+            <span class="ga-admin-query__replied">Replied @Model.RepliedText</span>
+        }
+    </p>
+
+    <section class="ga-admin-query__card" aria-labelledby="ga-query-message-heading">
+        <h2 class="ga-admin-form-card__heading" id="ga-query-message-heading">Message</h2>
+
+        <div class="ga-admin-query__sender">
+            <p class="ga-admin-query__from">
+                <span class="ga-admin-query__name">@Model.Details.Name</span>
+                <a href="mailto:@Model.Details.Email">@Model.Details.Email</a>
+            </p>
+
+            @if (!string.IsNullOrWhiteSpace(Model.Details.Phone))
+            {
+                <p>Phone: <a href="tel:@Model.Details.Phone">@Model.Details.Phone</a></p>
+            }
+
+            <p class="ga-admin-query__time">Received @Model.ReceivedText · @Model.AgeText old</p>
+        </div>
+
+        <div class="ga-admin-query__body">@Html.PlainText(Model.Details.Message)</div>
+    </section>
+
+    @if (Model.Details.ReplyText is not null)
+    {
+        <section class="ga-admin-query__card ga-admin-query__card--reply" aria-labelledby="ga-query-reply-heading">
+            <h2 class="ga-admin-form-card__heading" id="ga-query-reply-heading">Reply</h2>
+            <p class="ga-admin-query__time">
+                Give-AID team@(Model.RepliedText is null ? string.Empty : $" · sent {Model.RepliedText}")
+            </p>
+            <div class="ga-admin-query__body">@Html.PlainText(Model.Details.ReplyText)</div>
+        </section>
+    }
+
+    @if (Model.CanReply)
+    {
+        <section class="ga-admin-form-card">
+            <h2 class="ga-admin-form-card__heading">Reply to @Model.Details.Name</h2>
+
+            <form method="post" action="@Model.ReplyUrl">
+                @Html.AntiForgeryToken()
+
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="ga-error-summary" role="alert">
+                        <p class="ga-admin-form-card__heading">Please fix the following:</p>
+                        <div asp-validation-summary="ModelOnly"></div>
+                    </div>
+                }
+
+                <div class="ga-field">
+                    <label class="ga-label" asp-for="ReplyText">
+                        Reply <span class="ga-required" aria-hidden="true">*</span>
+                    </label>
+                    <textarea class="ga-control" asp-for="ReplyText" rows="10" maxlength="4000"
+                              aria-invalid="@Invalid(nameof(Model.ReplyText))"></textarea>
+                    <span class="ga-field-hint">
+                        Plain text, up to 4,000 characters. Your reply is emailed to
+                        <a href="mailto:@Model.Details.Email">@Model.Details.Email</a>.
+                        Target: within 24 hours.
+                    </span>
+                    <span class="ga-field-error" asp-validation-for="ReplyText"></span>
+                </div>
+
+                <div class="ga-admin-actionbar">
+                    <button type="submit" class="ga-btn ga-btn--primary">Send reply</button>
+                </div>
+            </form>
+        </section>
+    }
+    else if (Model.Details.ReplyText is null)
+    {
+        <p class="ga-admin-query__note">
+            This query is closed without a reply. Its message stays visible here.
+        </p>
+    }
+
+    @if (Model.CanClose)
+    {
+        <div class="ga-admin-query__actions">
+            <form method="post" action="@Model.CloseUrl">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="ga-btn ga-btn--outline">Mark as closed</button>
+            </form>
+        </div>
+    }
+</div>

@@ -1,0 +1,102 @@
+@model E_project.ViewModels.Admin.PositionsListViewModel
+@{
+    // The Admin open positions list (DESIGN 8.9; TASKS P5-10). Career With Us shows the active positions in
+    // this order. Positions may be deleted permanently, so each row action opens the shared confirmation
+    // dialog and posts to Delete.
+}
+
+<div class="ga-admin-page">
+    @if (TempData["ContentSaved"] is string savedMessage)
+    {
+        <partial name="_Toast" model="@(new ToastModel(ToastTone.Success, savedMessage))" />
+    }
+
+    <header class="ga-admin-page__head">
+        <div class="ga-admin-page__header">
+            <h1 class="ga-admin-page__title">Open positions</h1>
+            <p class="ga-admin-page__description">
+                The roles listed on Career With Us. Visitors see the active positions in display order.
+            </p>
+        </div>
+
+        <a class="ga-btn ga-btn--primary" asp-action="Create">Add open position</a>
+    </header>
+
+    @if (Model.Positions.Count == 0)
+    {
+        <partial name="_EmptyState" model="@(new EmptyStateModel(
+            "No open positions yet",
+            "Add the first role to show on Career With Us.",
+            null,
+            new EmptyStateAction("Add the first open position", Url.Action("Create")!, "ga-btn--primary")))" />
+    }
+    else
+    {
+        <div class="ga-admin-table-card">
+            <table class="ga-admin-table">
+                <caption class="ga-visually-hidden">Open positions</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Position</th>
+                        <th scope="col">Type</th>
+                        <th scope="col">Location</th>
+                        <th scope="col" class="ga-admin-table__num">Order</th>
+                        <th scope="col">Status</th>
+                        <th scope="col"><span class="ga-visually-hidden">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Positions)
+                    {
+                        <tr>
+                            <td data-label="Position">
+                                <span class="ga-admin-ngo__name">@row.Title</span>
+                            </td>
+                            <td data-label="Type">@row.EmploymentType</td>
+                            <td data-label="Location">@row.Location</td>
+                            <td data-label="Order" class="ga-admin-table__num">@row.DisplayOrder</td>
+                            <td data-label="Status">
+                                <partial name="_StatusBadge" model="row.Status" />
+                            </td>
+                            <td data-label="Actions">
+                                <div class="ga-admin-table__actions">
+                                    <a class="ga-admin-icon-btn" href="@row.EditUrl"
+                                       title="Edit @row.Title" aria-label="Edit @row.Title">
+                                        <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7">
+                                            <path d="M4 20h4l10-10-4-4L4 16z" />
+                                            <path d="M13.5 6.5l4 4" />
+                                        </svg>
+                                    </a>
+
+                                    <button type="button" class="ga-admin-icon-btn ga-admin-icon-btn--danger"
+                                            title="Delete @row.Title" aria-label="Delete @row.Title"
+                                            data-ga-modal-open="ga-position-delete-@row.Id">
+                                        <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7">
+                                            <path d="M4 7h16" />
+                                            <path d="M9 7V5h6v2" />
+                                            <path d="M6 7l1 13h10l1-13" />
+                                            <path d="M10 11v5M14 11v5" />
+                                        </svg>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@* One confirmation dialog per row (DESIGN 8.9 and 9.6); its form posts to the permanent delete. *@
+@foreach (var row in Model.Positions)
+{
+    <partial name="_ConfirmModal" model="@(new ConfirmModalModel(
+        $"ga-position-delete-{row.Id}",
+        "Delete open position",
+        $"Deleting {row.Title} removes it from Career With Us permanently. This cannot be undone.",
+        row.DeleteUrl,
+        "Delete",
+        "Cancel",
+        true))" />
+}

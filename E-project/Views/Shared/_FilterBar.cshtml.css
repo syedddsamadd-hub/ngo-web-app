@@ -84,6 +84,7 @@
 }
 
 .ga-filters__select {
+  max-width: 100%;
   min-height: var(--size-touch);
   padding-inline: var(--space-3);
   border: 1px solid var(--color-border);

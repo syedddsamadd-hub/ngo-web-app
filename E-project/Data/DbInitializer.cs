@@ -22,6 +22,15 @@ public static class DbInitializer
 
     public const string AdminFullName = "Give-Aid";
 
+    // The provisioned Admin is not a registered donor, so its profile is ready from the start and the
+    // Complete Profile step never holds it up at sign-in (P2-06's gate). These are office details; the
+    // Admin can change them on My Profile. Existing rows are backfilled with the same values.
+    private const string AdminPhoneNumber = "+92 300 0000000";
+
+    private const string AdminAddress = "Give-AID head office, Karachi, Pakistan";
+
+    private const string AdminProfession = "Platform administrator";
+
     /// <summary>Cause categories, in display order (ARCHITECTURE Section 28.2 and PRD Section 7.5).</summary>
     private static readonly string[] CauseCategoryNames =
     {
@@ -94,8 +103,9 @@ public static class DbInitializer
         SeedAdminOptions options,
         ILogger logger)
     {
-        if (await userManager.FindByEmailAsync(AdminEmail) is not null)
+        if (await userManager.FindByEmailAsync(AdminEmail) is ApplicationUser existing)
         {
+            await CompleteAdminProfileAsync(userManager, existing, logger);
             return;
         }
 
@@ -111,6 +121,10 @@ public static class DbInitializer
             FullName = AdminFullName,
             UserName = AdminEmail,
             Email = AdminEmail,
+            PhoneNumber = AdminPhoneNumber,
+            Address = AdminAddress,
+            Profession = AdminProfession,
+            ProfileCompletedAtUtc = DateTimeOffset.UtcNow,
             CreatedAtUtc = DateTimeOffset.UtcNow
         };
 
@@ -125,6 +139,61 @@ public static class DbInitializer
 
         await userManager.AddToRoleAsync(admin, AdminRole);
         logger.LogInformation("Seed: created the seeded Admin account {Email}.", AdminEmail);
+    }
+
+    /// <summary>
+    /// Gives an already-existing seeded Admin a ready profile (idempotent). Only blanks are filled and the
+    /// completion flag is only set once, so anything the Admin has saved on My Profile is kept. The
+    /// Complete Profile page stays the required first step for every registered user (P2-06).
+    /// </summary>
+    private static async Task CompleteAdminProfileAsync(
+        UserManager<ApplicationUser> userManager,
+        ApplicationUser admin,
+        ILogger logger)
+    {
+        var changed = false;
+
+        if (string.IsNullOrWhiteSpace(admin.PhoneNumber))
+        {
+            admin.PhoneNumber = AdminPhoneNumber;
+            changed = true;
+        }
+
+        if (string.IsNullOrWhiteSpace(admin.Address))
+        {
+            admin.Address = AdminAddress;
+            changed = true;
+        }
+
+        if (string.IsNullOrWhiteSpace(admin.Profession))
+        {
+            admin.Profession = AdminProfession;
+            changed = true;
+        }
+
+        if (admin.ProfileCompletedAtUtc is null)
+        {
+            admin.ProfileCompletedAtUtc = DateTimeOffset.UtcNow;
+            changed = true;
+        }
+
+        if (!changed)
+        {
+            return;
+        }
+
+        var result = await userManager.UpdateAsync(admin);
+        if (result.Succeeded)
+        {
+            logger.LogInformation(
+                "Seed: the seeded Admin account {Email} has a ready profile.",
+                AdminEmail);
+            return;
+        }
+
+        logger.LogError(
+            "Seed: the seeded Admin profile could not be completed ({Errors}).",
+            string.Join(", ", result.Errors.Select(error => error.Code)));
     }
 
     private static async Task SeedCauseCategoriesAsync(AppDbContext context)

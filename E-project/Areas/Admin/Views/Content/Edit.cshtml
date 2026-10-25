@@ -1,0 +1,94 @@
+@model E_project.ViewModels.Admin.ContentPageFormViewModel
+@{
+    // The About page editor (DESIGN 8.9; TASKS P5-09). The slug travels in the route, so a tampered body can
+    // never change which public page is written; the fields are plain text and the page never reads the
+    // database.
+    string? Invalid(string field) =>
+        ViewData.ModelState.TryGetValue(field, out var entry) && entry.Errors.Count > 0 ? "true" : null;
+}
+
+<div class="ga-admin-page">
+    <header class="ga-admin-page__head">
+        <div class="ga-admin-page__header">
+            <h1 class="ga-admin-page__title">Edit @Model.PageName</h1>
+            <p class="ga-admin-page__description">
+                Last edited @Model.LastEditedText. Text saved here appears on the public page straight away.
+            </p>
+        </div>
+
+        <a class="ga-btn ga-btn--outline" href="@Model.PreviewUrl" target="_blank" rel="noopener noreferrer">
+            Preview the page
+        </a>
+    </header>
+
+    <form method="post" asp-area="Admin" asp-controller="Content" asp-action="Edit"
+          asp-route-id="@Model.Slug">
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="ga-error-summary" role="alert">
+                <p class="ga-admin-form-card__heading">Please fix the following:</p>
+                <div asp-validation-summary="All"></div>
+            </div>
+        }
+
+        <section class="ga-admin-form-card">
+            <h2 class="ga-admin-form-card__heading">Page text</h2>
+
+            <div class="ga-admin-form-grid">
+                <div class="ga-field ga-admin-form-grid__full">
+                    <label class="ga-label" asp-for="Title">
+                        Title <span class="ga-required" aria-hidden="true">*</span>
+                    </label>
+                    <input class="ga-control" asp-for="Title" maxlength="150"
+                           aria-describedby="ga-content-title-hint"
+                           aria-invalid="@Invalid(nameof(Model.Title))" />
+                    <span class="ga-field-hint" id="ga-content-title-hint">
+                        The heading at the top of the public page.
+                    </span>
+                    <span class="ga-field-error" asp-validation-for="Title"></span>
+                </div>
+
+                <div class="ga-field ga-admin-form-grid__full">
+                    <label class="ga-label" asp-for="Summary">
+                        Summary line <span class="ga-required" aria-hidden="true">*</span>
+                    </label>
+                    <input class="ga-control" asp-for="Summary" maxlength="300"
+                           aria-describedby="ga-content-summary-hint"
+                           aria-invalid="@Invalid(nameof(Model.Summary))" />
+                    <span class="ga-field-hint" id="ga-content-summary-hint">
+                        The one line under the heading, up to 300 characters. Plain text.
+                    </span>
+                    <span class="ga-field-error" asp-validation-for="Summary"></span>
+                </div>
+
+                <div class="ga-field ga-admin-form-grid__full">
+                    <label class="ga-label" asp-for="Body">
+                        Body <span class="ga-required" aria-hidden="true">*</span>
+                    </label>
+                    <textarea class="ga-control" asp-for="Body" rows="14" maxlength="8000"
+                              aria-describedby="ga-content-body-hint"
+                              aria-invalid="@Invalid(nameof(Model.Body))"></textarea>
+                    <span class="ga-field-hint" id="ga-content-body-hint">
+                        Plain text, up to 8,000 characters. Leave a blank line between paragraphs; a single
+                        line break stays inside the paragraph. HTML is shown as text, never rendered.
+                    </span>
+                    <span class="ga-field-error" asp-validation-for="Body"></span>
+                </div>
+            </div>
+        </section>
+
+        <div class="ga-admin-actionbar">
+            <a class="ga-btn ga-btn--outline" asp-area="Admin" asp-controller="Content" asp-action="Index">Cancel</a>
+            <button type="submit" class="ga-btn ga-btn--primary">Save</button>
+        </div>
+    </form>
+
+    @*
+        The repeating-items editor DESIGN 8.9 places under the body of a structured page. It sits outside the
+        page form because each delete action carries its own form in a confirmation dialog.
+    *@
+    @if (Model.Items is not null)
+    {
+        <partial name="_StructuredItems" model="Model.Items" />
+    }
+</div>

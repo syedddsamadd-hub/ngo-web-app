@@ -165,9 +165,35 @@ builder.Services.AddScoped<ICategoryAdminService, CategoryAdminService>();
 // create/edit form with its image, and the activate/deactivate actions. Causes are never deleted.
 builder.Services.AddScoped<IAdminCauseService, AdminCauseService>();
 
+// The Admin Programmes module (TASKS P5-06; DESIGN 8.6): the list with its interests figure, the
+// create/edit form with its image, and the activate/deactivate actions. Programmes are never deleted.
+builder.Services.AddScoped<IAdminProgramService, AdminProgramService>();
+
+// The Admin Partners module (TASKS P5-07; DESIGN 8.7): the list, the create/edit form with its logo, and
+// the permanent delete that design allows for a partner (RULES Section 7).
+builder.Services.AddScoped<IAdminPartnerService, AdminPartnerService>();
+
+// The Admin Gallery module (TASKS P5-08; DESIGN 8.8): the list with its carousel flag, the create/edit
+// form with its image, and the permanent delete that design allows for a gallery story (RULES Section 7).
+builder.Services.AddScoped<IAdminGalleryService, AdminGalleryService>();
+
+// The Admin Content module (TASKS P5-09; DESIGN 8.9): the seven About pages and the single contact record
+// the navbar, footer, and Contact Us page share.
+builder.Services.AddScoped<IAdminContentService, AdminContentService>();
+builder.Services.AddScoped<IAdminContentItemsService, AdminContentItemsService>();
+
 // The Admin Testimonials module (TASKS P5-12; DESIGN 8.16): the list, the create/edit form with its
 // avatar, and the permanent delete the design allows for this one content type.
 builder.Services.AddScoped<IAdminTestimonialService, AdminTestimonialService>();
+
+// The Admin FAQ module (TASKS P5-11; DESIGN 8.10): the question list with its filters, the FAQ and
+// category forms, the publish actions, and the deletes RULES Section 7 allows (a category only when empty).
+builder.Services.AddScoped<IAdminFaqService, AdminFaqService>();
+builder.Services.AddScoped<IAdminQueryService, AdminQueryService>();
+
+// The read-only Admin Users list (TASKS P5-14; DESIGN 8.12): the six approved columns, the search, and the
+// registered date range. It only reads and never projects a password hash or sign-in token.
+builder.Services.AddScoped<IAdminUserService, AdminUserService>();
 
 // The Admin Donation settings page (TASKS P5-05; DESIGN 8.5): the preset amount buttons and the two
 // limits, read by the donation page and the cause details page from the same single record.

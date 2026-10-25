@@ -631,7 +631,7 @@
 
             // A percentage on the track refers to its own width (slides x viewport), so divide by
             // the number of slides to move exactly one slide.
-            track.style.transform = "translateX(" + (-index * 100 / slides.length) + "%)";
+            // track.style.transform = "translateX(" + (-index * 100 / slides.length) + "%)";
 
             slides.forEach(function (slide, position) {
                 var active = position === index;
@@ -906,3 +906,6 @@
     window.addEventListener("load", openTarget);
     openTarget();
 })();
+
+ 
+

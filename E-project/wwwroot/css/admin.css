@@ -812,7 +812,8 @@
 
 /* The logo column: the stored image, or the NGO's initials while none exists
    (the same stand-in the public cards use). */
-.ga-admin-ngo__logo {
+.ga-admin-ngo__logo,
+.ga-admin-partner__logo {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -828,7 +829,8 @@
   color: var(--color-primary);
 }
 
-.ga-admin-ngo__logo img {
+.ga-admin-ngo__logo img,
+.ga-admin-partner__logo img {
   width: 100%;
   height: 100%;
   object-fit: contain;
@@ -925,9 +927,11 @@
 /* --- 10. Causes list (DESIGN 8.5) ----------------------------------------
    The causes list reuses the Admin table (Section 5) and the NGO name styles
    (Section 8); it adds its image thumbnail and the raised-versus-target bar
-   that the public cause cards also draw (site.css Section 9). Every value
-   comes from tokens.css. */
-.ga-admin-cause__thumb {
+   that the public cause cards also draw (site.css Section 9). The programmes
+   list (Section 12) reuses the same thumbnail through .ga-admin-thumb. Every
+   value comes from tokens.css. */
+.ga-admin-cause__thumb,
+.ga-admin-thumb {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -939,13 +943,15 @@
   background-color: var(--color-bg);
 }
 
-.ga-admin-cause__thumb img {
+.ga-admin-cause__thumb img,
+.ga-admin-thumb img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.ga-admin-cause__thumb-empty {
+.ga-admin-cause__thumb-empty,
+.ga-admin-thumb-empty {
   font-size: var(--fs-small);
   color: var(--color-text-muted);
 }
@@ -1016,4 +1022,228 @@
 
 .ga-admin-image-field__preview--round img {
   object-fit: cover;
+}
+
+/* --- 12. Programmes list (DESIGN 8.6) -----------------------------------
+   The programmes list reuses the Admin table (Section 5), the NGO name styles
+   (Section 8), and the image thumbnail (Section 10); it adds only the date
+   range, which keeps its two dates on one line in a narrow column. Every
+   value comes from tokens.css. */
+.ga-admin-program__dates {
+  white-space: nowrap;
+}
+
+/* --- 13. Partners list (DESIGN 8.7) ------------------------------------
+   The partners list reuses the Admin table (Section 5), the NGO name styles
+   and logo tile (Section 8); it adds only the website cell, which may hold a
+   long address and must wrap instead of widening the table. Every value comes
+   from tokens.css. */
+.ga-admin-partner__website {
+  color: var(--color-primary);
+  overflow-wrap: anywhere;
+}
+
+/* --- 14. Gallery list (DESIGN 8.8) --------------------------------------
+   The gallery list reuses the Admin table (Section 5), the NGO name styles
+   (Section 8), and the image thumbnail (Section 10); it adds only the date
+   cell, which keeps "25 Oct 2026" on one line in a narrow column. Every
+   value comes from tokens.css. */
+.ga-admin-gallery__date {
+  white-space: nowrap;
+}
+
+/* --- 15. Content list and contact record (DESIGN 8.9) --------------------
+   The content list reuses the Admin table (Section 5) and the NGO name styles
+   (Section 8); the contact card reuses the form card (Section 6). This section
+   adds the slug cell, the last-edited cell, and the label-and-value rows of
+   the read-only contact record. Every value comes from tokens.css. */
+.ga-admin-content__slug {
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.ga-admin-content__date {
+  white-space: nowrap;
+}
+
+.ga-admin-contact {
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-4) 0 0;
+}
+
+.ga-admin-contact__row {
+  display: grid;
+  grid-template-columns: minmax(8rem, 12rem) 1fr;
+  gap: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.ga-admin-contact__row:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.ga-admin-contact dt {
+  font-weight: var(--fw-semibold);
+  color: var(--color-heading);
+}
+
+.ga-admin-contact dd {
+  margin: 0;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.ga-admin-contact__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+@media (max-width: 575.98px) {
+  /* On a phone each label sits above its value, so a long address never wraps
+     into a narrow second column. */
+  .ga-admin-contact__row {
+    grid-template-columns: 1fr;
+    gap: var(--space-1);
+  }
+}
+
+/* --- 16. Repeating items under a Content page (DESIGN 8.9) ---------------
+   Our Team, Career With Us, and Our Achievements list their items under the
+   page body. This section only places the heading, the add button, and the
+   full-list link; the table itself is the shared Admin table (Section 5).
+   Every value comes from tokens.css. */
+.ga-admin-items__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.ga-admin-items__footer {
+  margin: var(--space-4) 0 0;
+  font-size: var(--fs-small);
+}
+
+.ga-admin-items__footer a {
+  color: var(--color-primary);
+}
+
+/* --- 17. Queries (DESIGN 8.11) -------------------------------------------
+   The inbox reuses the shared Admin table (Section 5), the status tabs
+   (Section 9), and the filter bar; it adds only the subject link and the
+   badge row, because a New query can carry the Overdue badge beside its
+   status. The query page adds the message and reply cards, the sender block,
+   and the secondary Close action. Every value comes from tokens.css. */
+.ga-admin-query__subject {
+  font-weight: var(--fw-semibold);
+  color: var(--color-primary);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.ga-admin-query__subject:hover,
+.ga-admin-query__subject:focus-visible {
+  text-decoration: underline;
+}
+
+.ga-admin-query__badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.ga-admin-query__replied {
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+}
+
+.ga-admin-query__card {
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+.ga-admin-query__card + .ga-admin-query__card,
+.ga-admin-query__card + .ga-admin-form-card {
+  margin-top: var(--space-5);
+}
+
+/* The team's answer carries the accent bar, so the two sides of the
+   conversation are told apart without relying on colour alone. */
+.ga-admin-query__card--reply {
+  border-left: var(--size-accent-bar) solid var(--color-primary);
+}
+
+.ga-admin-query__sender {
+  padding-bottom: var(--space-4);
+  margin-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.ga-admin-query__sender p {
+  margin: 0 0 var(--space-1);
+}
+
+.ga-admin-query__from {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+}
+
+.ga-admin-query__name {
+  font-weight: var(--fw-semibold);
+  color: var(--color-heading);
+}
+
+.ga-admin-query__time {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+}
+
+.ga-admin-query__body {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  color: var(--color-text);
+}
+
+.ga-admin-query__note {
+  margin-top: var(--space-5);
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+}
+
+.ga-admin-query__actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--space-5);
+}
+
+/* --- 18. Users list (DESIGN 8.12) ----------------------------------------
+   The list reuses the Admin table and its below-768px card reflow, and the
+   shared filter bar with its registered date range. It adds only the name
+   emphasis, wrapping for a long address, and the muted "Not provided"
+   value; user rows are read-only, so there is no actions column. */
+.ga-admin-user__name {
+  font-weight: var(--fw-semibold);
+  color: var(--color-heading);
+}
+
+.ga-admin-user__email {
+  overflow-wrap: anywhere;
+}
+
+.ga-admin-user__missing {
+  color: var(--color-text-muted);
 }

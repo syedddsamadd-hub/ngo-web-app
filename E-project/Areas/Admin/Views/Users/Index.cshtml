@@ -1,0 +1,81 @@
+@model E_project.ViewModels.Admin.UserListViewModel
+@{
+    // The read-only Admin Users list (DESIGN 8.12; TASKS P5-14). The toolbar is the shared filter bar with
+    // its search and registered date range, and the table is the Admin table pattern (real headers on
+    // desktop, one labelled card per row below 768px). There is no row action: this page only reads.
+    var emptyClearUrl = Model.ClearFiltersUrl ?? Url.Action("Index", "Users", new { area = "Admin" })!;
+}
+
+<div class="ga-admin-page">
+    <header class="ga-admin-page__head">
+        <div class="ga-admin-page__header">
+            <h1 class="ga-admin-page__title">Users</h1>
+            <p class="ga-admin-page__description">
+                Everyone registered on Give-AID. This list is read-only: passwords, security stamps, and
+                sign-in tokens are never shown.
+            </p>
+        </div>
+    </header>
+
+    <partial name="_FilterBar" model="Model.FilterBar" />
+
+    <p class="ga-admin-resultcount" role="status">@Model.ResultCountLabel</p>
+
+    @if (Model.Page.Items.Count == 0)
+    {
+        @if (Model.HasAnyUser)
+        {
+            <partial name="_EmptyState" model="@(new EmptyStateModel(
+                "No users match your filters",
+                "Try a different name, email, phone, or registered date range.",
+                "search",
+                new EmptyStateAction("Clear filters", emptyClearUrl)))" />
+        }
+        else
+        {
+            <partial name="_EmptyState" model="@(new EmptyStateModel(
+                "No users yet",
+                "Registered accounts appear here as soon as someone signs up.",
+                "users"))" />
+        }
+    }
+    else
+    {
+        <div class="ga-admin-table-card">
+            <table class="ga-admin-table">
+                <caption class="ga-visually-hidden">Registered users</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Name</th>
+                        <th scope="col">Email</th>
+                        <th scope="col">Phone</th>
+                        <th scope="col">Registered</th>
+                        <th scope="col" class="ga-admin-table__num">Donations</th>
+                        <th scope="col">Profile complete</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Page.Items)
+                    {
+                        <tr>
+                            <td data-label="Name">
+                                <span class="ga-admin-user__name">@row.FullName</span>
+                            </td>
+                            <td data-label="Email">
+                                <span class="ga-admin-user__email">@row.Email</span>
+                            </td>
+                            <td data-label="Phone">
+                                <span class="@(row.HasPhone ? null : "ga-admin-user__missing")">@row.PhoneLabel</span>
+                            </td>
+                            <td data-label="Registered">@row.RegisteredDateText</td>
+                            <td data-label="Donations" class="ga-admin-table__num">@row.DonationCount</td>
+                            <td data-label="Profile complete">@row.ProfileCompleteLabel</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <partial name="_Pagination" model="Model.Pagination" />
+    }
+</div>

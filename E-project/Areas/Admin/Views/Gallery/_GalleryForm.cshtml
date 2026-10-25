@@ -1,0 +1,168 @@
+@model E_project.ViewModels.Admin.GalleryFormViewModel
+@{
+    // The Admin gallery story form (DESIGN 8.3 and 8.8), shared by Create and Edit. The page owns the
+    // <form> element because its action differs; this partial owns the fields, the image preview, and the
+    // sticky action bar. Every value is server-validated, and the view never reads the database.
+    string? Invalid(string field) =>
+        ViewData.ModelState.TryGetValue(field, out var entry) && entry.Errors.Count > 0 ? "true" : null;
+}
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="ga-error-summary" role="alert">
+        <p class="ga-admin-form-card__heading">Please fix the following:</p>
+        <div asp-validation-summary="All"></div>
+    </div>
+}
+
+<section class="ga-admin-form-card">
+    <h2 class="ga-admin-form-card__heading">Story details</h2>
+
+    <div class="ga-admin-form-grid">
+        <div class="ga-field ga-admin-form-grid__full">
+            <label class="ga-label" asp-for="Title">
+                Title <span class="ga-required" aria-hidden="true">*</span>
+            </label>
+            <input class="ga-control" asp-for="Title" maxlength="150"
+                   aria-invalid="@Invalid(nameof(Model.Title))" />
+            <span class="ga-field-error" asp-validation-for="Title"></span>
+        </div>
+
+        <div class="ga-field">
+            <label class="ga-label" asp-for="NgoId">
+                NGO <span class="ga-required" aria-hidden="true">*</span>
+            </label>
+            <select class="ga-control" asp-for="NgoId"
+                    aria-invalid="@Invalid(nameof(Model.NgoId))">
+                <option value="0">Choose an NGO</option>
+                @foreach (var option in Model.NgoOptions)
+                {
+                    <option value="@option.Id" selected="@(option.Id == Model.NgoId)">@option.Label</option>
+                }
+            </select>
+            <span class="ga-field-hint">The partner NGO the story belongs to; it shows as the card's chip.</span>
+            <span class="ga-field-error" asp-validation-for="NgoId"></span>
+        </div>
+
+        <div class="ga-field">
+            <label class="ga-label" asp-for="ProgramId">Related programme</label>
+            <select class="ga-control" asp-for="ProgramId"
+                    aria-describedby="ga-gallery-program-hint"
+                    aria-invalid="@Invalid(nameof(Model.ProgramId))">
+                <option value="">No related programme</option>
+                @foreach (var option in Model.ProgramOptions)
+                {
+                    <option value="@option.Id" selected="@(option.Id == Model.ProgramId)">@option.Label</option>
+                }
+            </select>
+            <span class="ga-field-hint" id="ga-gallery-program-hint">
+                Optional. The programme must belong to the chosen NGO; the story page then links to it.
+            </span>
+            <span class="ga-field-error" asp-validation-for="ProgramId"></span>
+        </div>
+
+        <div class="ga-field">
+            <label class="ga-label" asp-for="EventDate">
+                Event date <span class="ga-required" aria-hidden="true">*</span>
+            </label>
+            <input class="ga-control" asp-for="EventDate" type="date" asp-format="{0:yyyy-MM-dd}"
+                   aria-describedby="ga-gallery-date-hint"
+                   aria-invalid="@Invalid(nameof(Model.EventDate))" />
+            <span class="ga-field-hint" id="ga-gallery-date-hint">
+                The public cards and story page show only its month and year.
+            </span>
+            <span class="ga-field-error" asp-validation-for="EventDate"></span>
+        </div>
+
+        <div class="ga-field">
+            <label class="ga-label" asp-for="Location">
+                Location <span class="ga-required" aria-hidden="true">*</span>
+            </label>
+            <input class="ga-control" asp-for="Location" maxlength="200"
+                   aria-invalid="@Invalid(nameof(Model.Location))" />
+            <span class="ga-field-error" asp-validation-for="Location"></span>
+        </div>
+
+        <div class="ga-field ga-admin-form-grid__full">
+            <label class="ga-label" asp-for="ShortDescription">
+                Short description <span class="ga-required" aria-hidden="true">*</span>
+            </label>
+            <textarea class="ga-control" asp-for="ShortDescription" rows="3" maxlength="200"
+                      aria-describedby="ga-gallery-short-hint"
+                      aria-invalid="@Invalid(nameof(Model.ShortDescription))"></textarea>
+            <span class="ga-field-hint" id="ga-gallery-short-hint">
+                Plain text, up to 200 characters. Shown on the card, in the carousel, and in search results.
+            </span>
+            <span class="ga-field-error" asp-validation-for="ShortDescription"></span>
+        </div>
+
+        <div class="ga-field ga-admin-form-grid__full">
+            <label class="ga-label" asp-for="DetailedDescription">
+                Detailed description <span class="ga-required" aria-hidden="true">*</span>
+            </label>
+            <textarea class="ga-control" asp-for="DetailedDescription" rows="8" maxlength="4000"
+                      aria-describedby="ga-gallery-detailed-hint"
+                      aria-invalid="@Invalid(nameof(Model.DetailedDescription))"></textarea>
+            <span class="ga-field-hint" id="ga-gallery-detailed-hint">
+                Plain text, up to 4,000 characters. Leave a blank line between paragraphs; the story page
+                keeps the line breaks.
+            </span>
+            <span class="ga-field-error" asp-validation-for="DetailedDescription"></span>
+        </div>
+    </div>
+</section>
+
+<section class="ga-admin-form-card">
+    <h2 class="ga-admin-form-card__heading">Photo and carousel</h2>
+
+    <div class="ga-admin-form-grid">
+        <div class="ga-field ga-admin-form-grid__full">
+            <label class="ga-label" asp-for="Image">Photo</label>
+            <div class="ga-admin-image-field">
+                <div class="ga-admin-image-field__preview">
+                    @if (!string.IsNullOrWhiteSpace(Model.ImagePath))
+                    {
+                        <img src="@Model.ImagePath" alt="The current photo" />
+                    }
+                    else
+                    {
+                        <span class="ga-admin-thumb-empty" aria-hidden="true">No photo</span>
+                    }
+                </div>
+                <div class="ga-admin-image-field__body">
+                    <input class="ga-control" asp-for="Image" type="file" accept=".jpg,.jpeg,.png,.webp" />
+                    <span class="ga-field-hint">
+                        JPG, PNG, or WebP, up to 2 MB. Landscape photos work best. While no photo is stored the
+                        public pages show their image placeholder.
+                    </span>
+                    <span class="ga-field-error" asp-validation-for="Image"></span>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.ImagePath))
+                    {
+                        <label class="ga-admin-check">
+                            <input type="checkbox" asp-for="RemoveImage" />
+                            Remove the current photo
+                        </label>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="ga-field ga-admin-form-grid__full">
+            <label class="ga-admin-check">
+                <input type="checkbox" asp-for="ShowInCarousel" />
+                Show this story in the Gallery carousel
+            </label>
+            <span class="ga-field-hint">
+                The carousel takes the six newest flagged stories. Every story appears in the cards below
+                the carousel either way.
+            </span>
+            <span class="ga-field-error" asp-validation-for="ShowInCarousel"></span>
+        </div>
+    </div>
+</section>
+
+<div class="ga-admin-actionbar">
+    <a class="ga-btn ga-btn--outline" asp-area="Admin" asp-controller="Gallery" asp-action="Index">Cancel</a>
+    <button type="submit" class="ga-btn ga-btn--primary">Save</button>
+</div>

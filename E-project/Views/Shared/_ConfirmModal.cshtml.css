@@ -1,7 +1,7 @@
 /* Confirmation modal (DESIGN 9.6): centred surface over the dimming layer, about 28rem wide. */
 .ga-modal {
   width: min(28rem, calc(100% - (var(--space-5) * 2)));
-  padding: 0;
+  padding: 10px;
   border: 0;
   border-radius: var(--radius-lg);
   color: var(--color-text);

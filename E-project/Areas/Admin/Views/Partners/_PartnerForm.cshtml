@@ -1,0 +1,121 @@
+@model E_project.ViewModels.Admin.PartnerFormViewModel
+@{
+    // The Admin partner form (DESIGN 8.3 and 8.7), shared by Create and Edit. The page owns the <form>
+    // element because its action differs; this partial owns the fields, the logo preview, and the sticky
+    // action bar. Every value is server-validated, and the view never reads the database.
+    string? Invalid(string field) =>
+        ViewData.ModelState.TryGetValue(field, out var entry) && entry.Errors.Count > 0 ? "true" : null;
+}
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="ga-error-summary" role="alert">
+        <p class="ga-admin-form-card__heading">Please fix the following:</p>
+        <div asp-validation-summary="All"></div>
+    </div>
+}
+
+<section class="ga-admin-form-card">
+    <h2 class="ga-admin-form-card__heading">Partner details</h2>
+
+    <div class="ga-admin-form-grid">
+        <div class="ga-field">
+            <label class="ga-label" asp-for="Name">
+                Name <span class="ga-required" aria-hidden="true">*</span>
+            </label>
+            <input class="ga-control" asp-for="Name"
+                   aria-invalid="@Invalid(nameof(Model.Name))" />
+            <span class="ga-field-error" asp-validation-for="Name"></span>
+        </div>
+
+        <div class="ga-field">
+            <label class="ga-label" asp-for="PartnershipType">
+                Partnership type <span class="ga-required" aria-hidden="true">*</span>
+            </label>
+            <input class="ga-control" asp-for="PartnershipType"
+                   aria-describedby="ga-partner-type-hint"
+                   aria-invalid="@Invalid(nameof(Model.PartnershipType))" />
+            <span class="ga-field-hint" id="ga-partner-type-hint">
+                For example Corporate Sponsor or Technology Partner; the public filter chips use these values.
+            </span>
+            <span class="ga-field-error" asp-validation-for="PartnershipType"></span>
+        </div>
+
+        <div class="ga-field">
+            <label class="ga-label" asp-for="WebsiteUrl">Website</label>
+            <input class="ga-control" asp-for="WebsiteUrl" type="url" inputmode="url"
+                   placeholder="https://example.com"
+                   aria-describedby="ga-partner-website-hint"
+                   aria-invalid="@Invalid(nameof(Model.WebsiteUrl))" />
+            <span class="ga-field-hint" id="ga-partner-website-hint">
+                Optional. A full address starting with http:// or https://; it opens in a new tab.
+            </span>
+            <span class="ga-field-error" asp-validation-for="WebsiteUrl"></span>
+        </div>
+
+        <div class="ga-field">
+            <label class="ga-label" asp-for="IsActive">Status</label>
+            <select class="ga-control" asp-for="IsActive">
+                <option value="true">Active</option>
+                <option value="false">Inactive</option>
+            </select>
+            <span class="ga-field-hint">An inactive partner is hidden from the public partners page.</span>
+            <span class="ga-field-error" asp-validation-for="IsActive"></span>
+        </div>
+
+        <div class="ga-field ga-admin-form-grid__full">
+            <label class="ga-label" asp-for="Description">
+                Description <span class="ga-required" aria-hidden="true">*</span>
+            </label>
+            <textarea class="ga-control" asp-for="Description" rows="4"
+                      aria-describedby="ga-partner-description-hint"
+                      aria-invalid="@Invalid(nameof(Model.Description))"></textarea>
+            <span class="ga-field-hint" id="ga-partner-description-hint">
+                Shown under the partner's name on the public page. Plain text only.
+            </span>
+            <span class="ga-field-error" asp-validation-for="Description"></span>
+        </div>
+    </div>
+</section>
+
+<section class="ga-admin-form-card">
+    <h2 class="ga-admin-form-card__heading">Logo</h2>
+
+    <div class="ga-admin-form-grid">
+        <div class="ga-field ga-admin-form-grid__full">
+            <label class="ga-label" asp-for="Logo">Partner logo</label>
+            <div class="ga-admin-image-field">
+                <div class="ga-admin-image-field__preview">
+                    @if (!string.IsNullOrWhiteSpace(Model.LogoPath))
+                    {
+                        <img src="@Model.LogoPath" alt="The current partner logo" />
+                    }
+                    else
+                    {
+                        <span class="ga-field-hint">No logo</span>
+                    }
+                </div>
+                <div class="ga-admin-image-field__body">
+                    <input class="ga-control" asp-for="Logo" type="file" accept=".jpg,.jpeg,.png,.webp" />
+                    <span class="ga-field-hint">
+                        JPG, PNG, or WebP, up to 2 MB. Without a logo the public card shows the initials.
+                    </span>
+                    <span class="ga-field-error" asp-validation-for="Logo"></span>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.LogoPath))
+                    {
+                        <label class="ga-admin-check">
+                            <input type="checkbox" asp-for="RemoveLogo" />
+                            Remove the current logo
+                        </label>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="ga-admin-actionbar">
+    <a class="ga-btn ga-btn--outline" asp-action="Index">Cancel</a>
+    <button type="submit" class="ga-btn ga-btn--primary">Save</button>
+</div>

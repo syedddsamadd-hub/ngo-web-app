@@ -1,0 +1,93 @@
+@model E_project.ViewModels.Admin.SiteContactFormViewModel
+@{
+    // The contact details form (DESIGN 8.9; TASKS P5-09). These four values are the ones the public layout
+    // already reads, so one save changes the navbar, the footer, and the Contact Us page on their next
+    // request (the P3-14 contract).
+    string? Invalid(string field) =>
+        ViewData.ModelState.TryGetValue(field, out var entry) && entry.Errors.Count > 0 ? "true" : null;
+}
+
+<div class="ga-admin-page">
+    <header class="ga-admin-page__head">
+        <div class="ga-admin-page__header">
+            <h1 class="ga-admin-page__title">Contact details</h1>
+            <p class="ga-admin-page__description">
+                Last edited @Model.LastEditedText. These values appear in the navbar, in the footer, and on
+                the Contact Us page.
+            </p>
+        </div>
+
+        <a class="ga-btn ga-btn--outline" href="@Model.PreviewUrl" target="_blank" rel="noopener noreferrer">
+            Open the Contact Us page
+        </a>
+    </header>
+
+    <form method="post" asp-area="Admin" asp-controller="Content" asp-action="Contact">
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="ga-error-summary" role="alert">
+                <p class="ga-admin-form-card__heading">Please fix the following:</p>
+                <div asp-validation-summary="All"></div>
+            </div>
+        }
+
+        <section class="ga-admin-form-card">
+            <h2 class="ga-admin-form-card__heading">Contact record</h2>
+
+            <div class="ga-admin-form-grid">
+                <div class="ga-field ga-admin-form-grid__full">
+                    <label class="ga-label" asp-for="Address">
+                        Address <span class="ga-required" aria-hidden="true">*</span>
+                    </label>
+                    <input class="ga-control" asp-for="Address" maxlength="250"
+                           aria-invalid="@Invalid(nameof(Model.Address))" />
+                    <span class="ga-field-hint">The office address shown in the footer and on the Contact Us page.</span>
+                    <span class="ga-field-error" asp-validation-for="Address"></span>
+                </div>
+
+                <div class="ga-field">
+                    <label class="ga-label" asp-for="Email">
+                        Email <span class="ga-required" aria-hidden="true">*</span>
+                    </label>
+                    <input class="ga-control" asp-for="Email" type="email" maxlength="254"
+                           autocomplete="email"
+                           aria-describedby="ga-content-email-hint"
+                           aria-invalid="@Invalid(nameof(Model.Email))" />
+                    <span class="ga-field-hint" id="ga-content-email-hint">
+                        The navbar and footer show it as a mail link; this is not the sending address.
+                    </span>
+                    <span class="ga-field-error" asp-validation-for="Email"></span>
+                </div>
+
+                <div class="ga-field">
+                    <label class="ga-label" asp-for="Phone">
+                        Phone <span class="ga-required" aria-hidden="true">*</span>
+                    </label>
+                    <input class="ga-control" asp-for="Phone" type="tel" maxlength="30"
+                           autocomplete="tel"
+                           aria-describedby="ga-content-phone-hint"
+                           aria-invalid="@Invalid(nameof(Model.Phone))" />
+                    <span class="ga-field-hint" id="ga-content-phone-hint">
+                        Digits, spaces, +, -, and brackets. The navbar shows it as a call link.
+                    </span>
+                    <span class="ga-field-error" asp-validation-for="Phone"></span>
+                </div>
+
+                <div class="ga-field ga-admin-form-grid__full">
+                    <label class="ga-label" asp-for="OfficeHours">
+                        Office hours <span class="ga-required" aria-hidden="true">*</span>
+                    </label>
+                    <input class="ga-control" asp-for="OfficeHours" maxlength="120"
+                           aria-invalid="@Invalid(nameof(Model.OfficeHours))" />
+                    <span class="ga-field-hint">For example "Mon to Sat, 9:00 AM to 5:00 PM".</span>
+                    <span class="ga-field-error" asp-validation-for="OfficeHours"></span>
+                </div>
+            </div>
+        </section>
+
+        <div class="ga-admin-actionbar">
+            <a class="ga-btn ga-btn--outline" asp-area="Admin" asp-controller="Content" asp-action="Index">Cancel</a>
+            <button type="submit" class="ga-btn ga-btn--primary">Save</button>
+        </div>
+    </form>
+</div>

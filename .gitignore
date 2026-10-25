@@ -4,4 +4,4 @@ obj/
 .aider*
 secrets.json
 # Runtime Admin uploads (RULES Section 18: never commit runtime uploads)
-wwwroot/uploads/
+**/wwwroot/uploads/

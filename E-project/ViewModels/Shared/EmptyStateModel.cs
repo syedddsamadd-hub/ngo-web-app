@@ -8,7 +8,7 @@ namespace E_project.ViewModels.Shared;
 /// <param name="Text">One explanatory line.</param>
 /// <param name="IconKey">
 /// The icon to show in the tile. Supported keys: <c>search</c>, <c>cause</c>, <c>programme</c>, <c>ngo</c>,
-/// <c>query</c>; anything else (or <c>null</c>) shows the neutral list icon.
+/// <c>query</c>, <c>users</c>; anything else (or <c>null</c>) shows the neutral list icon.
 /// </param>
 /// <param name="Action">An optional primary or outline action.</param>
 public sealed record EmptyStateModel(

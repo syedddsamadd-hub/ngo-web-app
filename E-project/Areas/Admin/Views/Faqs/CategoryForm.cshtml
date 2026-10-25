@@ -1,0 +1,80 @@
+@model E_project.ViewModels.Admin.FaqCategoryFormViewModel
+@{
+    // The Admin FAQ category form (DESIGN 8.10; TASKS P5-11), used by Create and Edit. A category that
+    // holds questions is unpublished rather than deleted (RULES Section 7).
+    string? Invalid(string field) =>
+        ViewData.ModelState.TryGetValue(field, out var entry) && entry.Errors.Count > 0 ? "true" : null;
+}
+
+<div class="ga-admin-page">
+    <header class="ga-admin-page__header">
+        <h1 class="ga-admin-page__title">@(Model.IsEdit ? "Edit category" : "Add category")</h1>
+        <p class="ga-admin-page__description">
+            A category is the group heading the Help Centre shows above its questions.
+        </p>
+    </header>
+
+    <partial name="_FaqTabs" model="@("categories")" />
+
+    <form method="post" asp-area="Admin" asp-controller="Faqs"
+          asp-action="@(Model.IsEdit ? "EditCategory" : "CreateCategory")"
+          asp-route-id="@(Model.IsEdit ? Model.Id : (int?)null)">
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="ga-error-summary" role="alert">
+                <p class="ga-admin-form-card__heading">Please fix the following:</p>
+                <div asp-validation-summary="All"></div>
+            </div>
+        }
+
+        <section class="ga-admin-form-card">
+            <h2 class="ga-admin-form-card__heading">Category details</h2>
+
+            <div class="ga-admin-form-grid">
+                <div class="ga-field ga-admin-form-grid__full">
+                    <label class="ga-label" asp-for="Name">
+                        Name <span class="ga-required" aria-hidden="true">*</span>
+                    </label>
+                    <input class="ga-control" asp-for="Name" maxlength="100"
+                           aria-invalid="@Invalid(nameof(Model.Name))" />
+                    <span class="ga-field-hint">
+                        Shown as the group heading on the Help Centre, up to 100 characters.
+                    </span>
+                    <span class="ga-field-error" asp-validation-for="Name"></span>
+                </div>
+
+                <div class="ga-field">
+                    <label class="ga-label" asp-for="DisplayOrder">
+                        Display order <span class="ga-required" aria-hidden="true">*</span>
+                    </label>
+                    <input class="ga-control" asp-for="DisplayOrder" type="number" min="0" max="999" step="1"
+                           aria-invalid="@Invalid(nameof(Model.DisplayOrder))" />
+                    <span class="ga-field-hint">A lower number appears first.</span>
+                    <span class="ga-field-error" asp-validation-for="DisplayOrder"></span>
+                </div>
+
+                <div class="ga-field">
+                    <label class="ga-label" asp-for="IsPublished">Status</label>
+                    <select class="ga-control" asp-for="IsPublished">
+                        <option value="true">Published</option>
+                        <option value="false">Unpublished</option>
+                    </select>
+                    <span class="ga-field-hint">
+                        An unpublished category and its questions are hidden from the Help Centre.
+                    </span>
+                    <span class="ga-field-error" asp-validation-for="IsPublished"></span>
+                </div>
+            </div>
+        </section>
+
+        <p class="ga-admin-page__description">
+            A category can be deleted only while it has no FAQs; unpublish it to hide a category that
+            still holds questions.
+        </p>
+
+        <div class="ga-admin-actionbar">
+            <a class="ga-btn ga-btn--outline" asp-area="Admin" asp-controller="Faqs" asp-action="Categories">Cancel</a>
+            <button type="submit" class="ga-btn ga-btn--primary">Save</button>
+        </div>
+    </form>
+</div>

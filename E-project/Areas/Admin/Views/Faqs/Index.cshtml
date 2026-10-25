@@ -1,0 +1,166 @@
+@model E_project.ViewModels.Admin.FaqListViewModel
+@{
+    // The Admin FAQ list (DESIGN 8.10; TASKS P5-11). The Help Centre reads these rows, so publishing,
+    // hiding, or deleting a question changes the public page at its next request. An FAQ may be deleted
+    // permanently (RULES Section 7), which is why each row carries the shared confirmation dialog.
+    var emptyClearUrl = Model.ClearFiltersUrl ?? Url.Action("Index", "Faqs", new { area = "Admin" })!;
+    var createUrl = Url.Action("Create", "Faqs", new { area = "Admin" })!;
+}
+
+<div class="ga-admin-page">
+    @if (TempData["FaqSaved"] is string savedMessage)
+    {
+        <partial name="_Toast" model="@(new ToastModel(ToastTone.Success, savedMessage))" />
+    }
+
+    @if (TempData["FaqWarning"] is string warningMessage)
+    {
+        <partial name="_Toast" model="@(new ToastModel(ToastTone.Warning, warningMessage))" />
+    }
+
+    <header class="ga-admin-page__head">
+        <div class="ga-admin-page__header">
+            <h1 class="ga-admin-page__title">FAQs</h1>
+            <p class="ga-admin-page__description">
+                The Help Centre questions, grouped by category. Only a published FAQ in a published
+                category appears on the public page.
+            </p>
+        </div>
+
+        <a class="ga-btn ga-btn--primary" href="@createUrl">Add FAQ</a>
+    </header>
+
+    <partial name="_FaqTabs" model="@("faqs")" />
+
+    <partial name="_FilterBar" model="Model.FilterBar" />
+
+    <p class="ga-admin-resultcount" role="status">@Model.ResultCountLabel</p>
+
+    @if (Model.Page.Items.Count == 0)
+    {
+        @if (Model.HasAnyItem)
+        {
+            <partial name="_EmptyState" model="@(new EmptyStateModel(
+                "No FAQs match your filters",
+                "Try a different question, status, or category.",
+                "search",
+                new EmptyStateAction("Clear filters", emptyClearUrl)))" />
+        }
+        else
+        {
+            <partial name="_EmptyState" model="@(new EmptyStateModel(
+                "No FAQs yet",
+                "Add the first question so the Help Centre can answer it.",
+                "query",
+                new EmptyStateAction("Add the first FAQ", createUrl, "ga-btn--primary")))" />
+        }
+    }
+    else
+    {
+        <div class="ga-admin-table-card">
+            <table class="ga-admin-table">
+                <caption class="ga-visually-hidden">FAQs</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Question</th>
+                        <th scope="col">Category</th>
+                        <th scope="col">Common</th>
+                        <th scope="col" class="ga-admin-table__num">Order</th>
+                        <th scope="col">Status</th>
+                        <th scope="col"><span class="ga-visually-hidden">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Page.Items)
+                    {
+                        <tr>
+                            <td data-label="Question">
+                                <span class="ga-admin-ngo__name">@row.Question</span>
+                            </td>
+                            <td data-label="Category">@row.CategoryName</td>
+                            <td data-label="Common">@(row.IsCommon ? "Yes" : "No")</td>
+                            <td data-label="Order" class="ga-admin-table__num">@row.DisplayOrder</td>
+                            <td data-label="Status">
+                                <partial name="_StatusBadge" model="row.Status" />
+                            </td>
+                            <td data-label="Actions">
+                                <div class="ga-admin-table__actions">
+                                    <a class="ga-admin-icon-btn" href="@row.EditUrl"
+                                       title="Edit @row.Question" aria-label="Edit @row.Question">
+                                        <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7">
+                                            <path d="M4 20h4l10-10-4-4L4 16z" />
+                                            <path d="M13.5 6.5l4 4" />
+                                        </svg>
+                                    </a>
+
+                                    @if (row.IsPublished)
+                                    {
+                                        <button type="button" class="ga-admin-icon-btn ga-admin-icon-btn--danger"
+                                                title="Unpublish @row.Question" aria-label="Unpublish @row.Question"
+                                                data-ga-modal-open="ga-faq-unpublish-@row.Id">
+                                            <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7">
+                                                <circle cx="12" cy="12" r="8" />
+                                                <path d="M8.5 8.5l7 7" />
+                                            </svg>
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        @* Publishing needs no confirmation (DESIGN 8.3). *@
+                                        <form method="post" action="@row.ToggleUrl">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="ga-admin-icon-btn"
+                                                    title="Publish @row.Question" aria-label="Publish @row.Question">
+                                                <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7">
+                                                    <circle cx="12" cy="12" r="8" />
+                                                    <path d="M8.5 12.5l2.5 2.5 4.5-5" />
+                                                </svg>
+                                            </button>
+                                        </form>
+                                    }
+
+                                    <button type="button" class="ga-admin-icon-btn ga-admin-icon-btn--danger"
+                                            title="Delete @row.Question" aria-label="Delete @row.Question"
+                                            data-ga-modal-open="ga-faq-delete-@row.Id">
+                                        <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7">
+                                            <path d="M4 7h16" />
+                                            <path d="M9 7V5h6v2" />
+                                            <path d="M6 7l1 13h10l1-13" />
+                                            <path d="M10 11v5M14 11v5" />
+                                        </svg>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <partial name="_Pagination" model="Model.Pagination" />
+    }
+</div>
+
+@* One confirmation dialog per row (DESIGN 8.10 and 9.6). *@
+@foreach (var row in Model.Page.Items)
+{
+    @if (row.IsPublished)
+    {
+        <partial name="_ConfirmModal" model="@(new ConfirmModalModel(
+            $"ga-faq-unpublish-{row.Id}",
+            "Unpublish FAQ",
+            $"Unpublishing \"{row.Question}\" hides it from the Help Centre. The question is kept and can be published again.",
+            row.ToggleUrl,
+            "Unpublish",
+            "Cancel"))" />
+    }
+
+    <partial name="_ConfirmModal" model="@(new ConfirmModalModel(
+        $"ga-faq-delete-{row.Id}",
+        "Delete FAQ",
+        $"Deleting \"{row.Question}\" removes it permanently. This cannot be undone.",
+        row.DeleteUrl,
+        "Delete",
+        "Cancel",
+        true))" />
+}

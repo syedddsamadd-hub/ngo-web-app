@@ -9,14 +9,14 @@
     ViewData["Title"] = "Our Partners";
 }
 
-<partial name="_PageHeader" model="Model.Header" />
+@* <partial name="_PageHeader" m odel="Model.Header" /> *@
 
 <section class="ga-partners">
     <div class="ga-container">
 
         @* The filter chips are hidden when no partnership type exists yet, so the empty page does not
            show a lone "All" control. *@
-        @if (Model.TypeChips.Count > 1)
+        @* @if (Model.TypeChips.Count > 1)
         {
             <nav class="ga-partners__types" aria-label="Filter partners by partnership type">
                 @foreach (var chip in Model.TypeChips)
@@ -26,7 +26,7 @@
                        aria-current="@(chip.IsSelected ? "true" : null)">@chip.Name</a>
                 }
             </nav>
-        }
+        } *@
 
         @if (Model.EmptyState is not null)
         {
@@ -84,7 +84,7 @@
         <aside class="ga-partners__band" aria-labelledby="ga-partners-band-title">
             <h2 class="ga-partners__band-title" id="ga-partners-band-title">Want to partner with Give-AID?</h2>
             <p class="ga-partners__band-text">Tell us about your company and our team will explain how to become a partner.</p>
-            <a class="ga-btn ga-btn--primary" href="@Model.RaiseQueryUrl">Raise a query</a>
+            <a class="ga-btn ga-btn--primary" href="@Model.RaiseQueryUrl">Let Us Know</a>
         </aside>
     </div>
 </section>

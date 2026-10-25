@@ -1,0 +1,19 @@
+@model E_project.ViewModels.Admin.PartnerFormViewModel
+@{
+    // The create form (DESIGN 8.7; TASKS P5-07). The page owns the <form> so the POST destination is
+    // explicit and the shared partial stays usable by Edit.
+}
+
+<div class="ga-admin-page">
+    <header class="ga-admin-page__header">
+        <h1 class="ga-admin-page__title">Add partner</h1>
+        <p class="ga-admin-page__description">
+            Add a corporate partner or supporter. It appears on Our Partners and the About Our Supporters
+            page once its status is Active.
+        </p>
+    </header>
+
+    <form method="post" asp-action="Create" enctype="multipart/form-data">
+        <partial name="_PartnerForm" model="Model" />
+    </form>
+</div>

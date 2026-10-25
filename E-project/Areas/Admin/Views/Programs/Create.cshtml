@@ -1,0 +1,19 @@
+@model E_project.ViewModels.Admin.ProgramFormViewModel
+@{
+    // The create form (DESIGN 8.6; TASKS P5-06). The page owns the <form> so the POST destination is
+    // explicit and the shared partial stays usable by Edit.
+}
+
+<div class="ga-admin-page">
+    <header class="ga-admin-page__header">
+        <h1 class="ga-admin-page__title">Add programme</h1>
+        <p class="ga-admin-page__description">
+            Add a programme or event to an existing NGO. It appears on the public site once its status is
+            Active.
+        </p>
+    </header>
+
+    <form method="post" asp-action="Create" enctype="multipart/form-data">
+        <partial name="_ProgramForm" model="Model" />
+    </form>
+</div>

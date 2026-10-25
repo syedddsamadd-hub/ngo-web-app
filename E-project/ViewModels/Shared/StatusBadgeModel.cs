@@ -64,6 +64,14 @@ public static class StatusBadges
         ? new StatusBadgeModel("Active", StatusBadgeTone.Success)
         : new StatusBadgeModel("Inactive", StatusBadgeTone.Error);
 
+    /// <summary>
+    /// A record the Help Centre shows or hides: Published / Unpublished (DESIGN 8.10). Published takes the
+    /// success row and unpublished the blocking Inactive row, the same reading as Active / Inactive.
+    /// </summary>
+    public static StatusBadgeModel ForPublished(bool isPublished) => isPublished
+        ? new StatusBadgeModel("Published", StatusBadgeTone.Success)
+        : new StatusBadgeModel("Unpublished", StatusBadgeTone.Error);
+
     /// <summary>Invitation status: Sent / Failed.</summary>
     public static StatusBadgeModel ForInvitation(InvitationStatus status) => status switch
     {

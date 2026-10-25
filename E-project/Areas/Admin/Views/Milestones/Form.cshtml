@@ -1,0 +1,93 @@
+@model E_project.ViewModels.Admin.MilestoneFormViewModel
+@{
+    // The Admin milestone form (DESIGN 8.9; TASKS P5-10), used by Create and Edit. The page owns the <form>
+    // because its action differs; every value is server-validated and the view never reads the database.
+    string? Invalid(string field) =>
+        ViewData.ModelState.TryGetValue(field, out var entry) && entry.Errors.Count > 0 ? "true" : null;
+}
+
+<div class="ga-admin-page">
+    <header class="ga-admin-page__header">
+        <h1 class="ga-admin-page__title">@(Model.IsEdit ? "Edit milestone" : "Add milestone")</h1>
+        <p class="ga-admin-page__description">
+            Our Achievements shows active milestones as a timeline in display order. Plain text only.
+        </p>
+    </header>
+
+    <form method="post" asp-action="@(Model.IsEdit ? "Edit" : "Create")"
+          asp-route-id="@(Model.IsEdit ? Model.Id : (int?)null)">
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="ga-error-summary" role="alert">
+                <p class="ga-admin-form-card__heading">Please fix the following:</p>
+                <div asp-validation-summary="All"></div>
+            </div>
+        }
+
+        <section class="ga-admin-form-card">
+            <h2 class="ga-admin-form-card__heading">Milestone</h2>
+
+            <div class="ga-admin-form-grid">
+                <div class="ga-field">
+                    <label class="ga-label" asp-for="Year">
+                        Year <span class="ga-required" aria-hidden="true">*</span>
+                    </label>
+                    <input class="ga-control" asp-for="Year" type="number" inputmode="numeric"
+                           min="@E_project.ViewModels.Admin.MilestoneFormViewModel.EarliestYear"
+                           max="@E_project.ViewModels.Admin.MilestoneFormViewModel.LatestYear" step="1"
+                           aria-invalid="@Invalid(nameof(Model.Year))" />
+                    <span class="ga-field-error" asp-validation-for="Year"></span>
+                </div>
+
+                <div class="ga-field">
+                    <label class="ga-label" asp-for="DisplayOrder">
+                        Display order <span class="ga-required" aria-hidden="true">*</span>
+                    </label>
+                    <input class="ga-control" asp-for="DisplayOrder" type="number" inputmode="numeric"
+                           min="0" max="999" step="1"
+                           aria-describedby="ga-milestone-order-hint"
+                           aria-invalid="@Invalid(nameof(Model.DisplayOrder))" />
+                    <span class="ga-field-hint" id="ga-milestone-order-hint">A lower number appears first.</span>
+                    <span class="ga-field-error" asp-validation-for="DisplayOrder"></span>
+                </div>
+
+                <div class="ga-field ga-admin-form-grid__full">
+                    <label class="ga-label" asp-for="Title">
+                        Title <span class="ga-required" aria-hidden="true">*</span>
+                    </label>
+                    <input class="ga-control" asp-for="Title" maxlength="120"
+                           aria-invalid="@Invalid(nameof(Model.Title))" />
+                    <span class="ga-field-error" asp-validation-for="Title"></span>
+                </div>
+
+                <div class="ga-field ga-admin-form-grid__full">
+                    <label class="ga-label" asp-for="Description">
+                        One line <span class="ga-required" aria-hidden="true">*</span>
+                    </label>
+                    <textarea class="ga-control" asp-for="Description" rows="2" maxlength="300"
+                              aria-describedby="ga-milestone-description-hint"
+                              aria-invalid="@Invalid(nameof(Model.Description))"></textarea>
+                    <span class="ga-field-hint" id="ga-milestone-description-hint">
+                        Plain text, up to 300 characters. One sentence under the title.
+                    </span>
+                    <span class="ga-field-error" asp-validation-for="Description"></span>
+                </div>
+
+                <div class="ga-field">
+                    <label class="ga-label" asp-for="IsActive">Status</label>
+                    <select class="ga-control" asp-for="IsActive">
+                        <option value="true">Active</option>
+                        <option value="false">Inactive</option>
+                    </select>
+                    <span class="ga-field-hint">Only active milestones appear on Our Achievements.</span>
+                    <span class="ga-field-error" asp-validation-for="IsActive"></span>
+                </div>
+            </div>
+        </section>
+
+        <div class="ga-admin-actionbar">
+            <a class="ga-btn ga-btn--outline" asp-action="Index">Cancel</a>
+            <button type="submit" class="ga-btn ga-btn--primary">Save</button>
+        </div>
+    </form>
+</div>

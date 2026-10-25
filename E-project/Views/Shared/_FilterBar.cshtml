@@ -13,7 +13,8 @@
     <div class="ga-filters__row">
         <div class="ga-filters__search">
             <label class="ga-visually-hidden" for="ga-filters-search">@Model.SearchLabel</label>
-            <svg class="ga-filters__search-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+            <svg class="ga-filters__search-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none"
+            stroke="currentColor" stroke-width="2">
                 <circle cx="11" cy="11" r="7" />
                 <path d="M16 16l5 5" />
             </svg>
@@ -26,7 +27,7 @@
                    autocomplete="off" />
         </div>
 
-        @if (Model.Selects.Count > 0)
+        @if (Model.HasPanelFields)
         {
             <button type="button"
                     class="ga-btn ga-btn--outline ga-filters__toggle"
@@ -42,6 +43,18 @@
         }
 
         <div class="ga-filters__panel" id="ga-filters-panel" data-ga-panel="filters">
+            @foreach (var date in Model.DateFields)
+            {
+                <div class="ga-filters__field">
+                    <label class="ga-filters__label" for="ga-filters-@date.Name">@date.Label</label>
+                    <input class="ga-filters__select"
+                           id="ga-filters-@date.Name"
+                           type="date"
+                           name="@date.Name"
+                           value="@date.Value" />
+                </div>
+            }
+
             @foreach (var select in Model.Selects)
             {
                 <div class="ga-filters__field">
@@ -58,7 +71,7 @@
                 </div>
             }
 
-            @if (Model.Selects.Count > 0)
+            @if (Model.HasPanelFields)
             {
                 <button type="submit" class="ga-btn ga-btn--primary ga-filters__apply">Apply filters</button>
             }

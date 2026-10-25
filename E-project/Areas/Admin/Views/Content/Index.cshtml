@@ -1,0 +1,109 @@
+@model E_project.ViewModels.Admin.ContentListViewModel
+@{
+    // The Admin content list (DESIGN 8.9; TASKS P5-09). The seven About pages are edited in place, and the
+    // single contact record feeds the navbar, the footer, and the Contact Us page together.
+}
+
+<div class="ga-admin-page">
+    @if (TempData["ContentSaved"] is string savedMessage)
+    {
+        <partial name="_Toast" model="@(new ToastModel(ToastTone.Success, savedMessage))" />
+    }
+
+    <header class="ga-admin-page__head">
+        <div class="ga-admin-page__header">
+            <h1 class="ga-admin-page__title">Content</h1>
+            <p class="ga-admin-page__description">
+                The About Us pages and the contact details the whole site shows. Every page is plain text:
+                a blank line starts a new paragraph, and HTML is shown literally.
+            </p>
+        </div>
+    </header>
+
+    <div class="ga-admin-table-card">
+        <table class="ga-admin-table">
+            <caption class="ga-visually-hidden">Editable pages</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Page</th>
+                    <th scope="col">Address</th>
+                    <th scope="col">Last edited</th>
+                    <th scope="col"><span class="ga-visually-hidden">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model.Pages)
+                {
+                    <tr>
+                        <td data-label="Page">
+                            <span class="ga-admin-ngo__name">@row.PageName</span>
+                            <span class="ga-admin-ngo__reg">@row.Title</span>
+                        </td>
+                        <td data-label="Address">
+                            <span class="ga-admin-content__slug">/About?page=@row.SlugText</span>
+                        </td>
+                        <td data-label="Last edited" class="ga-admin-content__date">@row.LastEditedText</td>
+                        <td data-label="Actions">
+                            <div class="ga-admin-table__actions">
+                                <a class="ga-admin-icon-btn" href="@row.EditUrl"
+                                   title="Edit @row.PageName" aria-label="Edit @row.PageName">
+                                    <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7">
+                                        <path d="M4 20h4l10-10-4-4L4 16z" />
+                                        <path d="M13.5 6.5l4 4" />
+                                    </svg>
+                                </a>
+
+                                <a class="ga-admin-icon-btn" href="@row.PreviewUrl" target="_blank"
+                                   rel="noopener noreferrer" title="Open @row.PageName on the public site"
+                                   aria-label="Open @row.PageName on the public site">
+                                    <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7">
+                                        <path d="M14 4h6v6" />
+                                        <path d="M20 4l-9 9" />
+                                        <path d="M10 5H5v14h14v-5" />
+                                    </svg>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @* The contact record is not a page: it is one row the navbar, footer, and Contact Us page share. *@
+    <section class="ga-admin-form-card">
+        <h2 class="ga-admin-form-card__heading">Contact details</h2>
+        <p class="ga-admin-page__description">
+            Shown in the navbar, in the footer, and on the Contact Us page. One save changes all three.
+        </p>
+
+        <dl class="ga-admin-contact">
+            <div class="ga-admin-contact__row">
+                <dt>Address</dt>
+                <dd>@Model.Contact.Address</dd>
+            </div>
+            <div class="ga-admin-contact__row">
+                <dt>Email</dt>
+                <dd>@Model.Contact.Email</dd>
+            </div>
+            <div class="ga-admin-contact__row">
+                <dt>Phone</dt>
+                <dd>@Model.Contact.Phone</dd>
+            </div>
+            <div class="ga-admin-contact__row">
+                <dt>Office hours</dt>
+                <dd>@Model.Contact.OfficeHours</dd>
+            </div>
+            <div class="ga-admin-contact__row">
+                <dt>Last edited</dt>
+                <dd>@Model.Contact.LastEditedText</dd>
+            </div>
+        </dl>
+
+        <div class="ga-admin-contact__actions">
+            <a class="ga-btn ga-btn--primary" href="@Model.Contact.EditUrl">Edit contact details</a>
+            <a class="ga-btn ga-btn--outline" href="@Model.Contact.PreviewUrl" target="_blank"
+               rel="noopener noreferrer">Open the Contact Us page</a>
+        </div>
+    </section>
+</div>

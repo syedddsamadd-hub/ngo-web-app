@@ -1,0 +1,19 @@
+@model E_project.ViewModels.Admin.GalleryFormViewModel
+@{
+    // The create form (DESIGN 8.8; TASKS P5-08). The page owns the <form> so the POST destination is
+    // explicit and the shared partial stays usable by Edit.
+}
+
+<div class="ga-admin-page">
+    <header class="ga-admin-page__header">
+        <h1 class="ga-admin-page__title">Upload gallery story</h1>
+        <p class="ga-admin-page__description">
+            Add a photo with its story. It appears on the public Gallery as soon as it is saved, and flagged
+            stories join the carousel.
+        </p>
+    </header>
+
+    <form method="post" asp-area="Admin" asp-controller="Gallery" asp-action="Create" enctype="multipart/form-data">
+        <partial name="_GalleryForm" model="Model" />
+    </form>
+</div>

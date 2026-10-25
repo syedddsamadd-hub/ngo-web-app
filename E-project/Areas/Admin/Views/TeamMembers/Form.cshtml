@@ -1,0 +1,144 @@
+@model E_project.ViewModels.Admin.TeamMemberFormViewModel
+@{
+    // The Admin team member form (DESIGN 8.9; TASKS P5-10), used by Create and Edit. The page owns the
+    // <form> because its action differs; every value is server-validated and the view never reads the
+    // database. A member without a photo shows initials on Our Team.
+    string? Invalid(string field) =>
+        ViewData.ModelState.TryGetValue(field, out var entry) && entry.Errors.Count > 0 ? "true" : null;
+}
+
+<div class="ga-admin-page">
+    <header class="ga-admin-page__header">
+        <h1 class="ga-admin-page__title">@(Model.IsEdit ? "Edit team member" : "Add team member")</h1>
+        <p class="ga-admin-page__description">
+            Our Team shows active members grouped by the group name, in display order. Plain text only.
+        </p>
+    </header>
+
+    <form method="post" asp-action="@(Model.IsEdit ? "Edit" : "Create")"
+          asp-route-id="@(Model.IsEdit ? Model.Id : (int?)null)" enctype="multipart/form-data">
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="ga-error-summary" role="alert">
+                <p class="ga-admin-form-card__heading">Please fix the following:</p>
+                <div asp-validation-summary="All"></div>
+            </div>
+        }
+
+        <section class="ga-admin-form-card">
+            <h2 class="ga-admin-form-card__heading">Member</h2>
+
+            <div class="ga-admin-form-grid">
+                <div class="ga-field">
+                    <label class="ga-label" asp-for="Name">
+                        Name <span class="ga-required" aria-hidden="true">*</span>
+                    </label>
+                    <input class="ga-control" asp-for="Name" autocomplete="name"
+                           aria-invalid="@Invalid(nameof(Model.Name))" />
+                    <span class="ga-field-error" asp-validation-for="Name"></span>
+                </div>
+
+                <div class="ga-field">
+                    <label class="ga-label" asp-for="Role">
+                        Role <span class="ga-required" aria-hidden="true">*</span>
+                    </label>
+                    <input class="ga-control" asp-for="Role"
+                           aria-invalid="@Invalid(nameof(Model.Role))" />
+                    <span class="ga-field-hint">Shown small under the name, for example "Programme Director".</span>
+                    <span class="ga-field-error" asp-validation-for="Role"></span>
+                </div>
+
+                <div class="ga-field ga-admin-form-grid__full">
+                    <label class="ga-label" asp-for="Bio">
+                        Short biography <span class="ga-required" aria-hidden="true">*</span>
+                    </label>
+                    <textarea class="ga-control" asp-for="Bio" rows="3" maxlength="300"
+                              aria-describedby="ga-team-bio-hint"
+                              aria-invalid="@Invalid(nameof(Model.Bio))"></textarea>
+                    <span class="ga-field-hint" id="ga-team-bio-hint">
+                        Plain text, up to 300 characters. Two lines fit the card.
+                    </span>
+                    <span class="ga-field-error" asp-validation-for="Bio"></span>
+                </div>
+
+                <div class="ga-field">
+                    <label class="ga-label" asp-for="GroupName">
+                        Group <span class="ga-required" aria-hidden="true">*</span>
+                    </label>
+                    <input class="ga-control" asp-for="GroupName" maxlength="60"
+                           aria-describedby="ga-team-group-hint"
+                           aria-invalid="@Invalid(nameof(Model.GroupName))" />
+                    <span class="ga-field-hint" id="ga-team-group-hint">
+                        The heading the member appears under, for example "Leadership" or "Team".
+                    </span>
+                    <span class="ga-field-error" asp-validation-for="GroupName"></span>
+                </div>
+
+                <div class="ga-field">
+                    <label class="ga-label" asp-for="DisplayOrder">
+                        Display order <span class="ga-required" aria-hidden="true">*</span>
+                    </label>
+                    <input class="ga-control" asp-for="DisplayOrder" type="number" inputmode="numeric"
+                           min="0" max="999" step="1"
+                           aria-describedby="ga-team-order-hint"
+                           aria-invalid="@Invalid(nameof(Model.DisplayOrder))" />
+                    <span class="ga-field-hint" id="ga-team-order-hint">A lower number appears first.</span>
+                    <span class="ga-field-error" asp-validation-for="DisplayOrder"></span>
+                </div>
+
+                <div class="ga-field">
+                    <label class="ga-label" asp-for="IsActive">Status</label>
+                    <select class="ga-control" asp-for="IsActive">
+                        <option value="true">Active</option>
+                        <option value="false">Inactive</option>
+                    </select>
+                    <span class="ga-field-hint">Only active members appear on Our Team.</span>
+                    <span class="ga-field-error" asp-validation-for="IsActive"></span>
+                </div>
+            </div>
+        </section>
+
+        <section class="ga-admin-form-card">
+            <h2 class="ga-admin-form-card__heading">Photo</h2>
+
+            <div class="ga-admin-form-grid">
+                <div class="ga-field ga-admin-form-grid__full">
+                    <label class="ga-label" asp-for="Photo">Photo</label>
+                    <div class="ga-admin-image-field">
+                        <div class="ga-admin-image-field__preview ga-admin-image-field__preview--round">
+                            @if (!string.IsNullOrWhiteSpace(Model.PhotoPath))
+                            {
+                                <img src="@Model.PhotoPath" alt="The current photo" />
+                            }
+                            else
+                            {
+                                <span aria-hidden="true">@Model.Initials</span>
+                            }
+                        </div>
+                        <div class="ga-admin-image-field__body">
+                            <input class="ga-control" asp-for="Photo" type="file" accept=".jpg,.jpeg,.png,.webp" />
+                            <span class="ga-field-hint">
+                                A square portrait works best. JPG, PNG, or WebP, up to 2 MB. Without a photo the
+                                initials are shown.
+                            </span>
+                            <span class="ga-field-error" asp-validation-for="Photo"></span>
+
+                            @if (!string.IsNullOrWhiteSpace(Model.PhotoPath))
+                            {
+                                <label class="ga-admin-check">
+                                    <input type="checkbox" asp-for="RemovePhoto" />
+                                    Remove the current photo
+                                </label>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="ga-admin-actionbar">
+            <a class="ga-btn ga-btn--outline" asp-action="Index">Cancel</a>
+            <button type="submit" class="ga-btn ga-btn--primary">Save</button>
+        </div>
+    </form>
+</div>

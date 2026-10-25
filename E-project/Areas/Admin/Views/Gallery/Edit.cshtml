@@ -1,0 +1,17 @@
+@model E_project.ViewModels.Admin.GalleryFormViewModel
+@{
+    // The edit form (DESIGN 8.8; TASKS P5-08). The hidden id is not posted: the route id is what the
+    // controller writes, so a tampered form can never change which story is saved.
+}
+
+<div class="ga-admin-page">
+    <header class="ga-admin-page__header">
+        <h1 class="ga-admin-page__title">Edit gallery story</h1>
+        <p class="ga-admin-page__description">@Model.Title</p>
+    </header>
+
+    <form method="post" asp-area="Admin" asp-controller="Gallery" asp-action="Edit"
+          asp-route-id="@Model.Id" enctype="multipart/form-data">
+        <partial name="_GalleryForm" model="Model" />
+    </form>
+</div>

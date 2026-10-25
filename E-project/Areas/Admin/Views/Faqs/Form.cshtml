@@ -1,0 +1,125 @@
+@model E_project.ViewModels.Admin.FaqFormViewModel
+@{
+    // The Admin FAQ form (DESIGN 8.10; TASKS P5-11), used by Create and Edit. The page owns the <form>
+    // because its action differs; every value is server-validated and the view never reads the database.
+    // The answer is plain text, and the category select offers every category, published or not.
+    string? Invalid(string field) =>
+        ViewData.ModelState.TryGetValue(field, out var entry) && entry.Errors.Count > 0 ? "true" : null;
+}
+
+<div class="ga-admin-page">
+    <header class="ga-admin-page__header">
+        <h1 class="ga-admin-page__title">@(Model.IsEdit ? "Edit FAQ" : "Add FAQ")</h1>
+        <p class="ga-admin-page__description">
+            The Help Centre shows published questions under their category, in display order.
+        </p>
+    </header>
+
+    <partial name="_FaqTabs" model="@("faqs")" />
+
+    <form method="post" asp-area="Admin" asp-controller="Faqs"
+          asp-action="@(Model.IsEdit ? "Edit" : "Create")"
+          asp-route-id="@(Model.IsEdit ? Model.Id : (int?)null)">
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="ga-error-summary" role="alert">
+                <p class="ga-admin-form-card__heading">Please fix the following:</p>
+                <div asp-validation-summary="All"></div>
+            </div>
+        }
+
+        <section class="ga-admin-form-card">
+            <h2 class="ga-admin-form-card__heading">Question and answer</h2>
+
+            <div class="ga-admin-form-grid">
+                <div class="ga-field ga-admin-form-grid__full">
+                    <label class="ga-label" asp-for="Question">
+                        Question <span class="ga-required" aria-hidden="true">*</span>
+                    </label>
+                    <input class="ga-control" asp-for="Question" maxlength="200"
+                           aria-invalid="@Invalid(nameof(Model.Question))" />
+                    <span class="ga-field-hint">
+                        Shown as the accordion heading on the Help Centre, up to 200 characters.
+                    </span>
+                    <span class="ga-field-error" asp-validation-for="Question"></span>
+                </div>
+
+                <div class="ga-field ga-admin-form-grid__full">
+                    <label class="ga-label" asp-for="Answer">
+                        Answer <span class="ga-required" aria-hidden="true">*</span>
+                    </label>
+                    <textarea class="ga-control" asp-for="Answer" rows="8" maxlength="2000"
+                              aria-describedby="ga-faq-answer-hint"
+                              aria-invalid="@Invalid(nameof(Model.Answer))"></textarea>
+                    <span class="ga-field-hint" id="ga-faq-answer-hint">
+                        Plain text, up to 2,000 characters. HTML is shown as text, never rendered.
+                    </span>
+                    <span class="ga-field-error" asp-validation-for="Answer"></span>
+                </div>
+
+                <div class="ga-field">
+                    <label class="ga-label" asp-for="FaqCategoryId">
+                        Category <span class="ga-required" aria-hidden="true">*</span>
+                    </label>
+                    <select class="ga-control" asp-for="FaqCategoryId"
+                            aria-invalid="@Invalid(nameof(Model.FaqCategoryId))">
+                        <option value="0">Choose a category</option>
+                        @foreach (var category in Model.Categories)
+                        {
+                            <option value="@category.Id">
+                                @category.Name@(category.IsPublished ? string.Empty : " (unpublished)")
+                            </option>
+                        }
+                    </select>
+                    <span class="ga-field-hint">The category is the group heading on the Help Centre.</span>
+                    <span class="ga-field-error" asp-validation-for="FaqCategoryId"></span>
+                </div>
+
+                <div class="ga-field">
+                    <label class="ga-label" asp-for="DisplayOrder">
+                        Display order <span class="ga-required" aria-hidden="true">*</span>
+                    </label>
+                    <input class="ga-control" asp-for="DisplayOrder" type="number" min="0" max="999" step="1"
+                           aria-invalid="@Invalid(nameof(Model.DisplayOrder))" />
+                    <span class="ga-field-hint">A lower number appears first within its category.</span>
+                    <span class="ga-field-error" asp-validation-for="DisplayOrder"></span>
+                </div>
+            </div>
+        </section>
+
+        <section class="ga-admin-form-card">
+            <h2 class="ga-admin-form-card__heading">Visibility</h2>
+
+            <div class="ga-admin-form-grid">
+                <div class="ga-field">
+                    <label class="ga-label" asp-for="IsPublished">Status</label>
+                    <select class="ga-control" asp-for="IsPublished">
+                        <option value="true">Published</option>
+                        <option value="false">Unpublished</option>
+                    </select>
+                    <span class="ga-field-hint">
+                        A question appears only while it and its category are both published.
+                    </span>
+                    <span class="ga-field-error" asp-validation-for="IsPublished"></span>
+                </div>
+
+                <div class="ga-field">
+                    <span class="ga-label">Common question</span>
+                    <label class="ga-admin-check">
+                        <input type="checkbox" asp-for="IsCommon" />
+                        Show in the Common Questions block
+                    </label>
+                    <span class="ga-field-hint">
+                        The Help Centre shows the first three published questions with this flag.
+                    </span>
+                    <span class="ga-field-error" asp-validation-for="IsCommon"></span>
+                </div>
+            </div>
+        </section>
+
+        <div class="ga-admin-actionbar">
+            <a class="ga-btn ga-btn--outline" asp-area="Admin" asp-controller="Faqs" asp-action="Index">Cancel</a>
+            <button type="submit" class="ga-btn ga-btn--primary">Save</button>
+        </div>
+    </form>
+</div>

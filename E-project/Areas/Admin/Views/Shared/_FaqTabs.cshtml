@@ -1,0 +1,14 @@
+@model string
+@{
+    // The FAQ module tabs (DESIGN 8.10): the two areas, FAQs and Categories, as links rather than
+    // scripts. The caller passes the current tab's key.
+    var current = Model ?? string.Empty;
+    string? Current(string key) => string.Equals(current, key, StringComparison.Ordinal) ? "page" : null;
+}
+
+<nav class="ga-admin-tabs" aria-label="FAQs">
+    <a class="ga-admin-tabs__item" asp-area="Admin" asp-controller="Faqs" asp-action="Index"
+       aria-current="@Current("faqs")">FAQs</a>
+    <a class="ga-admin-tabs__item" asp-area="Admin" asp-controller="Faqs" asp-action="Categories"
+       aria-current="@Current("categories")">Categories</a>
+</nav>

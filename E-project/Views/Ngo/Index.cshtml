@@ -13,9 +13,9 @@
 <section class="ga-ngos">
     <div class="ga-container">
 
-        <div class="ga-ngos__filters">
+        @* <div class="ga-ngos__filters">
             <partial name="_FilterBar" model="Model.Filters" />
-        </div>
+        </div> *@
 
         @if (Model.EmptyState is not null)
         {
@@ -38,10 +38,10 @@
             }
         }
 
-        <aside class="ga-ngos__band" aria-labelledby="ga-ngos-band-title">
+        @* <aside class="ga-ngos__band" aria-labelledby="ga-ngos-band-title">
             <h2 class="ga-ngos__band-title" id="ga-ngos-band-title">Is your organization working for those in need?</h2>
             <p class="ga-ngos__band-text">Raise a query and our team will tell you how to join Give-AID.</p>
             <a class="ga-btn ga-btn--outline" href="@Model.RaiseQueryUrl">Raise a query</a>
-        </aside>
+        </aside> *@
     </div>
 </section>

@@ -1,55 +1,22 @@
 @model StoryCardModel
-@*
-    Story card (DESIGN 6.5): a 4:3 image, an NGO chip and the month/year, the title, a clamped
-    description, and the "Learn more" action at the bottom. The whole card is one link through the
-    Learn more button (stretched over the card); its accessible name is "Learn more about {title}".
-*@
-<article class="ga-card ga-storycard">
-    <div class="ga-storycard__media">
-        @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
-        {
-            <img class="ga-storycard__img" src="@Model.ImageUrl" alt="@Model.ImageAlt" loading="lazy" />
-        }
-        else
-        {
-            <span class="ga-storycard__img-empty" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5">
-                    <rect x="3" y="4" width="18" height="16" rx="2" />
-                    <path d="M3 15l5-4 4 3 3-2 6 5" />
-                    <circle cx="9" cy="9" r="1.5" />
-                </svg>
-            </span>
-        }
-    </div>
 
-    <div class="ga-storycard__body">
-        @if (!string.IsNullOrWhiteSpace(Model.NgoName) || !string.IsNullOrWhiteSpace(Model.MonthYear))
-        {
-            <div class="ga-storycard__meta">
-                @if (!string.IsNullOrWhiteSpace(Model.NgoName))
-                {
-                    <span class="ga-chip">@Model.NgoName</span>
-                }
-                @if (!string.IsNullOrWhiteSpace(Model.MonthYear))
-                {
-                    <span class="ga-storycard__date">@Model.MonthYear</span>
-                }
-            </div>
-        }
 
-        <h3 class="ga-storycard__title">@Model.Title</h3>
+<article class="ga-photo-card">
+    @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+    {
+        <a class="ga-photo-card__link"
+           href="@Model.ImageUrl"
+           target="_blank"
+           rel="noopener"
+           aria-label="View image: @Model.ImageAlt">
 
-        @if (!string.IsNullOrWhiteSpace(Model.Description))
-        {
-            <p class="ga-storycard__desc">@Model.Description</p>
-        }
+            <img class="ga-photo-card__image"
+                 src="@Model.ImageUrl"
+                 alt="@Model.ImageAlt"
+                 loading="lazy" />
 
-        <a class="ga-btn ga-btn--outline ga-btn--pill ga-storycard__cta" href="@Model.Url" aria-label="@Model.AccessibleName">
-            <span>Learn more</span>
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M7 6l6 6-6 6" />
-                <path d="M13 6l6 6-6 6" />
-            </svg>
+            <span class="ga-photo-card__overlay" aria-hidden="true">
+                 </span>
         </a>
-    </div>
+    }
 </article>

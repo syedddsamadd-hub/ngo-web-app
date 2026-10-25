@@ -1,0 +1,104 @@
+@model E_project.ViewModels.Admin.QueryListViewModel
+@{
+    // The Admin Queries inbox (DESIGN 8.11; TASKS P5-13). The status tabs are links, so the inbox works
+    // without JavaScript; the search is the shared GET filter bar. A New query older than the reply target
+    // carries the approved Overdue badge beside its status.
+    var emptyClearUrl = Model.ClearFiltersUrl ?? Url.Action("Index", "Queries", new { area = "Admin" })!;
+}
+
+<div class="ga-admin-page">
+    @if (TempData["QuerySaved"] is string savedMessage)
+    {
+        <partial name="_Toast" model="@(new ToastModel(ToastTone.Success, savedMessage))" />
+    }
+
+    @if (TempData["QueryWarning"] is string warningMessage)
+    {
+        <partial name="_Toast" model="@(new ToastModel(ToastTone.Warning, warningMessage))" />
+    }
+
+    <header class="ga-admin-page__head">
+        <div class="ga-admin-page__header">
+            <h1 class="ga-admin-page__title">Queries</h1>
+            <p class="ga-admin-page__description">
+                Messages raised through the Contact Us page and the Help Centre. New queries older than
+                the 24-hour reply target are marked Overdue.
+            </p>
+        </div>
+    </header>
+
+    <nav class="ga-admin-tabs" aria-label="Query status">
+        @foreach (var tab in Model.Tabs)
+        {
+            <a class="ga-admin-tabs__item" href="@tab.Url"
+               aria-current="@(tab.IsCurrent ? "page" : null)">@tab.Label</a>
+        }
+    </nav>
+
+    <partial name="_FilterBar" model="Model.FilterBar" />
+
+    <p class="ga-admin-resultcount" role="status">@Model.ResultCountLabel</p>
+
+    @if (Model.Page.Items.Count == 0)
+    {
+        @if (Model.HasAnyQuery)
+        {
+            <partial name="_EmptyState" model="@(new EmptyStateModel(
+                "No queries match your filters",
+                "Try a different subject, name, email, or status tab.",
+                "search",
+                new EmptyStateAction("Clear filters", emptyClearUrl)))" />
+        }
+        else
+        {
+            <partial name="_EmptyState" model="@(new EmptyStateModel(
+                "No queries yet",
+                "Queries raised through the Contact Us page and the Help Centre appear here.",
+                "query"))" />
+        }
+    }
+    else
+    {
+        <div class="ga-admin-table-card">
+            <table class="ga-admin-table">
+                <caption class="ga-visually-hidden">Queries</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Subject</th>
+                        <th scope="col">From</th>
+                        <th scope="col">Received</th>
+                        <th scope="col">Age</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Page.Items)
+                    {
+                        <tr>
+                            <td data-label="Subject">
+                                <a class="ga-admin-query__subject" href="@row.DetailsUrl">@row.Subject</a>
+                            </td>
+                            <td data-label="From">
+                                <span class="ga-admin-ngo__name">@row.Name</span>
+                                <span class="ga-admin-ngo__reg">@row.Email</span>
+                            </td>
+                            <td data-label="Received">@row.ReceivedText</td>
+                            <td data-label="Age">@row.AgeText</td>
+                            <td data-label="Status">
+                                <span class="ga-admin-query__badges">
+                                    <partial name="_StatusBadge" model="row.Status" />
+                                    @if (row.IsOverdue)
+                                    {
+                                        <partial name="_StatusBadge" model="@(new StatusBadgeModel("Overdue", StatusBadgeTone.Warning))" />
+                                    }
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <partial name="_Pagination" model="Model.Pagination" />
+    }
+</div>

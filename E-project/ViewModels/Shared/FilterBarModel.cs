@@ -20,6 +20,10 @@ public sealed class FilterBarModel
     /// Values the page controls outside the form (for example a status segmented control) that the GET
     /// submission must keep, rendered as hidden inputs.
     /// </param>
+    /// <param name="dateFields">
+    /// Date controls in the Filters panel (for example a registered date range), so a list that narrows by
+    /// date still uses the shared bar instead of a page-specific copy.
+    /// </param>
     public FilterBarModel(
         string actionUrl,
         IReadOnlyList<FilterSelect>? selects = null,
@@ -29,7 +33,8 @@ public sealed class FilterBarModel
         string searchPlaceholder = "Search",
         string? clearUrl = null,
         IReadOnlyList<FilterChip>? activeFilters = null,
-        IReadOnlyList<FilterHiddenField>? hiddenFields = null)
+        IReadOnlyList<FilterHiddenField>? hiddenFields = null,
+        IReadOnlyList<FilterDateField>? dateFields = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(actionUrl);
 
@@ -42,12 +47,16 @@ public sealed class FilterBarModel
         ClearUrl = clearUrl;
         ActiveFilters = activeFilters ?? Array.Empty<FilterChip>();
         HiddenFields = hiddenFields ?? Array.Empty<FilterHiddenField>();
+        DateFields = dateFields ?? Array.Empty<FilterDateField>();
     }
 
     /// <summary>The GET destination of the form (the partial adds no query string of its own).</summary>
     public string ActionUrl { get; }
 
     public IReadOnlyList<FilterSelect> Selects { get; }
+
+    /// <summary>The optional date controls, shown in the Filters panel (DESIGN 9.2).</summary>
+    public IReadOnlyList<FilterDateField> DateFields { get; }
 
     public string SearchName { get; }
 
@@ -65,6 +74,9 @@ public sealed class FilterBarModel
     /// <summary>Inputs submitted with the form even though their control sits outside it.</summary>
     public IReadOnlyList<FilterHiddenField> HiddenFields { get; }
 
+    /// <summary>True when the panel carries controls, so the mobile Filters button and Apply are shown.</summary>
+    public bool HasPanelFields => Selects.Count > 0 || DateFields.Count > 0;
+
     /// <summary>The count shown on the mobile Filters button.</summary>
     public int ActiveFilterCount => ActiveFilters.Count;
 
@@ -81,6 +93,12 @@ public sealed record FilterSelect(
 
 /// <summary>One option of a filter select.</summary>
 public sealed record FilterOption(string Value, string Text, bool Selected = false);
+
+/// <summary>
+/// One date control in the filter bar (DESIGN 9.2). The value is the HTML date value (yyyy-MM-dd) that the
+/// page read from the query string, or null while the filter is unset.
+/// </summary>
+public sealed record FilterDateField(string Name, string Label, string? Value = null);
 
 /// <summary>One active filter, shown as a removable chip (DESIGN 9.2).</summary>
 public sealed record FilterChip(string Text, string RemoveUrl);
