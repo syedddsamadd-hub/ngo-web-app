@@ -1,0 +1,120 @@
+@model E_project.ViewModels.Admin.InterestListViewModel
+@{
+    // The read-only Admin programme-interests list (DESIGN 8.14; TASKS P5-16). The programme summary
+    // header names the selected programme and its interested-user count; the filter is a normal GET form,
+    // and the table reflows into one labelled card per row below 768px. There is no approval workflow and
+    // no row action.
+    var emptyClearUrl = Model.ClearFiltersUrl ?? Url.Action("Index", "ProgramInterests", new { area = "Admin" })!;
+}
+
+<div class="ga-admin-page">
+    <header class="ga-admin-page__head">
+        <div class="ga-admin-page__header">
+            <h1 class="ga-admin-page__title">Programme interests</h1>
+            <p class="ga-admin-page__description">
+                Users who have shown interest in a programme. This list is read-only: interest is
+                non-binding, and there is no approval step.
+            </p>
+        </div>
+    </header>
+
+    <div class="ga-admin-interests__summary">
+        <div class="ga-admin-interests__summary-main">
+            <p class="ga-admin-interests__summary-label">Programme</p>
+            <p class="ga-admin-interests__summary-value">@Model.Summary.ProgramLabel</p>
+            @if (!string.IsNullOrWhiteSpace(Model.Summary.NgoName))
+            {
+                <p class="ga-admin-interests__summary-meta">
+                    @Model.Summary.NgoName
+                    @if (!string.IsNullOrWhiteSpace(Model.Summary.DateRangeText))
+                    {
+                        <span aria-hidden="true">·</span> @Model.Summary.DateRangeText
+                    }
+                </p>
+            }
+        </div>
+
+        <div class="ga-admin-interests__count">
+            <p class="ga-admin-interests__summary-label">Interested users</p>
+            <p class="ga-admin-interests__summary-value">@Model.Summary.InterestedCount</p>
+        </div>
+    </div>
+
+    <form class="ga-admin-interests__filters" method="get" action="@Model.FilterActionUrl">
+        <div class="ga-field">
+            <label class="ga-label" for="ga-admin-interests-program">Programme</label>
+            <select class="ga-control" id="ga-admin-interests-program" name="program">
+                @foreach (var option in Model.Filters.Programs)
+                {
+                    <option value="@option.Value" selected="@(option.Selected ? "selected" : null)">@option.Text</option>
+                }
+            </select>
+        </div>
+
+        <div class="ga-admin-interests__actions">
+            <button type="submit" class="ga-btn ga-btn--outline">Apply</button>
+            @if (Model.Filters.HasActiveFilter && !string.IsNullOrWhiteSpace(Model.Filters.ClearUrl))
+            {
+                <a class="ga-admin-interests__clear" href="@Model.Filters.ClearUrl">Clear</a>
+            }
+        </div>
+    </form>
+
+    <p class="ga-admin-resultcount" role="status">@Model.ResultCountLabel</p>
+
+    @if (Model.Page.Items.Count == 0)
+    {
+        @if (Model.HasAnyInterest)
+        {
+            <partial name="_EmptyState" model="@(new EmptyStateModel(
+                "No interests match this programme",
+                "Try a different programme, or clear the filter to see every interest.",
+                "search",
+                new EmptyStateAction("Clear filter", emptyClearUrl)))" />
+        }
+        else
+        {
+            <partial name="_EmptyState" model="@(new EmptyStateModel(
+                "No interests yet",
+                "Interests appear here when a signed-in user chooses I'm interested on a programme page.",
+                "interest"))" />
+        }
+    }
+    else
+    {
+        <div class="ga-admin-table-card">
+            <table class="ga-admin-table">
+                <caption class="ga-visually-hidden">Programme interests</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Programme</th>
+                        <th scope="col">User</th>
+                        <th scope="col">Phone</th>
+                        <th scope="col">Submitted</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Page.Items)
+                    {
+                        <tr>
+                            <td data-label="Programme">
+                                <span class="ga-admin-interest__name">@row.ProgramName</span>
+                                <span class="ga-admin-interest__meta">@row.NgoName</span>
+                            </td>
+                            <td data-label="User">
+                                <span class="ga-admin-interest__name">@row.UserName</span>
+                                <span class="ga-admin-interest__meta">@row.UserEmail</span>
+                            </td>
+                            <td data-label="Phone">
+                                <span class="@(row.HasPhone ? null : "ga-admin-interest__missing")">@row.PhoneLabel</span>
+                            </td>
+                            <td data-label="Submitted">@row.SubmittedText</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <partial name="_Pagination" model="Model.Pagination" />
+    }
+</div>

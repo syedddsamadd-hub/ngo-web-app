@@ -200,6 +200,10 @@ builder.Services.AddScoped<IAdminUserService, AdminUserService>();
 // card data exists to project.
 builder.Services.AddScoped<IAdminDonationService, AdminDonationService>();
 
+// The read-only Admin programme-interests list (TASKS P5-16; DESIGN 8.14): the programme filter, the
+// programme summary count, and the paged list of active interests. There is no approval workflow.
+builder.Services.AddScoped<IAdminProgramInterestService, AdminProgramInterestService>();
+
 // The Admin Donation settings page (TASKS P5-05; DESIGN 8.5): the preset amount buttons and the two
 // limits, read by the donation page and the cause details page from the same single record.
 builder.Services.AddScoped<IAdminDonationSettingsService, AdminDonationSettingsService>();
