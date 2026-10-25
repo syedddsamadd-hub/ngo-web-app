@@ -204,6 +204,10 @@ builder.Services.AddScoped<IAdminDonationService, AdminDonationService>();
 // programme summary count, and the paged list of active interests. There is no approval workflow.
 builder.Services.AddScoped<IAdminProgramInterestService, AdminProgramInterestService>();
 
+// The read-only Admin invitations list (TASKS P5-17; DESIGN 8.14): the sender, recipient, date, and status
+// of every invitation email. Invitations are never edited, deleted, or resent from the Admin area.
+builder.Services.AddScoped<IAdminInvitationService, AdminInvitationService>();
+
 // The Admin Donation settings page (TASKS P5-05; DESIGN 8.5): the preset amount buttons and the two
 // limits, read by the donation page and the cause details page from the same single record.
 builder.Services.AddScoped<IAdminDonationSettingsService, AdminDonationSettingsService>();

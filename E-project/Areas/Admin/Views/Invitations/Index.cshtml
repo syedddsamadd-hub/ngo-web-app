@@ -1,0 +1,64 @@
+@model E_project.ViewModels.Admin.InvitationListViewModel
+@{
+    // The read-only Admin invitations list (DESIGN 8.14; TASKS P5-17). The design approves no filter and
+    // no action: the page shows the sender, recipient, date, and status of each recorded invitation,
+    // newest first, and the table reflows into one labelled card per row below 768px.
+}
+
+<div class="ga-admin-page">
+    <header class="ga-admin-page__head">
+        <div class="ga-admin-page__header">
+            <h1 class="ga-admin-page__title">Invitations</h1>
+            <p class="ga-admin-page__description">
+                Invitation emails sent from Invite Friends in My Account. This list is read-only: each
+                row records the sender, the invited address, the date, and whether the email was sent.
+            </p>
+        </div>
+    </header>
+
+    <p class="ga-admin-resultcount" role="status">@Model.ResultCountLabel</p>
+
+    @if (Model.Page.Items.Count == 0)
+    {
+        <partial name="_EmptyState" model="@(new EmptyStateModel(
+            "No invitations yet",
+            "Invitations appear here when a signed-in user invites a friend from My Account.",
+            "invitation"))" />
+    }
+    else
+    {
+        <div class="ga-admin-table-card">
+            <table class="ga-admin-table">
+                <caption class="ga-visually-hidden">Invitations</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Sender</th>
+                        <th scope="col">Recipient</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Page.Items)
+                    {
+                        <tr>
+                            <td data-label="Sender">
+                                <span class="ga-admin-user__name">@row.SenderName</span>
+                                <span class="ga-admin-user__email">@row.SenderEmail</span>
+                            </td>
+                            <td data-label="Recipient">
+                                <span class="ga-admin-user__email">@row.RecipientEmail</span>
+                            </td>
+                            <td data-label="Date">@row.DateText</td>
+                            <td data-label="Status">
+                                <partial name="_StatusBadge" model="row.Status" />
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <partial name="_Pagination" model="Model.Pagination" />
+    }
+</div>
