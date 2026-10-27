@@ -50,7 +50,10 @@
     }
     else
     {
-        <div class="ga-admin-table-card">
+        @* Nine columns need about 1160px, so below ~1400px the card scrolls sideways and the actions
+           cell stays pinned to its right edge; otherwise the Edit action falls outside the clipped
+           card and cannot be reached (DESIGN 9.7 allows the sideways scroll). *@
+        <div class="ga-admin-table-card ga-admin-table-card--scroll">
             <table class="ga-admin-table">
                 <caption class="ga-visually-hidden">Programmes</caption>
                 <thead>

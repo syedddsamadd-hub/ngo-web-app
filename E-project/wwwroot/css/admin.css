@@ -1455,3 +1455,82 @@
 .ga-admin-interest__missing {
   color: var(--color-text-muted);
 }
+
+/* --- 21. Newsletter subscribers list (DESIGN 8.17) -----------------------
+   The list reuses the Admin table and its below-768px card reflow. It adds
+   the active-subscriber count above the toolbar and the address cell. The
+   toolbar is the shared filter bar, because DESIGN 8.17 approves a search box
+   and a status filter. */
+.ga-admin-subscribers__summary {
+  display: grid;
+  gap: var(--space-1);
+  margin-bottom: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+.ga-admin-subscribers__summary-label {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--fs-small);
+}
+
+.ga-admin-subscribers__summary-value {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-semibold);
+  line-height: 1.1;
+  color: var(--color-heading);
+}
+
+.ga-admin-subscribers__summary-meta {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--fs-small);
+}
+
+.ga-admin-subscribers__email {
+  color: var(--color-heading);
+  overflow-wrap: anywhere;
+}
+
+/* --- 22. Wide Admin tables (DESIGN 9.7 allows a sideways scroll) ---------
+   The programmes table has nine columns and needs about 1160px. The card was
+   `overflow: hidden`, so on a 1280px or 1366px laptop everything past the
+   card's right edge — including the row's Edit action — was clipped and could
+   not be reached. A `--scroll` card scrolls sideways instead and pins its last
+   column (the actions) to the right edge, so Edit stays visible while the other
+   columns move. Below 768px the table becomes one card per row, where neither
+   rule applies. */
+.ga-admin-table-card--scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.ga-admin-table-card--scroll .ga-admin-table th:last-child,
+.ga-admin-table-card--scroll .ga-admin-table td:last-child {
+  position: sticky;
+  right: 0;
+  background-color: var(--color-surface);
+  box-shadow: -1px 0 0 var(--color-border);
+}
+
+.ga-admin-table-card--scroll .ga-admin-table tbody tr:hover td:last-child {
+  background-color: var(--color-primary-soft);
+}
+
+@media (max-width: 767.98px) {
+  .ga-admin-table-card--scroll {
+    overflow: visible;
+  }
+
+  .ga-admin-table-card--scroll .ga-admin-table th:last-child,
+  .ga-admin-table-card--scroll .ga-admin-table td:last-child {
+    position: static;
+    background-color: transparent;
+    box-shadow: none;
+  }
+}

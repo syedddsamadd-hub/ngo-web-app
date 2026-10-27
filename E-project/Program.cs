@@ -213,6 +213,10 @@ builder.Services.AddScoped<IAdminProgramInterestService, AdminProgramInterestSer
 // of every invitation email. Invitations are never edited, deleted, or resent from the Admin area.
 builder.Services.AddScoped<IAdminInvitationService, AdminInvitationService>();
 
+// The Admin newsletter subscribers list (TASKS P5-18; DESIGN 8.17): the email search, the status filter,
+// the active-subscriber count, and the activate/deactivate action. Addresses are never edited or deleted.
+builder.Services.AddScoped<IAdminNewsletterService, AdminNewsletterService>();
+
 // The Admin Donation settings page (TASKS P5-05; DESIGN 8.5): the preset amount buttons and the two
 // limits, read by the donation page and the cause details page from the same single record.
 builder.Services.AddScoped<IAdminDonationSettingsService, AdminDonationSettingsService>();

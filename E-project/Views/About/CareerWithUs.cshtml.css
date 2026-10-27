@@ -1,22 +1,54 @@
-/* Career With Us (DESIGN 6.13): three "Why join us" cards and the open-position rows. Token values only. */
+/* Career With Us (about-subpages-design.md Section 4): intro with the three why-join cards, the open
+   position rows, the how-to-apply steps, and the page CTA. Token values only. */
 
-.ga-why {
+.ga-career {
+  padding-block: var(--section-py);
+  background-color: var(--color-surface);
+}
+
+.ga-career__intro {
+  max-width: calc(var(--container-max) * 0.72);
+  margin: 0 auto var(--space-6);
+}
+
+.ga-career__intro-text {
+  margin: 0 0 var(--space-3);
+  font-size: var(--fs-md);
+  line-height: var(--lh-body);
+  color: var(--color-text);
+}
+
+.ga-career__intro-text:last-child {
+  margin-bottom: 0;
+}
+
+.ga-career__title,
+.ga-positions__title,
+.ga-apply__title {
+  margin: 0 0 var(--space-5);
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-bold);
+  color: var(--color-heading);
+}
+
+.ga-career__reasons {
   display: grid;
   grid-template-columns: 1fr;
   gap: var(--space-4);
-  margin: var(--space-5) 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.ga-why__item {
+.ga-career__reason {
+  min-width: 0;
   padding: var(--space-5);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background-color: var(--color-surface);
 }
 
-.ga-why__icon {
+.ga-career__reason-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -28,37 +60,38 @@
   background-color: var(--color-primary-soft);
 }
 
-.ga-why__title {
+.ga-career__reason-title {
   margin: 0 0 var(--space-2);
   font-size: var(--fs-md);
   font-weight: var(--fw-semibold);
   color: var(--color-heading);
 }
 
-.ga-why__text {
+.ga-career__reason-text {
   margin: 0;
   font-size: var(--fs-small);
   line-height: var(--lh-body);
   color: var(--color-text-muted);
 }
 
-.ga-career__empty {
-  margin-top: var(--space-5);
+/* --- Open positions ----------------------------------------------------- */
+
+.ga-positions {
+  padding-block: var(--section-py);
+  background-color: var(--color-bg);
 }
 
-.ga-jobs {
+.ga-positions__list {
   display: grid;
   gap: var(--space-3);
-  margin: var(--space-5) 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.ga-job {
+.ga-position {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
   gap: var(--space-4);
   padding: var(--space-5);
   border: 1px solid var(--color-border);
@@ -66,47 +99,128 @@
   background-color: var(--color-surface);
 }
 
-.ga-job__main {
-  flex: 1 1 auto;
+.ga-position__main {
   min-width: 0;
 }
 
-.ga-job__title {
-  margin: 0 0 var(--space-1);
+.ga-position__title {
+  margin: 0 0 var(--space-2);
   font-size: var(--fs-lg);
   font-weight: var(--fw-semibold);
   color: var(--color-heading);
 }
 
-.ga-job__meta {
+.ga-position__meta {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
-  margin: 0 0 var(--space-2);
-  font-size: var(--fs-small);
-  font-weight: var(--fw-medium);
-  color: var(--color-primary-dark);
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
 }
 
-.ga-job__summary {
+.ga-position__type {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  color: var(--color-primary-dark);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-position__location {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+}
+
+.ga-position__location svg {
+  flex: none;
+  color: var(--color-primary);
+}
+
+.ga-position__summary {
   margin: 0;
   font-size: var(--fs-small);
   line-height: var(--lh-body);
   color: var(--color-text-muted);
 }
 
-.ga-job__apply {
+.ga-position__apply {
   flex: none;
+  align-self: flex-start;
 }
 
+/* --- How to apply ------------------------------------------------------- */
+
+.ga-apply {
+  padding-block: var(--section-py);
+  background-color: var(--color-surface);
+}
+
+.ga-apply__steps {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ga-apply__step {
+  min-width: 0;
+}
+
+.ga-apply__number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-touch);
+  height: var(--size-touch);
+  margin-bottom: var(--space-3);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-heading);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  color: var(--color-primary-dark);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-apply__step-title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  color: var(--color-heading);
+}
+
+.ga-apply__text {
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--color-text-muted);
+}
+
+/* --- Responsive --------------------------------------------------------- */
+
 @media (max-width: 767.98px) {
-  .ga-job__apply {
+  .ga-position__apply {
     width: 100%;
   }
 }
 
 @media (min-width: 768px) {
-  .ga-why {
+  .ga-career__reasons {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .ga-apply__steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .ga-position {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
   }
 }

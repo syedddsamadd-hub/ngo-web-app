@@ -1,77 +1,147 @@
 @model E_project.ViewModels.About.AboutTeamViewModel
 @*
-    Our Team (DESIGN 6.13): the shared header and sub-navigation, the editable introduction, and a grid of
-    active team members grouped by their optional group name. A member without a photo shows initials.
+    Our Team (about-subpages-design.md Section 3): the shared inner page header, the stored intro, the
+    Leadership group as wide horizontal cards, every other group as a grid, and the closing join band.
+    This page has no CTA Band; the join band is its closing element. No About sub-navigation.
 *@
 @{
-    ViewData["Title"] = Model.Page.Header.Title;
+    ViewData["Title"] = Model.Page.Title;
 
-    var emptyState = new EmptyStateModel(
-        "No team members yet",
-        "Team profiles added by the Admin will appear here.",
-        "ngo");
+    var emptyState = new E_project.ViewModels.Shared.EmptyStateModel(
+        "Our team will appear here soon.",
+        null,
+        "users");
 }
 
-<partial name="_AboutPageHeader" model="Model.Page" />
+<partial name="_PageHeader" model="Model.Page" />
 
-<section class="ga-aboutpage">
-    <div class="ga-container ga-aboutpage__body">
+<section class="ga-team-intro">
+    <div class="ga-container">
         @if (Model.Paragraphs.Count > 0)
         {
-            <div class="ga-aboutpage__intro">
+            <div class="ga-team-intro__text">
                 @foreach (var paragraph in Model.Paragraphs)
                 {
-                    <p>@paragraph</p>
+                    <p class="ga-team-intro__paragraph">@paragraph</p>
                 }
             </div>
-        }
-
-        @if (Model.Groups.Count == 0)
-        {
-            <partial name="_EmptyState" model="emptyState" />
-        }
-        else
-        {
-            @foreach (var group in Model.Groups)
-            {
-                <section class="ga-team-group">
-                    @if (!string.IsNullOrWhiteSpace(group.Name))
-                    {
-                        <h2 class="ga-aboutpage__section-title">@group.Name</h2>
-                    }
-
-                    <ul class="ga-team">
-                        @foreach (var member in group.Members)
-                        {
-                            <li class="ga-team__item">
-                                <article class="ga-team__card">
-                                    <div class="ga-team__media">
-                                        @if (!string.IsNullOrWhiteSpace(member.PhotoUrl))
-                                        {
-                                            <img class="ga-team__photo" src="@member.PhotoUrl" alt="@member.Name" loading="lazy" />
-                                        }
-                                        else
-                                        {
-                                            <span class="ga-team__initials" aria-hidden="true">@member.Initials</span>
-                                        }
-                                    </div>
-
-                                    <div class="ga-team__body">
-                                        <h3 class="ga-team__name">@member.Name</h3>
-                                        <p class="ga-team__role">@member.Role</p>
-                                        @if (!string.IsNullOrWhiteSpace(member.Bio))
-                                        {
-                                            <p class="ga-team__bio">@member.Bio</p>
-                                        }
-                                    </div>
-                                </article>
-                            </li>
-                        }
-                    </ul>
-                </section>
-            }
         }
     </div>
 </section>
 
-<partial name="_CtaBand" model="Model.Cta" />
+@if (!Model.HasMembers)
+{
+    <section class="ga-team-empty">
+        <div class="ga-container">
+            <partial name="_EmptyState" model="emptyState" />
+        </div>
+    </section>
+}
+else
+{
+    @if (Model.Leadership.Count > 0)
+    {
+        <section class="ga-leaders" aria-labelledby="leadership-title">
+            <div class="ga-container">
+                <h2 class="ga-leaders__title" id="leadership-title">Leadership</h2>
+
+                <ul class="ga-leaders__grid">
+                    @foreach (var member in Model.Leadership)
+                    {
+                        <li class="ga-leaders__item">
+                            <article class="ga-leaders__card">
+                                <div class="ga-leaders__media">
+                                    @if (!string.IsNullOrWhiteSpace(member.PhotoUrl))
+                                    {
+                                        <img class="ga-leaders__photo" src="@member.PhotoUrl" alt="@member.Name" loading="lazy" />
+                                    }
+                                    else
+                                    {
+                                        <span class="ga-leaders__initials" aria-hidden="true">@member.Initials</span>
+                                    }
+                                </div>
+
+                                <div class="ga-leaders__body">
+                                    <h3 class="ga-leaders__name">@member.Name</h3>
+
+                                    @if (!string.IsNullOrWhiteSpace(member.Role))
+                                    {
+                                        <p class="ga-leaders__role">@member.Role</p>
+                                    }
+
+                                    @if (!string.IsNullOrWhiteSpace(member.Bio))
+                                    {
+                                        <p class="ga-leaders__bio">@member.Bio</p>
+                                    }
+                                </div>
+                            </article>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </section>
+    }
+
+    @if (Model.Groups.Count > 0)
+    {
+        <section class="ga-members" aria-labelledby="team-title">
+            <div class="ga-container">
+                <h2 class="ga-visually-hidden" id="team-title">The team</h2>
+
+                @foreach (var group in Model.Groups)
+                {
+                    <div class="ga-members__group">
+                        <h3 class="ga-members__group-title">@group.Name</h3>
+
+                        <ul class="ga-members__grid">
+                            @foreach (var member in group.Members)
+                            {
+                                <li class="ga-members__item">
+                                    <article class="ga-members__card">
+                                        <div class="ga-members__media">
+                                            @if (!string.IsNullOrWhiteSpace(member.PhotoUrl))
+                                            {
+                                                <img class="ga-members__photo" src="@member.PhotoUrl" alt="@member.Name" loading="lazy" />
+                                            }
+                                            else
+                                            {
+                                                <span class="ga-members__initials" aria-hidden="true">@member.Initials</span>
+                                            }
+                                        </div>
+
+                                        <div class="ga-members__body">
+                                            <h4 class="ga-members__name">@member.Name</h4>
+
+                                            @if (!string.IsNullOrWhiteSpace(member.Role))
+                                            {
+                                                <p class="ga-members__role">@member.Role</p>
+                                            }
+
+                                            @if (!string.IsNullOrWhiteSpace(member.Bio))
+                                            {
+                                                <p class="ga-members__bio">@member.Bio</p>
+                                            }
+                                        </div>
+                                    </article>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                }
+            </div>
+        </section>
+    }
+}
+
+<section class="ga-team-join">
+    <div class="ga-container">
+        <div class="ga-team-join__band">
+            <div>
+                <h2 class="ga-team-join__title">Want to work with us?</h2>
+                <p class="ga-team-join__text">See our open positions and tell us how you would like to help.</p>
+            </div>
+
+            <a class="ga-btn ga-btn--outline ga-btn--lg ga-btn--pill" href="@Model.CareerUrl">Career With Us</a>
+        </div>
+    </div>
+</section>

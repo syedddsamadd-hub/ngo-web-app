@@ -1,56 +1,136 @@
 @model E_project.ViewModels.About.AboutSupportersViewModel
 @*
-    Our Supporters (DESIGN 6.13): the shared header and sub-navigation, the editable thank-you text, the
-    active partner logo grid (each tile opens Our Partners), and the Become a supporter action to the
-    Causes page. The optional named-supporters list has no approved data source and is not rendered.
+    Our Supporters (about-subpages-design.md Section 6): the shared inner page header, the centered thank
+    you with the stored body, the first three active testimonials, the partner logo tiles, the ways to
+    support, and the page CTA. No About sub-navigation.
 *@
 @{
-    ViewData["Title"] = Model.Page.Header.Title;
+    ViewData["Title"] = Model.Page.Title;
 }
 
-<partial name="_AboutPageHeader" model="Model.Page" />
+<partial name="_PageHeader" model="Model.Page" />
 
-<section class="ga-aboutpage">
-    <div class="ga-container ga-aboutpage__body">
+<section class="ga-thanks" aria-labelledby="thanks-title">
+    <div class="ga-container ga-thanks__inner">
+        <span class="ga-thanks__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="32" height="32"
+                 fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M12 20s-7-4.35-7-9a4 4 0 017-2.65A4 4 0 0119 11c0 4.65-7 9-7 9z" />
+            </svg>
+        </span>
+
+        <h2 class="ga-visually-hidden" id="thanks-title">Thank you</h2>
+
         @if (Model.Paragraphs.Count > 0)
         {
-            <div class="ga-aboutpage__intro">
+            <div class="ga-thanks__text">
                 @foreach (var paragraph in Model.Paragraphs)
                 {
-                    <p>@paragraph</p>
+                    <p class="ga-thanks__paragraph">@paragraph</p>
                 }
             </div>
         }
+    </div>
+</section>
 
-        @if (Model.Partners.Count > 0)
-        {
-            <div>
-                <h2 class="ga-aboutpage__section-title">Our partners</h2>
+@if (Model.Testimonials.Count > 0)
+{
+    <section class="ga-voices" aria-labelledby="voices-title">
+        <div class="ga-container">
+            <header class="ga-voices__header">
+                <h2 class="ga-voices__title" id="voices-title">Words from our supporters</h2>
+            </header>
 
-                <ul class="ga-supporters__grid">
-                    @foreach (var partner in Model.Partners)
-                    {
-                        <li class="ga-supporters__item">
-                            <a class="ga-supporters__tile" href="@Model.PartnersUrl">
-                                @if (!string.IsNullOrWhiteSpace(partner.LogoUrl))
-                                {
-                                    <img class="ga-supporters__logo" src="@partner.LogoUrl" alt="@partner.Name" loading="lazy" />
-                                }
-                                else
-                                {
-                                    <span class="ga-supporters__initials" aria-hidden="true">@partner.Initials</span>
-                                    <span class="ga-supporters__name">@partner.Name</span>
-                                }
-                            </a>
-                        </li>
-                    }
-                </ul>
+            <div class="ga-voices__grid">
+                @foreach (var testimonial in Model.Testimonials)
+                {
+                    <partial name="_TestimonialCard" model="testimonial" />
+                }
             </div>
-        }
-
-        <div class="ga-aboutpage__more">
-            <a class="ga-btn ga-btn--primary ga-btn--lg ga-btn--pill" href="@Model.BecomeSupporterUrl">Become a supporter</a>
         </div>
+    </section>
+}
+
+@if (Model.Partners.Count > 0)
+{
+    <section class="ga-supporters" aria-labelledby="supporters-title">
+        <div class="ga-container">
+            <header class="ga-supporters__header">
+                <h2 class="ga-supporters__title" id="supporters-title">Companies that stand with us</h2>
+                <a class="ga-btn ga-btn--outline ga-btn--pill ga-supporters__all" href="@Model.PartnersUrl">View all partners</a>
+            </header>
+
+            <ul class="ga-supporters__grid">
+                @foreach (var partner in Model.Partners)
+                {
+                    <li class="ga-supporters__item">
+                        <a class="ga-supporters__tile" href="@Model.PartnersUrl">
+                            @if (!string.IsNullOrWhiteSpace(partner.LogoUrl))
+                            {
+                                <img class="ga-supporters__logo" src="@partner.LogoUrl" alt="@partner.Name" loading="lazy" />
+                            }
+                            else
+                            {
+                                <span class="ga-supporters__initials" aria-hidden="true">@partner.Initials</span>
+                                <span class="ga-supporters__name">@partner.Name</span>
+                            }
+                        </a>
+                    </li>
+                }
+            </ul>
+        </div>
+    </section>
+}
+
+<section class="ga-ways" aria-labelledby="ways-title">
+    <div class="ga-container">
+        <header class="ga-ways__header">
+            <h2 class="ga-ways__title" id="ways-title">Ways to support</h2>
+        </header>
+
+        <ul class="ga-ways__grid">
+            @foreach (var way in Model.Ways)
+            {
+                <li class="ga-ways__item">
+                    <article class="ga-ways__card">
+                        <span class="ga-ways__icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="22" height="22"
+                                 fill="none" stroke="currentColor" stroke-width="1.6">
+                                @switch (way.IconKey)
+                                {
+                                    case "programme":
+                                        <rect x="3" y="5" width="18" height="16" rx="2" />
+                                        <path d="M8 3v4M16 3v4M3 11h18" />
+                                        break;
+
+                                    case "invite":
+                                        <circle cx="9" cy="8" r="3" />
+                                        <path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6" />
+                                        <path d="M19 6v6M16 9h6" />
+                                        break;
+
+                                    default:
+                                        <path d="M12 20s-7-4.35-7-9a4 4 0 017-2.65A4 4 0 0119 11c0 4.65-7 9-7 9z" />
+                                        break;
+                                }
+                            </svg>
+                        </span>
+
+                        <h3 class="ga-ways__card-title">@way.Title</h3>
+                        <p class="ga-ways__text">@way.Text</p>
+
+                        <a class="ga-btn ga-btn--link ga-ways__link" href="@way.Url">
+                            <span>@way.LinkLabel</span>
+                            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"
+                                 fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M7 6l6 6-6 6" />
+                                <path d="M13 6l6 6-6 6" />
+                            </svg>
+                        </a>
+                    </article>
+                </li>
+            }
+        </ul>
     </div>
 </section>
 

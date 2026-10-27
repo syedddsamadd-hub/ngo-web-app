@@ -1,43 +1,128 @@
-/* Our Supporters (DESIGN 6.13): the partner logo grid, two columns on mobile and four from 768px.
-   Token values only. */
+/* Our Supporters (about-subpages-design.md Section 6): the centered thank you, the three testimonials,
+   the partner logo tiles, and the ways to support. Testimonial cards and the CTA band come from their
+   shared partials. Token values only. */
+
+.ga-thanks {
+  padding-block: var(--section-py);
+  background-color: var(--color-surface);
+}
+
+.ga-thanks__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.ga-thanks__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-avatar);
+  height: var(--size-avatar);
+  margin-bottom: var(--space-4);
+  border-radius: var(--radius-pill);
+  color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-thanks__text {
+  max-width: calc(var(--container-max) / 2);
+}
+
+.ga-thanks__paragraph {
+  margin: 0 0 var(--space-3);
+  font-size: var(--fs-lg);
+  line-height: var(--lh-body);
+  color: var(--color-text);
+}
+
+.ga-thanks__paragraph:last-child {
+  margin-bottom: 0;
+}
+
+/* --- Words from our supporters ----------------------------------------- */
+
+.ga-voices {
+  padding-block: var(--section-py);
+  background-color: var(--color-bg);
+}
+
+.ga-voices__header,
+.ga-ways__header {
+  margin: 0 auto var(--space-5);
+  text-align: center;
+}
+
+.ga-voices__title,
+.ga-supporters__title,
+.ga-ways__title {
+  margin: 0;
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-bold);
+  color: var(--color-heading);
+}
+
+.ga-voices__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-5);
+}
+
+/* --- Companies that stand with us -------------------------------------- */
+
+.ga-supporters {
+  padding-block: var(--section-py);
+  background-color: var(--color-surface);
+}
+
+.ga-supporters__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
 
 .ga-supporters__grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-3);
-  margin: var(--space-5) 0 0;
+  gap: var(--space-4);
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .ga-supporters__item {
-  display: flex;
+  min-width: 0;
 }
 
 .ga-supporters__tile {
   display: flex;
-  flex: 1;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  min-height: var(--size-touch-lg);
+  min-height: calc(var(--size-touch-lg) * 2);
   padding: var(--space-4);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background-color: var(--color-surface);
+  color: var(--color-heading);
+  text-align: center;
   text-decoration: none;
-  transition: border-color var(--transition-fast);
+  background-color: var(--color-bg);
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
 }
 
 .ga-supporters__tile:hover,
 .ga-supporters__tile:focus-visible {
   border-color: var(--color-primary);
+  background-color: var(--color-primary-soft);
 }
 
 .ga-supporters__logo {
   display: block;
-  width: auto;
   max-width: 100%;
   height: var(--size-logo-h);
   object-fit: contain;
@@ -51,7 +136,7 @@
   height: var(--size-icon-tile);
   border-radius: var(--radius-pill);
   font-family: var(--font-heading);
-  font-size: var(--fs-small);
+  font-size: var(--fs-md);
   font-weight: var(--fw-semibold);
   color: var(--color-primary);
   background-color: var(--color-primary-soft);
@@ -60,11 +145,87 @@
 .ga-supporters__name {
   font-size: var(--fs-small);
   font-weight: var(--fw-medium);
-  text-align: center;
   color: var(--color-heading);
 }
 
+/* --- Ways to support ---------------------------------------------------- */
+
+.ga-ways {
+  padding-block: var(--section-py);
+  background-color: var(--color-bg);
+}
+
+.ga-ways__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ga-ways__item {
+  min-width: 0;
+}
+
+.ga-ways__card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+.ga-ways__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-icon-tile);
+  height: var(--size-icon-tile);
+  margin-bottom: var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-ways__card-title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  color: var(--color-heading);
+}
+
+.ga-ways__text {
+  margin: 0 0 var(--space-4);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--color-text-muted);
+}
+
+.ga-ways__link {
+  align-self: flex-start;
+  margin-top: auto;
+}
+
+/* --- Responsive --------------------------------------------------------- */
+
+@media (max-width: 767.98px) {
+  .ga-supporters__all {
+    width: 100%;
+  }
+}
+
 @media (min-width: 768px) {
+  .ga-ways__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .ga-voices__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
   .ga-supporters__grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }

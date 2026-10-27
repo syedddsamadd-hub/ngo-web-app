@@ -598,6 +598,16 @@
   list-style: none;
 }
 
+/* Hide scrollbar for programme category chips */
+.ga-programmes__chips {
+    scrollbar-width: none;       /* Firefox */
+    -ms-overflow-style: none;    /* Legacy Edge */
+}
+
+.ga-programmes__chips::-webkit-scrollbar {
+    display: none;               /* Chrome, Edge, Safari */
+}
+
 .ga-programmes__chip {
   display: inline-flex;
   align-items: center;
@@ -839,12 +849,114 @@
   background: none;
 }
 
-.ga-partners__logo {
+/*.ga-partners__logo {
   max-width: calc(var(--space-7) * 3);
   width: auto;
   height: var(--size-logo-h);
   object-fit: contain;
+}*/
+
+
+/* Partner logos: responsive sizing */
+/*.ga-partners__logo {
+  display: block;
+  width: 100%;
+  max-width: 220px;
+  height: 110px;
+  object-fit: contain;
+}*/
+
+/* Mobile phones */
+@media (max-width: 767.98px) {
+  .ga-partners__tile {
+    min-width: 150px;
+  }
+
+/*  .ga-partners__logo {
+    max-width: 160px;
+    height: 80px;
+  }*/
 }
+
+/* Tablets */
+@media (min-width: 768px) and (max-width: 991.98px) {
+  .ga-partners__tile {
+    min-width: 180px;
+  }
+
+  .ga-partners__logo {
+    max-width: 190px;
+    height: 95px;
+  }
+}
+
+/* Desktop and large screens */
+@media (min-width: 992px) {
+  .ga-partners__tile {
+    min-width: 220px;
+  }
+
+  .ga-partners__logo {
+    max-width: 220px;
+    height: 110px;
+  }
+}
+
+
+
+
+
+
+
+
+
+
+/* Partner logos: responsive sizing */
+.ga-partners__logo {
+  display: block;
+  width: 100%;
+  max-width: 220px;
+  height: 110px;
+  object-fit: contain;
+}
+
+/* Mobile phones */
+@media (max-width: 767.98px) {
+  .ga-partners__tile {
+    min-width: 150px;
+  }
+
+  .ga-partners__logo {
+    max-width: 160px;
+    height: 80px;
+  }
+}
+
+/* Tablets */
+@media (min-width: 768px) and (max-width: 991.98px) {
+  .ga-partners__tile {
+    min-width: 180px;
+  }
+
+  .ga-partners__logo {
+    max-width: 190px;
+    height: 95px;
+  }
+}
+
+/* Desktop and large screens */
+@media (min-width: 992px) {
+  .ga-partners__tile {
+    min-width: 220px;
+  }
+
+  .ga-partners__logo {
+    max-width: 220px;
+    height: 110px;
+  }
+}
+
+
 
 /* The owner adds logo files later; until then each partner shows its name as a quiet wordmark. */
 .ga-partners__placeholder {
@@ -941,10 +1053,10 @@
     min-width: calc(var(--space-7) * 2);
   }
 
-  .ga-partners__logo {
+/*  .ga-partners__logo {
     max-width: calc(var(--space-7) * 2);
     height: calc(var(--size-logo-h) * 2 / 3);
-  }
+  }*/
 
   .ga-partners__placeholder {
     font-size: var(--fs-body);
@@ -969,4 +1081,49 @@
   .ga-partners.is-marquee .ga-partners__controls {
     display: none;
   }
+}
+
+/* Partner logos: responsive sizing */
+.ga-partners__logo {
+    display: block;
+    width: 100%;
+    max-width: 220px;
+    height: 110px;
+    object-fit: contain;
+}
+
+/* Mobile phones */
+@media (max-width: 767.98px) {
+    .ga-partners__tile {
+        min-width: 150px;
+    }
+
+    .ga-partners__logo {
+        max-width: 160px;
+        height: 80px;
+    }
+}
+
+/* Tablets */
+@media (min-width: 768px) and (max-width: 991.98px) {
+    .ga-partners__tile {
+        min-width: 180px;
+    }
+
+    .ga-partners__logo {
+        max-width: 190px;
+        height: 95px;
+    }
+}
+
+/* Desktop and large screens */
+@media (min-width: 992px) {
+    .ga-partners__tile {
+        min-width: 220px;
+    }
+
+    .ga-partners__logo {
+        max-width: 220px;
+        height: 110px;
+    }
 }

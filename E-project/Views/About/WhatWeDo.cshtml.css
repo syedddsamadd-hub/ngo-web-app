@@ -1,0 +1,260 @@
+/* What We Do (about-subpages-design.md Section 1): intro with the How Give-AID works card, the focus
+   area cards, and the upcoming programmes. Programme cards and the CTA band come from their shared
+   partials. Token values only. */
+
+/* --- Intro and "How Give-AID works" ------------------------------------ */
+
+.ga-what {
+  padding-block: var(--section-py);
+  background-color: var(--color-surface);
+}
+
+.ga-what__inner {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.ga-what__body {
+  min-width: 0;
+}
+
+.ga-what__paragraph {
+  margin: 0 0 var(--space-4);
+  font-size: var(--fs-md);
+  line-height: var(--lh-body);
+  white-space: pre-line;
+  color: var(--color-text);
+}
+
+.ga-what__paragraph:last-child {
+  margin-bottom: 0;
+}
+
+.ga-what__how {
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg);
+}
+
+.ga-what__how-title {
+  margin: 0 0 var(--space-4);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  color: var(--color-heading);
+}
+
+.ga-what__steps {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ga-what__step {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.ga-what__step-number {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-touch);
+  height: var(--size-touch);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-heading);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  color: var(--color-primary-dark);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-what__step-title {
+  margin: 0 0 var(--space-1);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  color: var(--color-heading);
+}
+
+.ga-what__step-text {
+  margin: 0;
+  font-size: var(--fs-small);
+  line-height: var(--lh-body);
+  color: var(--color-text-muted);
+}
+
+/* --- Our focus areas ---------------------------------------------------- */
+
+.ga-focus {
+  padding-block: var(--section-py);
+  background-color: var(--color-bg);
+}
+
+.ga-focus__header {
+  margin: 0 auto var(--space-6);
+  text-align: center;
+}
+
+.ga-focus__title {
+  margin: 0;
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-bold);
+  color: var(--color-heading);
+}
+
+.ga-focus__underline {
+  display: block;
+  width: var(--space-8);
+  height: var(--size-accent-bar);
+  margin: var(--space-3) auto 0;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-primary);
+}
+
+.ga-focus__subtitle {
+  max-width: calc(var(--container-max) * 0.54);
+  margin: var(--space-4) auto 0;
+  font-size: var(--fs-md);
+  line-height: var(--lh-body);
+  color: var(--color-text-muted);
+}
+
+.ga-focus__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ga-focus__item {
+  min-width: 0;
+}
+
+.ga-focus__card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+.ga-focus__bar {
+  display: block;
+  height: var(--size-accent-bar);
+  background-color: var(--color-primary);
+}
+
+.ga-focus__inner {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: var(--space-5);
+}
+
+.ga-focus__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-icon-tile);
+  height: var(--size-icon-tile);
+  margin-bottom: var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-focus__card-title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  color: var(--color-heading);
+}
+
+.ga-focus__text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  margin: 0 0 var(--space-4);
+  font-size: var(--fs-small);
+  line-height: var(--lh-body);
+  color: var(--color-text-muted);
+}
+
+.ga-focus__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+
+.ga-focus__tag {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-caption);
+  color: var(--color-text-muted);
+  background-color: var(--color-bg);
+}
+
+.ga-focus__link {
+  align-self: flex-start;
+  margin-top: auto;
+}
+
+/* --- Programmes you can join ------------------------------------------- */
+
+.ga-join {
+  padding-block: var(--section-py);
+  background-color: var(--color-surface);
+}
+
+.ga-join__title {
+  margin: 0 0 var(--space-5);
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-bold);
+  color: var(--color-heading);
+}
+
+.ga-join__list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-5);
+}
+
+.ga-join__more {
+  margin-top: var(--space-6);
+}
+
+/* --- Responsive --------------------------------------------------------- */
+
+@media (max-width: 767.98px) {
+  .ga-join__more .ga-btn {
+    width: 100%;
+  }
+}
+
+@media (min-width: 768px) {
+  .ga-focus__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 992px) {
+  .ga-what__inner {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--space-7);
+  }
+}

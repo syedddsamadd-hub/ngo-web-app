@@ -53,3 +53,40 @@ public sealed record MilestoneItem(int Year, string Title, string Description);
 /// is only a visual; the name is always shown as the accessible label.
 /// </summary>
 public sealed record PartnerItem(string Name, string? LogoUrl);
+
+/// <summary>
+/// One upcoming programme on the What We Do page (about-subpages-design.md Section 1): active programmes
+/// of active NGOs whose start date has not passed, soonest first.
+/// </summary>
+public sealed record UpcomingProgrammeItem(
+    int Id,
+    string Name,
+    string? ImagePath,
+    string CategoryName,
+    string NgoName,
+    DateOnly StartDate,
+    DateOnly? EndDate,
+    string Location,
+    string Overview);
+
+/// <summary>
+/// One gallery story on the Our Achievements page (about-subpages-design.md Section 5): the newest
+/// stories, with the organisation and the stored event date.
+/// </summary>
+public sealed record StoryItem(
+    int Id,
+    string Title,
+    string? ImagePath,
+    string NgoName,
+    DateOnly EventDate,
+    string ShortDescription);
+
+/// <summary>
+/// One active testimonial on the Our Supporters page (about-subpages-design.md Section 6), in the Admin's
+/// display order.
+/// </summary>
+public sealed record TestimonialItem(
+    string Quote,
+    string AuthorName,
+    string? RoleOrOrganization,
+    string? AvatarPath);

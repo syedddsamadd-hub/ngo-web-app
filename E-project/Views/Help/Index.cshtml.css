@@ -1,13 +1,28 @@
 /* Help Centre (DESIGN 6.2). Token values only; the navbar, footer, buttons, empty state, Query Form, and
    CTA band come from their shared partials and site.css.
 
-   The hero uses the solid dark surface instead of the owner-supplied photo
-   (wwwroot/images/help/help-hero.jpg), which does not exist yet; DESIGN 6.2 forbids stock substitutes, so
-   the approved text sits on the token surface until the owner supplies the image (TASKS Section 4). */
+   Owner request (28 Oct 2026), all in this file only:
+   1. the hero now carries a photo behind its copy, using the owner-chosen existing asset
+      (wwwroot/images/aboutus.jpg) dimmed by --color-overlay, exactly like the Contact Us hero;
+   2. the row of category cards that crosses the hero edge is a little wider than the text container
+      from 1200px up, never reaching the page edges;
+   3. the Common Questions link (for example "How do I make a donation?") is a theme outline pill
+      instead of an underlined text link. */
 
 .ga-help__hero {
+  display: grid;
+  align-content: center;
+  min-height: clamp(15rem, 32vw, 24rem);
   padding-block: var(--space-8) var(--space-7);
   background-color: var(--color-surface-dark);
+  /* Layer 1 is the dimming that keeps the hero copy readable (it paints even when the photo is absent),
+     layer 2 is the owner-chosen photo. The photo is the reason for the taller hero. */
+  background-image:
+    linear-gradient(var(--color-overlay), var(--color-overlay)),
+    url("/images/aboutus.jpg");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
 }
 
 .ga-help__hero-inner {
@@ -169,16 +184,29 @@
   list-style: none;
 }
 
+/* Owner request (28 Oct 2026): no underline; a theme-friendly outline pill that fills with the primary
+   colour on hover, matching the shared button language. */
 .ga-help__common-question {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
   min-height: var(--size-touch);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-pill);
   font-size: var(--fs-body);
   font-weight: var(--fw-semibold);
   color: var(--color-primary);
+  text-decoration: none;
+  background-color: var(--color-surface);
+  transition: color var(--transition-base), background-color var(--transition-base),
+    border-color var(--transition-base);
 }
 
 .ga-help__common-question:hover {
-  text-decoration: underline;
+  border-color: var(--color-primary);
+  color: var(--color-on-dark);
+  background-color: var(--color-primary);
+  text-decoration: none;
 }
 
 .ga-help__common-snippet {
@@ -388,5 +416,14 @@
 
   .ga-help__common-list {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1200px) {
+  /* Owner request (28 Oct 2026): the overlapping card row is slightly wider than the text container so
+     the four cards read wider. The min() keeps the row clear of the page edges, so nothing scrolls
+     sideways; below 1200px the container is already as wide as the page, so the row is unchanged. */
+  .ga-help__cards {
+    max-width: min(calc(var(--container-max) + 2 * var(--space-7)), calc(100% - 2 * var(--space-4)));
   }
 }

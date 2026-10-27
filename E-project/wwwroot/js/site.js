@@ -908,8 +908,6 @@
 })();
 
  
-
-=======
 // Home Testimonials carousel (DESIGN 4, TASKS P6-05). Native CSS scroll-snap does the scrolling and the
 // touch swipe, so the cards work without this block. The script only adds the Previous/Next controls,
 // their one-card stride, the disabled end states, the mobile "1 / N" indicator, and the focusable scroll

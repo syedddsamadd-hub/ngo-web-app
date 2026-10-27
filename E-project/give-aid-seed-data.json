@@ -681,7 +681,7 @@
       {
         "slug": "read-about-us",
         "title": "About Give-AID",
-        "summary": "Give-AID brings partner NGOs together on one transparent platform.",
+        "summary": "One place to discover partner NGOs, support the causes you care about, and see the difference your giving makes.",
         "body": "Give-AID brings multiple NGOs together on a single, transparent platform. Visitors can explore each organisation, follow its programmes and donate to the cause that matters most to them.\n\nOur partner NGOs run welfare programmes in health care, education, food and shelter, women's empowerment and elderly care. Every cause shows its target and progress, so supporters can see where their help goes."
       },
       {
@@ -693,8 +693,8 @@
       {
         "slug": "our-mission",
         "title": "Our Mission",
-        "summary": "To make giving simple, transparent and meaningful.",
-        "body": "Mission: To make giving simple, transparent and meaningful by connecting donors with welfare programmes.\n\nVision: A compassionate world with equal opportunities for all.\n\nOur values:\nTransparency: we show where help goes.\nCompassion: we put people first.\nAccountability: we report on what we do.\nInclusion: every person deserves support."
+        "summary": "Making giving simple, transparent and meaningful.",
+        "body": "Give-AID exists to make giving simple, transparent and meaningful. Everything on this site is built around three ideas: you should know where your help goes, you should be able to follow what it achieves, and you should be able to give in a few simple steps."
       },
       {
         "slug": "our-team",
@@ -706,19 +706,19 @@
         "slug": "career-with-us",
         "title": "Career With Us",
         "summary": "Join a team that cares about social good.",
-        "body": "We welcome volunteers and team members who care about social good. Areas of interest include community outreach, content writing, fundraising support and event coordination.\n\nWhy join us:\nMeaningful work with partner NGOs.\nA friendly, supportive team.\nA chance to learn new skills.\n\nTo introduce yourself, use the Contact Us page."
+        "body": "We welcome volunteers and team members who care about social good. Areas of interest include community outreach, content writing, fundraising support and event coordination."
       },
       {
         "slug": "our-achievements",
         "title": "Our Achievements",
         "summary": "Milestones and impact so far.",
-        "body": "Here is a look at what Give-AID and its partner NGOs have achieved together. The figures above come from our live data, and the timeline shows the main milestones."
+        "body": "Here is a look at what Give-AID and its partner NGOs have achieved together. The figures come from our live data, and the timeline shows the main milestones along the way."
       },
       {
         "slug": "our-supporters",
         "title": "Our Supporters",
         "summary": "People and partners who help.",
-        "body": "Our work is possible because of donors, volunteers and partner companies who believe in a fairer society. We are grateful to every supporter, big or small.\n\nYou can see our corporate partners on the Our Partners page."
+        "body": "Our work is possible because of donors, volunteers and partner companies who believe in a fairer society. We are grateful to every supporter, big or small."
       }
     ],
     "teamMembers": [

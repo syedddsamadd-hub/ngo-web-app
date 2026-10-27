@@ -1,0 +1,129 @@
+@model E_project.ViewModels.Admin.NewsletterListViewModel
+@{
+    // The Admin newsletter subscribers list (DESIGN 8.17; TASKS P5-18). The active-subscriber count sits
+    // above the toolbar, the table is the Admin table pattern (real headers on desktop, one labelled card
+    // per row below 768px), and the rows only ever switch the address between Active and Unsubscribed:
+    // RULES Section 7 keeps the record, so there is no delete action and no form that creates an address.
+    var emptyClearUrl = Model.ClearFiltersUrl ?? Url.Action("Index", "Newsletter", new { area = "Admin" })!;
+}
+
+<div class="ga-admin-page">
+    @if (TempData["NewsletterSaved"] is string savedMessage)
+    {
+        <partial name="_Toast" model="@(new ToastModel(ToastTone.Success, savedMessage))" />
+    }
+
+    <header class="ga-admin-page__head">
+        <div class="ga-admin-page__header">
+            <h1 class="ga-admin-page__title">Newsletter subscribers</h1>
+            <p class="ga-admin-page__description">
+                Addresses collected by the newsletter band in the site footer. Deactivating one stops the
+                newsletter for that address without deleting it, and you can reactivate it later.
+            </p>
+        </div>
+    </header>
+
+    <div class="ga-admin-subscribers__summary">
+        <p class="ga-admin-subscribers__summary-label">Active subscribers</p>
+        <p class="ga-admin-subscribers__summary-value">@Model.ActiveSubscriberCount</p>
+        <p class="ga-admin-subscribers__summary-meta">@Model.SubscriberTotalsLabel</p>
+    </div>
+
+    <partial name="_FilterBar" model="Model.FilterBar" />
+
+    <p class="ga-admin-resultcount" role="status">@Model.ResultCountLabel</p>
+
+    @if (Model.Page.Items.Count == 0)
+    {
+        @if (Model.HasAnySubscriber)
+        {
+            <partial name="_EmptyState" model="@(new EmptyStateModel(
+                "No subscribers match your filters",
+                "Try a different email address or status.",
+                "search",
+                new EmptyStateAction("Clear filters", emptyClearUrl)))" />
+        }
+        else
+        {
+            <partial name="_EmptyState" model="@(new EmptyStateModel(
+                "No subscribers yet",
+                "Addresses appear here when a visitor subscribes from the newsletter band in the footer.",
+                "users"))" />
+        }
+    }
+    else
+    {
+        <div class="ga-admin-table-card">
+            <table class="ga-admin-table">
+                <caption class="ga-visually-hidden">Newsletter subscribers</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Email</th>
+                        <th scope="col">Subscribed on</th>
+                        <th scope="col">Status</th>
+                        <th scope="col"><span class="ga-visually-hidden">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Page.Items)
+                    {
+                        <tr>
+                            <td data-label="Email">
+                                <span class="ga-admin-subscribers__email">@row.Email</span>
+                            </td>
+                            <td data-label="Subscribed on">@row.SubscribedOnText</td>
+                            <td data-label="Status">
+                                <partial name="_StatusBadge" model="row.Status" />
+                            </td>
+                            <td data-label="Actions">
+                                <div class="ga-admin-table__actions">
+                                    @if (row.IsActive)
+                                    {
+                                        <button type="button" class="ga-admin-icon-btn ga-admin-icon-btn--danger"
+                                                title="Unsubscribe @row.Email" aria-label="Unsubscribe @row.Email"
+                                                data-ga-modal-open="ga-subscriber-deactivate-@row.Id">
+                                            <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7">
+                                                <circle cx="12" cy="12" r="8" />
+                                                <path d="M8.5 8.5l7 7" />
+                                            </svg>
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        @* Reactivating needs no confirmation: it puts the address back on the
+                                           newsletter (DESIGN 8.3 confirms the destructive direction). *@
+                                        <form method="post" action="@row.StatusActionUrl">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="ga-admin-icon-btn"
+                                                    title="Reactivate @row.Email" aria-label="Reactivate @row.Email">
+                                                <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7">
+                                                    <circle cx="12" cy="12" r="8" />
+                                                    <path d="M8.5 12.5l2.5 2.5 4.5-5" />
+                                                </svg>
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <partial name="_Pagination" model="Model.Pagination" />
+    }
+</div>
+
+@* One confirmation dialog per active address (DESIGN 8.3 and 9.6); its form posts to the row's action. *@
+@foreach (var row in Model.Page.Items.Where(item => item.IsActive))
+{
+    <partial name="_ConfirmModal" model="@(new ConfirmModalModel(
+        $"ga-subscriber-deactivate-{row.Id}",
+        "Unsubscribe this address",
+        $"Deactivating {row.Email} stops the newsletter for this address. The record is kept, not deleted, and you can reactivate it later.",
+        row.StatusActionUrl,
+        "Deactivate",
+        "Cancel",
+        true))" />
+}

@@ -1,4 +1,5 @@
 using System.Globalization;
+using E_project.Helpers;
 using E_project.Services;
 using E_project.Services.Content;
 using E_project.ViewModels.About;
@@ -8,20 +9,21 @@ using Microsoft.AspNetCore.Mvc;
 namespace E_project.Controllers;
 
 /// <summary>
-/// The About Us pages (TASKS P3-09; DESIGN Sections 6.1 and 6.13; PRD Section 7.2). The Read About Us
-/// page and the six sub-pages share the seeded <c>ContentPage</c> rows: the title and subtitle come from
-/// the page, and the body supplies the intro paragraphs. Team members, open positions, milestones, and
-/// partners come from their own tables; every figure on the page is counted from the database.
+/// The About Us pages (TASKS P3-09; DESIGN Sections 6.1 and 9.1; PRD Section 7.2), now following the
+/// owner-approved separate page designs in <c>about-subpages-design.md</c>: every page has its own
+/// layout, the shared About sub-navigation is gone, and navigation to these pages stays in the navbar
+/// About Us panel and the footer About Us column.
 /// <para>
-/// The navbar and footer already link to <c>/About?page=&lt;slug&gt;</c> (P1-04, approved in MEMORY), and
-/// <c>/About</c> without a page opens Read About Us. An unknown slug returns the page's own 404 state.
+/// The navbar and footer link to <c>/About?page=&lt;slug&gt;</c>, and <c>/About</c> without a page opens
+/// Read About Us. Each page's <c>h1</c> and subtitle come from its <c>ContentPage</c> Title and Summary;
+/// every dynamic list comes from an existing table and shows an approved empty state when it is empty.
 /// </para>
 /// </summary>
 public class AboutController : Controller
 {
     private const string ReadAboutUsSlug = "read-about-us";
 
-    /// <summary>The seven approved About pages in the navbar order (DESIGN 2.4 and 6.13).</summary>
+    /// <summary>The seven approved About pages in the navbar order (DESIGN 2.4).</summary>
     private static readonly (string Slug, string Title)[] ApprovedPages =
     {
         ("what-we-do", "What We Do"),
@@ -30,12 +32,12 @@ public class AboutController : Controller
         ("career-with-us", "Career With Us"),
         ("our-achievements", "Our Achievements"),
         ("our-supporters", "Our Supporters"),
-        (ReadAboutUsSlug, "Read About Us")
+        (ReadAboutUsSlug, "About Give-AID")
     };
 
     /// <summary>
-    /// DESIGN 6.1's approved subtitle and Who We Are paragraphs. They are used only while the editable
-    /// body is empty, so a seeded or edited page always wins.
+    /// DESIGN 6.1's approved Who We Are paragraphs. They are used only while the editable body is
+    /// empty, so a seeded or edited page always wins.
     /// </summary>
     private static readonly string[] ApprovedWhoWeAreParagraphs =
     {
@@ -44,26 +46,20 @@ public class AboutController : Controller
     };
 
     /// <summary>
-    /// Sub-page subtitles for a row whose summary is empty. The What We Do line is approved copy from
-    /// DESIGN 6.1; the other five are placeholders until a document approves their wording (TASKS
-    /// Section 4).
+    /// Sub-page subtitles for a row whose summary is empty. The wording is the approved summary from
+    /// <c>about-subpages-design.md</c> Section 0, used only when the stored row has no text.
     /// </summary>
     private static readonly IReadOnlyDictionary<string, string> FallbackSummaries =
         new Dictionary<string, string>(StringComparer.Ordinal)
         {
             ["what-we-do"] = "Welfare programmes from our partner NGOs, designed to meet real needs across communities.",
-            ["our-mission"] = "The beliefs that guide our work and the future we want to help build.",
-            ["our-team"] = "The people who look after partnerships, programmes, content, and supporter care.",
-            ["career-with-us"] = "Work with us on a platform that connects supporters with welfare programmes.",
-            ["our-achievements"] = "The milestones we have reached together with our partner NGOs and supporters.",
-            ["our-supporters"] = "The partners and people who help keep the platform and its programmes visible."
+            ["our-mission"] = "Making giving simple, transparent and meaningful.",
+            ["our-team"] = "The people behind Give-AID.",
+            ["career-with-us"] = "Join a team that cares about social good.",
+            ["our-achievements"] = "Milestones and impact so far.",
+            ["our-supporters"] = "People and partners who help.",
+            [ReadAboutUsSlug] = "One place to discover partner NGOs, support the causes you care about, and see the difference your giving makes."
         };
-
-    /// <summary>The approved CTA band copy used at the end of every About page (DESIGN 6.1, Section 4).</summary>
-    private const string CtaHeading = "Join Our Mission";
-
-    private const string CtaText =
-        "Every contribution, however small, helps someone take a step forward. Together we can build a community where compassion reaches everyone.";
 
     private readonly IContentService _contentService;
 
@@ -93,6 +89,8 @@ public class AboutController : Controller
             return AboutNotFound();
         }
 
+        // DESIGN 6.1 keeps "About Us | Give-AID" for the Read page; every other page is "{Page} | Give-AID"
+        // and the shared layout appends the suffix.
         ViewData["Title"] = slug == ReadAboutUsSlug ? "About Us" : content.Title;
 
         return slug switch
@@ -116,15 +114,34 @@ public class AboutController : Controller
 
         var viewModel = new AboutIndexViewModel
         {
-            Subtitle = string.IsNullOrWhiteSpace(content.Summary)
-                ? "One place to discover partner NGOs, support the causes you care about, and see the difference your giving makes."
-                : content.Summary.Trim(),
+            Subtitle = Subtitle(content),
             Paragraphs = content.Paragraphs.Count > 0
                 ? content.Paragraphs
                 : ApprovedWhoWeAreParagraphs,
             Stats = ToStatModels(stats),
             DonateUrl = DonateUrl(),
-            Cta = BuildCta()
+            ExploreCards = new[]
+            {
+                new AboutLinkCard(
+                    "What We Do",
+                    "See our focus areas and how Give-AID works.",
+                    AboutPageUrl("what-we-do"),
+                    "focus"),
+                new AboutLinkCard(
+                    "Our Mission",
+                    "Read what we stand for and the promises we keep.",
+                    AboutPageUrl("our-mission"),
+                    "mission"),
+                new AboutLinkCard(
+                    "Our Team",
+                    "Meet the people behind Give-AID.",
+                    AboutPageUrl("our-team"),
+                    "team")
+            },
+            Cta = BuildCta(
+                "Join Our Mission",
+                "Every contribution, however small, helps someone take a step forward. Together we can build a community where compassion reaches everyone.",
+                new CtaBandAction("Donate Now", DonateUrl(), CtaBandActionStyle.Donate, "heart"))
         };
 
         return View("Index", viewModel);
@@ -134,14 +151,36 @@ public class AboutController : Controller
         ContentPageContent content,
         CancellationToken cancellationToken)
     {
-        var page = BuildHeader(content);
+        var causesUrl = CausesUrl();
+        var programmes = await _contentService.GetUpcomingProgrammesAsync(3, cancellationToken);
 
         return View("WhatWeDo", new AboutWhatWeDoViewModel
         {
-            Page = page,
+            Page = BuildHeader(content),
+
+            // about-subpages-design.md Section 1: the stored body is the intro; when it is empty the
+            // approved summary carries the page instead of leaving a blank column.
             Paragraphs = content.Paragraphs,
-            ProgrammesUrl = Url.Action("Index", "Program") ?? "/Programmes",
-            Cta = BuildCta()
+            FocusAreas = BuildFocusAreas(causesUrl),
+            Programmes = programmes
+                .Select(programme => new ProgramCardModel(
+                    Title: programme.Name,
+                    Url: ProgramDetailsUrl(programme.Id),
+                    IsCompleted: false,
+                    ImageUrl: programme.ImagePath,
+                    CategoryName: programme.CategoryName,
+                    NgoName: programme.NgoName,
+                    DateRangeText: DateRange(programme.StartDate, programme.EndDate),
+                    Location: programme.Location,
+                    Description: programme.Overview,
+                    ImageAlt: null))
+                .ToList(),
+            ProgrammesUrl = ProgrammesUrl(),
+            Cta = BuildCta(
+                "Ready to make a difference?",
+                "Pick a cause and donate in a few simple steps.",
+                new CtaBandAction("Donate Now", DonateUrl(), CtaBandActionStyle.Donate, "heart"),
+                new CtaBandAction("Explore causes", causesUrl, CtaBandActionStyle.Light))
         });
     }
 
@@ -151,7 +190,11 @@ public class AboutController : Controller
         {
             Page = BuildHeader(content),
             Paragraphs = content.Paragraphs,
-            Cta = BuildCta()
+            Cta = BuildCta(
+                "Share our mission",
+                "Support a cause or invite a friend to join Give-AID.",
+                new CtaBandAction("Donate Now", DonateUrl(), CtaBandActionStyle.Donate, "heart"),
+                new CtaBandAction("Meet our team", AboutPageUrl("our-team"), CtaBandActionStyle.Light))
         });
     }
 
@@ -161,24 +204,28 @@ public class AboutController : Controller
     {
         var members = await _contentService.GetTeamAsync(cancellationToken);
 
+        // about-subpages-design.md Section 3: "Leadership" is the featured group; every other group keeps
+        // its own name and the Admin's display order.
+        var leadership = members
+            .Where(member => string.Equals(member.GroupName.Trim(), "Leadership", StringComparison.OrdinalIgnoreCase))
+            .Select(ToTeamMember)
+            .ToList();
+
         var groups = members
+            .Where(member => !string.Equals(member.GroupName.Trim(), "Leadership", StringComparison.OrdinalIgnoreCase))
             .GroupBy(member => member.GroupName.Trim(), StringComparer.Ordinal)
             .Select(group => new AboutTeamGroup(
                 group.Key,
-                group.Select(member => new AboutTeamMember(
-                    member.Name,
-                    member.Role,
-                    member.Bio,
-                    member.PhotoUrl,
-                    member.Initials)).ToList()))
+                group.Select(ToTeamMember).ToList()))
             .ToList();
 
         return View("OurTeam", new AboutTeamViewModel
         {
             Page = BuildHeader(content),
             Paragraphs = content.Paragraphs,
+            Leadership = leadership,
             Groups = groups,
-            Cta = BuildCta()
+            CareerUrl = AboutPageUrl("career-with-us")
         });
     }
 
@@ -187,7 +234,7 @@ public class AboutController : Controller
         CancellationToken cancellationToken)
     {
         var positions = await _contentService.GetOpenPositionsAsync(cancellationToken);
-        var contactUrl = Url.Action("Index", "Contact") ?? "/Contact";
+        var contactUrl = ContactUrl();
 
         return View("CareerWithUs", new AboutCareerViewModel
         {
@@ -199,12 +246,13 @@ public class AboutController : Controller
                     position.EmploymentType,
                     position.Location,
                     position.Summary,
-                    // DESIGN 6.13: the Apply link opens the Contact page with the subject pre-filled.
-                    // The Contact page itself is P3-12, so this route is provisional until it lands.
                     $"{contactUrl}?subject={Uri.EscapeDataString($"Application for {position.Title}")}"))
                 .ToList(),
             ContactUrl = contactUrl,
-            Cta = BuildCta()
+            Cta = BuildCta(
+                "Not seeing the right role?",
+                "Introduce yourself. We would love to hear from you.",
+                new CtaBandAction("Contact us", contactUrl, CtaBandActionStyle.Light))
         });
     }
 
@@ -214,19 +262,38 @@ public class AboutController : Controller
     {
         var stats = await _contentService.GetStatsAsync(cancellationToken);
         var milestones = await _contentService.GetMilestonesAsync(cancellationToken);
+        var stories = await _contentService.GetLatestStoriesAsync(3, cancellationToken);
 
         return View("OurAchievements", new AboutAchievementsViewModel
         {
             Page = BuildHeader(content),
             Paragraphs = content.Paragraphs,
             Stats = ToStatModels(stats),
-            Milestones = milestones
-                .Select(milestone => new AboutMilestone(
-                    milestone.Year,
-                    milestone.Title,
-                    milestone.Description))
+            Years = milestones
+                .GroupBy(milestone => milestone.Year)
+                .Select(group => new AboutMilestoneYear(
+                    group.Key,
+                    group.Select(milestone => new AboutMilestone(
+                        milestone.Title,
+                        milestone.Description)).ToList()))
                 .ToList(),
-            Cta = BuildCta()
+            Stories = stories
+                .Select(story => new StoryCardModel(
+                    Title: story.Title,
+                    Url: StoryUrl(story.Id),
+                    ImageUrl: story.ImagePath,
+                    ImageAlt: null,
+                    NgoName: story.NgoName,
+                    MonthYear: story.EventDate.ToString("MMMM yyyy", CultureInfo.InvariantCulture),
+                    Description: story.ShortDescription,
+                    DisclosureIsPublic: true))
+                .ToList(),
+            GalleryUrl = GalleryUrl(),
+            Cta = BuildCta(
+                "Be part of the next milestone",
+                "Every contribution helps us reach more people.",
+                new CtaBandAction("Donate Now", DonateUrl(), CtaBandActionStyle.Donate, "heart"),
+                new CtaBandAction("Explore programmes", ProgrammesUrl(), CtaBandActionStyle.Light))
         });
     }
 
@@ -235,25 +302,57 @@ public class AboutController : Controller
         CancellationToken cancellationToken)
     {
         var partners = await _contentService.GetPartnersAsync(cancellationToken);
+        var testimonials = await _contentService.GetTestimonialsAsync(3, cancellationToken);
+        var partnersUrl = PartnersUrl();
 
         return View("OurSupporters", new AboutSupportersViewModel
         {
             Page = BuildHeader(content),
             Paragraphs = content.Paragraphs,
+            Testimonials = testimonials
+                .Select(testimonial => new TestimonialCardModel(
+                    testimonial.Quote,
+                    testimonial.AuthorName,
+                    testimonial.RoleOrOrganization,
+                    testimonial.AvatarPath))
+                .ToList(),
             Partners = partners
                 .Select(partner => new AboutPartner(
                     partner.Name,
                     partner.LogoUrl,
                     Initials(partner.Name)))
                 .ToList(),
-            PartnersUrl = Url.Action("Index", "Partner") ?? "/Partner",
-            BecomeSupporterUrl = Url.Action("Index", "Cause") ?? "/Causes",
-            Cta = BuildCta()
+            PartnersUrl = partnersUrl,
+            Ways = new[]
+            {
+                new AboutWayToSupport(
+                    "Donate",
+                    "Choose a cause and give in a few simple steps.",
+                    "Browse causes",
+                    CausesUrl(),
+                    "heart"),
+                new AboutWayToSupport(
+                    "Join a programme",
+                    "Show interest in an upcoming programme near you.",
+                    "View programmes",
+                    ProgrammesUrl(),
+                    "programme"),
+                new AboutWayToSupport(
+                    "Spread the word",
+                    "Invite a friend to join Give-AID.",
+                    "Invite a friend",
+                    InviteUrl(),
+                    "invite")
+            },
+            Cta = BuildCta(
+                "Thank you for standing with us",
+                "Your support helps our partner NGOs reach more people.",
+                new CtaBandAction("Donate Now", DonateUrl(), CtaBandActionStyle.Donate, "heart"))
         });
     }
 
-    /// <summary>The shared header: breadcrumb, heading, subtitle, and the seven About links.</summary>
-    private AboutPageHeader BuildHeader(ContentPageContent content)
+    /// <summary>The shared inner page header (DESIGN 9.1): breadcrumb, heading, and subtitle.</summary>
+    private PageHeaderModel BuildHeader(ContentPageContent content)
     {
         var fallbackTitle = ApprovedPages
             .First(item => item.Slug == content.Slug)
@@ -263,53 +362,127 @@ public class AboutController : Controller
             ? fallbackTitle
             : content.Title.Trim();
 
-        var subtitle = string.IsNullOrWhiteSpace(content.Summary)
-            ? FallbackSummaries.GetValueOrDefault(content.Slug)
-            : content.Summary.Trim();
-
-        var nav = ApprovedPages
-            .Select(item => new AboutNavItem(
-                item.Title,
-                Url.Action(nameof(Index), "About", new { page = item.Slug })
-                    ?? $"/About?page={item.Slug}",
-                item.Slug == content.Slug))
-            .ToList();
-
-        return new AboutPageHeader
-        {
-            Slug = content.Slug,
-            Header = new PageHeaderModel(
-                title,
-                subtitle,
-                new[]
-                {
-                    new BreadcrumbItem("Home", Url.Action("Index", "Home") ?? "/"),
-                    new BreadcrumbItem("About Us", Url.Action(nameof(Index), "About") ?? "/About"),
-                    new BreadcrumbItem(title)
-                }),
-            Nav = nav
-        };
+        return new PageHeaderModel(
+            title,
+            Subtitle(content),
+            new[]
+            {
+                new BreadcrumbItem("Home", Url.Action("Index", "Home") ?? "/"),
+                new BreadcrumbItem("About Us", AboutPageUrl(ReadAboutUsSlug)),
+                new BreadcrumbItem(title)
+            });
     }
 
-    private CtaBandModel BuildCta() => new(
-        CtaHeading,
-        CtaText,
-        Actions: new[]
-        {
-            new CtaBandAction("Donate Now", DonateUrl(), CtaBandActionStyle.Donate, "heart")
-        });
+    private static string Subtitle(ContentPageContent content) =>
+        string.IsNullOrWhiteSpace(content.Summary)
+            ? FallbackSummaries.GetValueOrDefault(content.Slug) ?? string.Empty
+            : content.Summary.Trim();
 
-    private string DonateUrl() => Url.Action("Create", "Donate") ?? "/Donate/Create";
+    private static CtaBandModel BuildCta(string heading, string? text, params CtaBandAction[] actions) =>
+        new(heading, text, Actions: actions);
+
+    /// <summary>
+    /// The six approved focus areas (about-subpages-design.md Section 1). Each card links to the Causes
+    /// page filtered to that cause category name.
+    /// </summary>
+    private static IReadOnlyList<AboutFocusArea> BuildFocusAreas(string causesUrl) => new[]
+    {
+        new AboutFocusArea(
+            "Children Welfare",
+            "Food, shelter and care for children who need it most, delivered through our partner NGOs.",
+            new[] { "Food and shelter", "Back-to-school drive", "Special education support" },
+            "children",
+            $"{causesUrl}?category={Uri.EscapeDataString("Children Welfare")}"),
+        new AboutFocusArea(
+            "Education",
+            "Scholarships, school supplies and skills training that help students stay in school and find work.",
+            new[] { "Scholarships", "School supplies", "Digital skills bootcamp" },
+            "education",
+            $"{causesUrl}?category={Uri.EscapeDataString("Education")}"),
+        new AboutFocusArea(
+            "Health Care",
+            "Free medical camps and treatment support for families who cannot afford care.",
+            new[] { "Medical camps", "Mobility aids", "Eye care" },
+            "health",
+            $"{causesUrl}?category={Uri.EscapeDataString("Health Care")}"),
+        new AboutFocusArea(
+            "Women Empowerment",
+            "Skills training and starter grants that help women earn and support their families.",
+            new[] { "Skills training", "Starter grants", "Skills fair" },
+            "women",
+            $"{causesUrl}?category={Uri.EscapeDataString("Women Empowerment")}"),
+        new AboutFocusArea(
+            "Elderly Care",
+            "Care-home support, health checkups and warm essentials for elderly citizens.",
+            new[] { "Care homes", "Winter warmth", "Eye care for seniors" },
+            "elderly",
+            $"{causesUrl}?category={Uri.EscapeDataString("Elderly Care")}"),
+        new AboutFocusArea(
+            "Youth Development",
+            "Digital skills and recognition programmes that prepare young people for work.",
+            new[] { "Digital skills bootcamp", "Scholarship awards" },
+            "youth",
+            $"{causesUrl}?category={Uri.EscapeDataString("Youth Development")}")
+    };
+
+    private static AboutTeamMember ToTeamMember(TeamMemberItem member) => new(
+        member.Name,
+        member.Role,
+        member.Bio,
+        member.PhotoUrl,
+        member.Initials);
 
     private static IReadOnlyList<AboutStatModel> ToStatModels(AboutStats stats) => new[]
     {
         new AboutStatModel("Partner NGOs", Format(stats.PartnerNgos)),
-        new AboutStatModel("Active Causes", Format(stats.ActiveCauses)),
+        new AboutStatModel("Active causes", Format(stats.ActiveCauses)),
         new AboutStatModel("Programmes", Format(stats.Programmes)),
         new AboutStatModel("Members", Format(stats.Members))
     };
 
     private static string Format(int value) => value.ToString("N0", CultureInfo.InvariantCulture);
+
+    /// <summary>The programme date range in the approved "12 Mar 2026" format (TASKS P0-09).</summary>
+    private static string DateRange(DateOnly start, DateOnly? end)
+    {
+        var startText = PakistanTime.FormatDate(start);
+
+        if (end is not { } endDate || endDate == start)
+        {
+            return startText;
+        }
+
+        return $"{startText} - {PakistanTime.FormatDate(endDate)}";
+    }
+
+    private string DonateUrl() => Url.Action("Create", "Donate") ?? "/Donate/Create";
+
+    private string CausesUrl() => Url.Action("Index", "Cause") ?? "/Causes";
+
+    private string ProgrammesUrl() => Url.Action("Index", "Program") ?? "/Programmes";
+
+    private string ProgramDetailsUrl(int id) =>
+        Url.Action("Details", "Program", new { id }) ?? $"/Program/Details/{id}";
+
+    private string GalleryUrl() => Url.Action("Index", "Gallery") ?? "/Gallery";
+
+    private string StoryUrl(int id) =>
+        Url.Action("Details", "Gallery", new { id }) ?? $"/Gallery/Details/{id}";
+
+    private string PartnersUrl() => Url.Action("Index", "Partner") ?? "/Partner";
+
+    private string ContactUrl() => Url.Action("Index", "Contact") ?? "/Contact";
+
+    private string AboutPageUrl(string slug) =>
+        Url.Action(nameof(Index), "About", new { page = slug }) ?? $"/About?page={slug}";
+
+    /// <summary>
+    /// The rounded "Spread the word" destination (about-subpages-design.md Section 6): Invite Friends when
+    /// signed in, Register when not.
+    /// </summary>
+    private string InviteUrl() => User.Identity?.IsAuthenticated == true
+        ? Url.Action("Index", "Invitation") ?? "/Invitation"
+        : Url.Action("Register", "Account") ?? "/Account/Register";
 
     private static string NormalizeSlug(string? page)
     {

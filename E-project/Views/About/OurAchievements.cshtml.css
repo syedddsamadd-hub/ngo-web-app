@@ -1,25 +1,51 @@
-/* Our Achievements (DESIGN 6.13): four stat cards and the vertical milestone timeline with a primary
-   line and dots. Token values only; the 1px hairlines match the site's other dividers. */
+/* Our Achievements (about-subpages-design.md Section 5): the intro and four figures, the year-grouped
+   milestone timeline, and the newest stories. Story cards and the CTA band come from their shared
+   partials. Token values only. */
 
-.ga-achv__stats {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-3);
-  margin: 0;
-}
-
-.ga-achv__stat {
-  display: flex;
-  flex-direction: column-reverse;
-  gap: var(--space-1);
-  padding: var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+.ga-achieve {
+  padding-block: var(--section-py);
   background-color: var(--color-surface);
 }
 
-.ga-achv__stat-value {
+.ga-achieve__intro {
+  max-width: calc(var(--container-max) / 2);
+  margin: 0 auto var(--space-6);
+  text-align: center;
+}
+
+.ga-achieve__intro-text {
+  margin: 0 0 var(--space-3);
+  font-size: var(--fs-md);
+  line-height: var(--lh-body);
+  color: var(--color-text);
+}
+
+.ga-achieve__intro-text:last-child {
+  margin-bottom: 0;
+}
+
+.ga-achieve__stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
   margin: 0;
+  padding: 0;
+}
+
+.ga-achieve__stat {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg);
+  text-align: center;
+}
+
+.ga-achieve__stat-value {
+  margin: 0;
+  font-family: var(--font-heading);
   font-size: var(--fs-2xl);
   font-weight: var(--fw-semibold);
   line-height: var(--lh-tight);
@@ -27,7 +53,7 @@
   color: var(--color-primary);
 }
 
-.ga-achv__stat-label {
+.ga-achieve__stat-label {
   font-size: var(--fs-caption);
   font-weight: var(--fw-medium);
   letter-spacing: var(--ls-caps);
@@ -35,68 +61,85 @@
   color: var(--color-text-muted);
 }
 
-.ga-achv__empty {
-  margin-top: var(--space-5);
+/* --- Our journey -------------------------------------------------------- */
+
+.ga-journey {
+  padding-block: var(--section-py);
+  background-color: var(--color-bg);
+}
+
+.ga-journey__header {
+  margin: 0 auto var(--space-6);
+  text-align: center;
+}
+
+.ga-journey__title,
+.ga-moments__title {
+  margin: 0;
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-bold);
+  color: var(--color-heading);
 }
 
 .ga-timeline {
   display: grid;
-  gap: var(--space-5);
-  margin: var(--space-5) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.ga-timeline__item {
-  display: grid;
-  grid-template-columns: var(--space-3) minmax(0, 1fr);
-  gap: var(--space-4);
-}
-
-.ga-timeline__marker {
-  position: relative;
-  display: block;
-}
-
-/* The vertical line runs through the dots and stops at the last one. */
-.ga-timeline__marker::before {
-  content: "";
-  position: absolute;
-  top: var(--space-1);
-  bottom: calc(var(--space-5) * -1);
-  left: 50%;
-  width: 1px;
-  transform: translateX(-50%);
-  background-color: var(--color-primary);
-}
-
-.ga-timeline__item:last-child .ga-timeline__marker::before {
-  display: none;
-}
-
-.ga-timeline__dot {
-  display: block;
-  width: var(--space-3);
-  height: var(--space-3);
-  margin-top: var(--space-1);
-  border-radius: var(--radius-pill);
-  background-color: var(--color-primary);
-}
-
-.ga-timeline__content {
-  padding-bottom: var(--space-1);
+  gap: var(--space-6);
+  max-width: calc(var(--container-max) * 0.82);
+  margin: 0 auto;
 }
 
 .ga-timeline__year {
-  display: block;
-  margin-bottom: var(--space-1);
-  font-size: var(--fs-small);
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-heading);
+  font-size: var(--fs-xl);
   font-weight: var(--fw-semibold);
   color: var(--color-primary);
 }
 
-.ga-timeline__title {
-  margin: 0 0 var(--space-1);
+.ga-timeline__list {
+  position: relative;
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0 0 0 var(--space-6);
+  list-style: none;
+}
+
+/* The thin timeline line along the left edge of each year's cards. */
+.ga-timeline__list::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--space-2);
+  width: 1px;
+  background-color: var(--color-border);
+}
+
+.ga-timeline__item {
+  position: relative;
+  min-width: 0;
+}
+
+.ga-timeline__dot {
+  position: absolute;
+  top: var(--space-5);
+  left: calc(var(--space-6) * -1 + var(--space-2) - (var(--space-2) / 2));
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-primary);
+}
+
+.ga-timeline__card {
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+}
+
+.ga-timeline__card-title {
+  margin: 0 0 var(--space-2);
   font-size: var(--fs-md);
   font-weight: var(--fw-semibold);
   color: var(--color-heading);
@@ -109,8 +152,64 @@
   color: var(--color-text-muted);
 }
 
+/* --- Moments we are proud of ------------------------------------------- */
+
+.ga-moments {
+  padding-block: var(--section-py);
+  background-color: var(--color-surface);
+}
+
+.ga-moments__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+.ga-moments__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-5);
+}
+
+/* --- Responsive --------------------------------------------------------- */
+
+@media (max-width: 767.98px) {
+  .ga-moments__all {
+    width: 100%;
+  }
+}
+
 @media (min-width: 768px) {
-  .ga-achv__stats {
+  .ga-achieve__stats {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .ga-moments__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 992px) {
+  .ga-timeline__group {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 10fr);
+    gap: var(--space-5);
+    align-items: start;
+  }
+
+  .ga-timeline__year {
+    margin: 0;
+    text-align: right;
+  }
+
+  .ga-timeline__list {
+    padding-left: var(--space-5);
+  }
+
+  .ga-timeline__dot {
+    left: calc(var(--space-5) * -1 + var(--space-2) - (var(--space-2) / 2));
   }
 }

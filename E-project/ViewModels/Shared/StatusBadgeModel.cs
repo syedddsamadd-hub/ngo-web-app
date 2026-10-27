@@ -72,6 +72,15 @@ public static class StatusBadges
         ? new StatusBadgeModel("Published", StatusBadgeTone.Success)
         : new StatusBadgeModel("Unpublished", StatusBadgeTone.Error);
 
+    /// <summary>
+    /// A newsletter subscriber's state (DESIGN 8.17): Active or Unsubscribed. Opting out is a deliberate
+    /// choice rather than a blocking state, so Unsubscribed takes the non-blocking Neutral row of
+    /// DESIGN 9.4 (the row that lists Inactive and Closed); the mapping is recorded in TASKS Section 4.
+    /// </summary>
+    public static StatusBadgeModel ForSubscriber(bool isActive) => isActive
+        ? new StatusBadgeModel("Active", StatusBadgeTone.Success)
+        : new StatusBadgeModel("Unsubscribed", StatusBadgeTone.Neutral);
+
     /// <summary>Invitation status: Sent / Failed.</summary>
     public static StatusBadgeModel ForInvitation(InvitationStatus status) => status switch
     {

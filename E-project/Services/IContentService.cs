@@ -31,4 +31,27 @@ public interface IContentService
 
     /// <summary>Active corporate partners ordered by name, used by the Our Supporters grid (DESIGN 6.13).</summary>
     Task<IReadOnlyList<PartnerItem>> GetPartnersAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Upcoming active programmes of active NGOs, soonest first, for the What We Do page
+    /// (about-subpages-design.md Section 1).
+    /// </summary>
+    Task<IReadOnlyList<UpcomingProgrammeItem>> GetUpcomingProgrammesAsync(
+        int take,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The newest gallery stories, used by the Our Achievements page (about-subpages-design.md Section 5).
+    /// </summary>
+    Task<IReadOnlyList<StoryItem>> GetLatestStoriesAsync(
+        int take,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Active testimonials in the Admin's display order, used by the Our Supporters page
+    /// (about-subpages-design.md Section 6).
+    /// </summary>
+    Task<IReadOnlyList<TestimonialItem>> GetTestimonialsAsync(
+        int take,
+        CancellationToken cancellationToken = default);
 }

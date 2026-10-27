@@ -1,4 +1,5 @@
 using E_project.Data;
+using E_project.Helpers;
 using E_project.Services.Content;
 using Microsoft.EntityFrameworkCore;
 
@@ -142,6 +143,75 @@ public sealed class ContentService : IContentService
                 partner.Name,
                 string.IsNullOrWhiteSpace(partner.LogoPath) ? null : partner.LogoPath))
             .ToList();
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<UpcomingProgrammeItem>> GetUpcomingProgrammesAsync(
+        int take,
+        CancellationToken cancellationToken = default)
+    {
+        // About-subpages-design.md Section 1: upcoming means an active programme of an active NGO whose
+        // start date has not passed on the site's local date; soonest first.
+        var today = PakistanTime.TodayInPakistan();
+
+        return await _context.Programs
+            .AsNoTracking()
+            .Where(programme => programme.IsActive
+                && programme.Ngo.IsActive
+                && programme.StartDate >= today)
+            .OrderBy(programme => programme.StartDate)
+            .ThenBy(programme => programme.Name)
+            .Take(take)
+            .Select(programme => new UpcomingProgrammeItem(
+                programme.Id,
+                programme.Name,
+                string.IsNullOrWhiteSpace(programme.ImagePath) ? null : programme.ImagePath,
+                programme.ProgramCategory.Name,
+                programme.Ngo.Name,
+                programme.StartDate,
+                programme.EndDate,
+                programme.Location,
+                programme.Overview))
+            .ToListAsync(cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<StoryItem>> GetLatestStoriesAsync(
+        int take,
+        CancellationToken cancellationToken = default)
+    {
+        return await _context.GalleryItems
+            .AsNoTracking()
+            .OrderByDescending(item => item.EventDate)
+            .ThenByDescending(item => item.CreatedAtUtc)
+            .Take(take)
+            .Select(item => new StoryItem(
+                item.Id,
+                item.Title,
+                string.IsNullOrWhiteSpace(item.ImagePath) ? null : item.ImagePath,
+                item.Ngo.Name,
+                item.EventDate,
+                item.ShortDescription))
+            .ToListAsync(cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<TestimonialItem>> GetTestimonialsAsync(
+        int take,
+        CancellationToken cancellationToken = default)
+    {
+        return await _context.Testimonials
+            .AsNoTracking()
+            .Where(testimonial => testimonial.IsActive)
+            .OrderBy(testimonial => testimonial.DisplayOrder)
+            .ThenBy(testimonial => testimonial.Id)
+            .Take(take)
+            .Select(testimonial => new TestimonialItem(
+                testimonial.Quote,
+                testimonial.AuthorName,
+                testimonial.RoleOrOrganization,
+                string.IsNullOrWhiteSpace(testimonial.AvatarPath) ? null : testimonial.AvatarPath))
+            .ToListAsync(cancellationToken);
     }
 
     /// <summary>

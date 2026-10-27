@@ -1,18 +1,38 @@
-/* Our Mission (DESIGN 6.13). The shared header, introduction, CTA band, and page rhythm come from the
-   shared partials. Token values only. */
+/* Our Mission (about-subpages-design.md Section 2): intro, Mission block and Vision card, four value
+   cards, and three promise steps. The CTA band is the shared partial. Token values only. */
 
 .ga-mission {
-  display: grid;
-  gap: var(--space-5);
+  padding-block: var(--section-py);
+  background-color: var(--color-surface);
 }
 
-.ga-mission__statement {
+.ga-mission__intro {
+  max-width: calc(var(--container-max) / 2);
+  margin: 0 auto var(--space-7);
+  text-align: center;
+}
+
+.ga-mission__intro-text {
+  margin: 0 0 var(--space-3);
+  font-size: var(--fs-md);
+  line-height: var(--lh-body);
+  color: var(--color-text);
+}
+
+.ga-mission__intro-text:last-child {
+  margin-bottom: 0;
+}
+
+.ga-mission__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-6);
+  align-items: stretch;
+}
+
+.ga-mission__block {
   display: flex;
   gap: var(--space-4);
-  padding: var(--space-6);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background-color: var(--color-surface);
 }
 
 .ga-mission__accent {
@@ -23,15 +43,16 @@
 }
 
 .ga-mission__label {
-  margin: 0 0 var(--space-2);
-  font-size: var(--fs-caption);
-  font-weight: var(--fw-medium);
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-body);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-semibold);
   letter-spacing: var(--ls-caps);
   text-transform: uppercase;
-  color: var(--color-text-muted);
+  color: var(--color-primary);
 }
 
-.ga-mission__statement-text {
+.ga-mission__statement {
   margin: 0;
   font-family: var(--font-heading);
   font-size: var(--fs-xl);
@@ -46,24 +67,67 @@
   background-color: var(--color-primary-soft);
 }
 
+.ga-mission__vision-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-icon-tile);
+  height: var(--size-icon-tile);
+  margin-bottom: var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--color-primary);
+  background-color: var(--color-surface);
+}
+
+.ga-mission__vision-label {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-caps);
+  text-transform: uppercase;
+  color: var(--color-primary-dark);
+}
+
 .ga-mission__vision-text {
   margin: 0;
+  font-family: var(--font-heading);
   font-size: var(--fs-lg);
   font-weight: var(--fw-medium);
-  line-height: var(--lh-body);
+  line-height: var(--lh-snug);
   color: var(--color-heading);
 }
 
+/* --- What we stand for -------------------------------------------------- */
+
 .ga-values {
+  padding-block: var(--section-py);
+  background-color: var(--color-bg);
+}
+
+.ga-values__header {
+  margin: 0 auto var(--space-6);
+  text-align: center;
+}
+
+.ga-values__title,
+.ga-promise__title {
+  margin: 0;
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-bold);
+  color: var(--color-heading);
+}
+
+.ga-values__grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: var(--space-4);
-  margin: var(--space-5) 0 0;
+  gap: var(--space-5);
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .ga-values__item {
+  min-width: 0;
   padding: var(--space-5);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
@@ -76,41 +140,100 @@
   justify-content: center;
   width: var(--size-icon-tile);
   height: var(--size-icon-tile);
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--space-3);
   border-radius: var(--radius-md);
   color: var(--color-primary);
   background-color: var(--color-primary-soft);
 }
 
-.ga-values__title {
+.ga-values__card-title {
   margin: 0 0 var(--space-2);
-  font-size: var(--fs-md);
+  font-size: var(--fs-lg);
   font-weight: var(--fw-semibold);
   color: var(--color-heading);
 }
 
 .ga-values__text {
   margin: 0;
-  font-size: var(--fs-small);
+  font-size: var(--fs-body);
   line-height: var(--lh-body);
   color: var(--color-text-muted);
 }
 
-@media (max-width: 767.98px) {
-  .ga-mission__statement,
-  .ga-mission__vision {
-    padding: var(--space-5);
-  }
+/* --- How we keep our promise ------------------------------------------- */
+
+.ga-promise {
+  padding-block: var(--section-py);
+  background-color: var(--color-surface);
 }
 
+.ga-promise__header {
+  margin: 0 auto var(--space-6);
+  text-align: center;
+}
+
+.ga-promise__list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: promise;
+}
+
+.ga-promise__item {
+  min-width: 0;
+}
+
+.ga-promise__number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--size-touch-lg);
+  height: var(--size-touch-lg);
+  margin-bottom: var(--space-3);
+  border-radius: var(--radius-md);
+  font-family: var(--font-heading);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-semibold);
+  color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+}
+
+.ga-promise__step-title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  color: var(--color-heading);
+}
+
+.ga-promise__text {
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--color-text-muted);
+}
+
+/* --- Responsive --------------------------------------------------------- */
+
 @media (min-width: 768px) {
-  .ga-values {
+  .ga-values__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ga-promise__list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
 @media (min-width: 992px) {
-  .ga-values {
+  .ga-mission__grid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--space-7);
+  }
+
+  .ga-values__grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
