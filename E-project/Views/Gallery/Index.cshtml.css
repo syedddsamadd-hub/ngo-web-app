@@ -29,7 +29,7 @@
 .ga-gallery-hero {
     position: relative;
     overflow: hidden;
-    min-height: 490px;
+    min-height: 520px;
     color: #FFFFFF;
     background: #123C2F;
     isolation: isolate;
@@ -54,7 +54,7 @@
     grid-area: 1 / 1;
     display: flex;
     min-width: 0;
-    min-height: 490px;
+    min-height: 520px;
     overflow: hidden;
     align-items: stretch;
     opacity: 0;

@@ -222,7 +222,9 @@ Testing, polish, real content, and documentation. Both developers take part.
 
 | Status | ID | Task | Owner | Depends on | Refs | Done when |
 |---|---|---|---|---|---|---|
-| `[ ]` | P7-01 | Responsive pass on every page at mobile, tablet, and desktop widths | Both | P6-07, P5-18 | DESIGN 11.4 | No horizontal scrolling; no blank or empty areas (original requirement: no blank space left on the page); navigation looks and behaves the same on every page; layouts match the design; touch targets are at least 44px. |
+| `[ ]` | P7-01 | Responsive pass on every page at mobile, tablet, and desktop widths | Both | P6-07, P5-18 | DESIGN 11.4 |
+No horizontal scrolling; no blank or empty areas (original requirement: no blank space left on the page); navigation looks and behaves the same on every page;
+layouts match the design; touch targets are at least 44px. |
 | `[ ]` | P7-02 | Accessibility pass: keyboard use, focus order, contrast, labels, headings, reduced motion | Both | P7-01 | DESIGN 1.1, 9 | Every flow works with the keyboard; contrast meets 4.5:1 for text. |
 | `[ ]` | P7-03 | Security and authorization review: guest, user, and Admin access, ownership 404s, anti-forgery, rate limits, headers, secrets | Both | P7-01 | RULES 9, 9.1, 9.2, 10; ARCH 30 | Direct URL access is blocked as designed; no secrets in Git; no sensitive data in logs. |
 | `[ ]` | P7-04 | Performance basics: image sizes, lazy loading, static file caching, no unused CSS or JS | Both | P7-01 | DESIGN 10 | Pages load quickly on a normal connection; images are sized sensibly. |

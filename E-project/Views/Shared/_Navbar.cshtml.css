@@ -7,6 +7,7 @@
   position: sticky;
   top: 0;
   z-index: var(--z-header);
+/*  width: 100%;*/
   background-color: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
 }
@@ -272,3 +273,138 @@
     transition: none;
   }
 }
+
+
+
+
+/* Give-AID navbar: logo and container correction */
+.ga-header .ga-container {
+    width: 100%;
+    max-width: 1600px;
+    margin-inline: auto;
+    padding-inline: clamp(12px, 2vw, 28px);
+    box-sizing: border-box;
+}
+
+.ga-header__bar {
+    width: 100%;
+}
+
+.ga-logo {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 8px;
+    color: #1f6f5c;
+    text-decoration: none;
+}
+
+.ga-logo__img {
+    display: block;
+    width: 48px;
+    height: 48px;
+    max-width: 48px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.ga-logo__text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.ga-logo__name {
+    color: #1f6f5c;
+    font-size: 26px;
+    font-weight: 500;
+    line-height: 1.1;
+    white-space: nowrap;
+}
+
+    .ga-logo__name strong {
+        font-weight: 750;
+    }
+
+.ga-logo__tagline {
+    color: #53635c;
+    font-size: 10px;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+.ga-header__row--top {
+    align-items: center;
+    gap: 16px;
+}
+
+.ga-header__contact {
+    align-items: center;
+    gap: 18px;
+}
+
+.ga-header__actions {
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+}
+
+@media (max-width: 991.98px) {
+    .ga-header .ga-container {
+        padding-inline: 14px;
+    }
+
+    .ga-logo__img {
+        width: 42px;
+        height: 42px;
+    }
+
+    .ga-logo__name {
+        font-size: 22px;
+    }
+
+    .ga-logo__tagline {
+        font-size: 9px;
+    }
+}
+
+
+.ga-usermenu__button.ga-btn--dashboard {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 12px 20px;
+    background-color: #1F6F5C;
+    color: #FFFFFF;
+    border: 1px solid #1F6F5C;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+    .ga-usermenu__button.ga-btn--dashboard:hover {
+        background-color: #104C3D;
+        border-color: #104C3D;
+        color: #FFFFFF;
+    }
+
+    .ga-usermenu__button.ga-btn--dashboard:focus-visible {
+        outline: 3px solid #A8E5C7;
+        outline-offset: 3px;
+    }
+
+    .ga-usermenu__button.ga-btn--dashboard .ga-usermenu__avatar {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: auto;
+        height: auto;
+        background: transparent;
+        color: inherit;
+        border: none;
+    }
