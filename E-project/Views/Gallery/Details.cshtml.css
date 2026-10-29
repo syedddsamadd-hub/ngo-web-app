@@ -1,6 +1,3 @@
-/* Gallery detail (DESIGN 6.5). Token values only; the story cards, chips, and buttons come from
-   site.css and the shared partials. One column below 992px with the image first; from 992px the image
-   takes the left 7/12 (sticky below the header) and the details the right 5/12. */
 
 .ga-story {
   padding-block: var(--section-py);

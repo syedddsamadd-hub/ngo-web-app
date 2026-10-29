@@ -1,5 +1,3 @@
-/* Donation result (DESIGN 6.12). A centered card about 560px wide; the measure follows the same
-   token-only approach as the account and message cards (half the container). Token values only. */
 
 .ga-result {
   padding-block: var(--space-8);

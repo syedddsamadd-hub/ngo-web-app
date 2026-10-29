@@ -1,8 +1,5 @@
 @model AlertModel
-@*
-    Inline alert (DESIGN 9.8): icon, text, and an optional close button. Errors are announced with
-    role="alert"; every other tone uses role="status". The close button is wired up in site.js.
-*@
+
 @{
     var role = Model.Tone == AlertTone.Error ? "alert" : "status";
     var toneClass = Model.Tone switch

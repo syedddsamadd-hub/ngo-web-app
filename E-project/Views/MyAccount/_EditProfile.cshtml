@@ -16,12 +16,7 @@
         .SelectMany(entry => entry.Value!.Errors.Select(error => (Key: entry.Key, Message: error.ErrorMessage)))
         .ToList();
 }
-@*
-    In-place profile edit (DESIGN 7.2). The fields follow Complete Profile (DESIGN 6.4): phone and
-    address are required, date of birth and profession are optional, and the email is read-only. The
-    full name comes from registration and stays editable here. The form element and its submit spinner
-    live in Profile.cshtml.
-*@
+
 @if (fieldErrors.Count > 0 || modelErrors.Count > 0)
 {
     <div class="ga-error-summary" role="alert" tabindex="-1" autofocus>

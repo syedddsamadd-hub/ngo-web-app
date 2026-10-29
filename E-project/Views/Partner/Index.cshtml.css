@@ -1,5 +1,3 @@
-/* Our Partners page (DESIGN 6.14). Token values only; the page header, the empty state, the chips, and
-   the button come from site.css and the shared partials. */
 
 .ga-partners {
   padding-block: var(--space-7) var(--space-8);

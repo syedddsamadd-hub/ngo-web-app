@@ -1,7 +1,3 @@
-/* Public navbar styles (DESIGN 2.4). Token-only (DESIGN 1.1); the few literal
-   values are the ones DESIGN 2.4 states explicitly (panel width about 600px,
-   a 2px current-page underline, the 992px desktop breakpoint) or a viewport
-   unit needed to keep the panel inside the screen. */
 
 .ga-header {
   position: sticky;

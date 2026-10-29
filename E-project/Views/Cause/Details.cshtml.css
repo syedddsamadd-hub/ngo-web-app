@@ -1,6 +1,3 @@
-/* Cause Details page (DESIGN 6.11). Token values only; the card shell, chips, progress bar, buttons, and
-   the Cause Card come from site.css and the shared partials. The donate card sits under the title block
-   on mobile (order 1) and becomes the sticky right-hand column from 992px up. */
 
 .ga-cause {
   padding-block: var(--space-6) var(--space-8);

@@ -3,9 +3,6 @@
     var contact = ViewData["SiteContact"] as SiteContact;
     var currentYear = DateTime.UtcNow.Year;
 
-    // The signup result arrives through TempData after the post/redirect/get round trip (P3-13). The
-    // default TempData serializer keeps strings, so the controller sends three values; reading each one
-    // here also clears it for the next request.
     var newsletter = new NewsletterBandModel
     {
         Submitted = TempData["NewsletterSubmitted"] as string == "1",

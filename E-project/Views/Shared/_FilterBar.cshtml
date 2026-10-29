@@ -1,9 +1,5 @@
 @model FilterBarModel
-@*
-    Filter bar (DESIGN 9.2). A normal GET form, so every result page works without JavaScript. From
-    768px up the controls sit in one row; below that the search stays visible and the rest moves into the
-    panel opened by the Filters button (site.js, the same data-ga-toggle behaviour as the navbar).
-*@
+
 <form class="ga-filters" method="get" action="@Model.ActionUrl">
     @foreach (var hidden in Model.HiddenFields)
     {

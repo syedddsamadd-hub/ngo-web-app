@@ -1,12 +1,4 @@
-/* Contact Us (DESIGN 6.3). Token values only; the navbar, footer, buttons, fields, Query Form, and CTA
-   band come from their shared partials and site.css.
 
-   The hero photo path is set to the owner-supplied asset (wwwroot/images/contact/contact-hero.jpg,
-   DESIGN 6.3). The file itself is added by the owner later; until it exists the failed image layer is
-   dropped by the browser and the --color-overlay dimming over --color-surface-dark still paints, so the
-   approved text stays readable and no stock substitute is used. DESIGN 6.3 wants the dimming strong
-   enough for white text (4.5:1), which --color-overlay provides. The fluid minimum height and the 600px
-   text measure follow the design. */
 
 .ga-contact__hero {
   display: grid;

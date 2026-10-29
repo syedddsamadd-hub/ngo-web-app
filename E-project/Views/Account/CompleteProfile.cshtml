@@ -17,12 +17,7 @@
         .SelectMany(entry => entry.Value!.Errors.Select(error => (Key: entry.Key, Message: error.ErrorMessage)))
         .ToList();
 }
-@*
-    Complete Profile page (DESIGN 6.4; PRD 8.1; ARCHITECTURE 25.3).
-    Shown once after the first local or Google sign-in, with no tab strip and no Skip option.
-    Phone number and address are required; date of birth and profession are optional. The form and
-    its fields use the shared account classes in site.css Section 10.
-*@
+
 <section class="ga-account">
     <div class="ga-account__shell">
         <div class="ga-account__card">

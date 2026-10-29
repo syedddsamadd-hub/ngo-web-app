@@ -1,5 +1,4 @@
-/* NGO listing page (DESIGN 6.6). Token values only; the card shell, filter bar, pagination, and empty
-   state come from site.css and the shared partials. */
+
 
 .ga-ngos {
   padding-block: var(--space-7) var(--space-8);

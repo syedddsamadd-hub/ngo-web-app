@@ -1,9 +1,5 @@
 @model PageHeaderModel
-@*
-    Account inner page header (DESIGN 7.1): the Section 9.1 header without the full-width band, because the
-    account page content sits in the shell's right-hand column. Breadcrumb "Home > My Account > page", one
-    h1, and an optional one-line description.
-*@
+
 <header class="ga-myaccount__header">
     @if (Model.Breadcrumbs is { Count: > 0 })
     {

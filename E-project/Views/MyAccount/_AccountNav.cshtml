@@ -1,9 +1,5 @@
 @model E_project.ViewModels.MyAccount.AccountNavViewModel
 @{
-    // Account navigation (DESIGN 7.1). The current page is taken from the route, like _AccountTabs, so
-    // every page that includes the partial marks itself. The links, the form, and the button are
-    // tag-helper rendered, so their styles live in site.css Section 11 (CSS isolation cannot reach them;
-    // dotnet/aspnetcore#41507). Exactly six items: five links plus the separated Logout.
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
     var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
 

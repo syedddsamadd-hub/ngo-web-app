@@ -1,14 +1,5 @@
 @model string?
-@*
-    "Continue with Google" (DESIGN 6.4): the "or" divider plus a full-width white button, shown only
-    when the scheme is configured (the pages check ViewData["GoogleEnabled"], and Program.cs registers
-    the scheme only when both secrets are present). It is a POST with anti-forgery carrying only the
-    normalized local return URL (ARCHITECTURE Section 25.6). The form is tag-helper rendered, so its
-    layout rule lives in site.css Section 10.
 
-    The four Google brand colours are the official mark's own values, not site tokens: DESIGN 6.4
-    requires the official multicolor "G", and DESIGN 1.1's token rule covers site colours.
-*@
 <div class="ga-or"><span>or</span></div>
 
 <form class="ga-account__google" method="post" asp-controller="Account" asp-action="ExternalLogin">

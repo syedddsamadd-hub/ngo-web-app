@@ -1,5 +1,3 @@
-/* Causes page (DESIGN 6.10). Token values only; the card shell, chips, progress bar, filter bar,
-   pagination, and empty state come from site.css and the shared partials. */
 
 .ga-causes {
   padding-block: var(--space-7) var(--space-8);

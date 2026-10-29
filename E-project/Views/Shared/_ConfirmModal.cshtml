@@ -1,9 +1,5 @@
 @model ConfirmModalModel
-@*
-    Confirmation dialog (DESIGN 9.6). A native <dialog> element provides the focus trap, Esc, and the
-    return of focus to the trigger; site.js only opens it (data-ga-modal-open="id") and closes it
-    (data-ga-modal-close). The POST carries the anti-forgery token and goes to the URL the caller built.
-*@
+
 <dialog class="ga-modal"
         id="@Model.Id"
         data-ga-modal

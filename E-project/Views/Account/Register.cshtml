@@ -7,13 +7,7 @@
     var passwordInvalid = ViewData.ModelState[nameof(Model.Password)]?.Errors.Count > 0;
     var confirmInvalid = ViewData.ModelState[nameof(Model.ConfirmPassword)]?.Errors.Count > 0;
 }
-@*
-    Register page (DESIGN 6.4; PRD 8.1; ARCHITECTURE 25.3).
-    The shared tab strip arrives with P2-02 (owner decision), and the Google divider/button is rendered
-    only when the scheme is configured (DESIGN 6.4; P2-03). The card and form classes live in site.css
-    Section 10 because the <form> element is tag-helper rendered and cannot be reached from a scoped
-    stylesheet.
-*@
+
 <section class="ga-account">
     <div class="ga-account__shell">
         <partial name="_AccountTabs" />

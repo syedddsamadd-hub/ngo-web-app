@@ -13,11 +13,7 @@
     var loginError = ViewData.ModelState[string.Empty]?.Errors.FirstOrDefault()?.ErrorMessage
         ?? ViewData["LoginError"] as string;
 }
-@*
-    Login page (DESIGN 6.4; PRD 8.1; ARCHITECTURE 25.4).
-    The Google divider/button is added by P2-03 (hidden while Google is not configured). There is no
-    "Keep me signed in" option by owner decision. The shared tab strip sits above the card.
-*@
+
 <section class="ga-account">
     <div class="ga-account__shell ga-account__shell--narrow">
         <partial name="_AccountTabs" />

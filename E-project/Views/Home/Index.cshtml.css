@@ -1,157 +1,525 @@
-/* Home Hero and Welcome (DESIGN 4). Token values only; the buttons, the container, and the shared progress
-   bar come from site.css. Literals are limited to the allowed ones: 0, 1px borders, aspect-ratio values,
-   percentages, and media-query breakpoints. A missing owner photo is a --color-primary-soft placeholder
-   that keeps the tile's or photo's box (DESIGN 4), so nothing shifts when the files are added later. */
 
-/* ---------- Hero (mosaic) ---------- */
-
+/* Give-AID Hero Section */
 .ga-hero {
-  padding-block: var(--section-py);
-  background-color: var(--color-bg);
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    background: #FAF9F2;
+    color: #202D29;
+    padding: 48px 0 38px;
 }
 
-.ga-hero__grid {
-  display: grid;
-  gap: var(--space-7);
-  align-items: center;
+    .ga-hero,
+    .ga-hero * {
+        box-sizing: border-box;
+    }
+
+.ga-hero__inner {
+    width: min(100% - 64px, 1530px);
+    margin-inline: auto;
+}
+
+.ga-hero__layout {
+    display: grid;
+    grid-template-columns: minmax(0, .93fr) minmax(0, 1.35fr);
+    align-items: center;
+    gap: clamp(24px, 3vw, 48px);
+}
+
+/* Left content */
+.ga-hero__content {
+    position: relative;
+    z-index: 2;
+    padding-top: 8px;
 }
 
 .ga-hero__badge {
-  display: inline-block;
-  margin: 0;
-  padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius-pill);
-  font-size: var(--fs-small);
-  font-weight: var(--fw-medium);
-  color: var(--color-primary-dark);
-  background-color: var(--color-primary-soft);
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 19px;
+    padding: 9px 15px;
+    border-radius: 999px;
+    background: #E1EBDE;
+    color: #176B58;
+    font-size: 14px;
+    font-weight: 650;
 }
+
+    .ga-hero__badge svg {
+        flex: none;
+        color: #7B9C38;
+    }
 
 .ga-hero__title {
-  margin: var(--space-4) 0 var(--space-4);
-  font-family: var(--font-heading);
-  /* Owner instruction (24 Oct 2026): the hero heading beside the mosaic is larger than DESIGN 4's
-     --fs-h1. The value stays derived from the token scale rather than a raw size. */
-  font-size: calc(var(--fs-3xl) * 1.15);
-  font-weight: var(--fw-medium);
-  line-height: var(--lh-tight);
-  color: var(--color-heading);
+    margin: 0;
+    color: #202D29;
+    font-size: clamp(46px, 4.3vw, 74px);
+    font-weight: 780;
+    letter-spacing: -2.7px;
+    line-height: 1.1;
 }
 
-/* DESIGN 4 asks for a measure of about 480px; expressed as a share of the container token. */
-.ga-hero__lead {
-  margin: 0 0 var(--space-6);
-  max-width: calc(var(--container-max) * 0.46);
-  /* Owner instruction (24 Oct 2026): the hero wording is one step larger than DESIGN 4's --fs-md. */
-  font-size: var(--fs-xl);
-  color: var(--color-text-muted);
+    .ga-hero__title > span {
+        color: #176F5D;
+        white-space: nowrap;
+    }
+
+    .ga-hero__title em {
+        font-weight: 800;
+    }
+
+.ga-hero__description {
+    max-width: 560px;
+    margin: 20px 0 0;
+    color: #63756D;
+    font-size: clamp(16px, 1.35vw, 21px);
+    line-height: 1.7;
 }
 
+/* Action buttons */
 .ga-hero__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 29px;
 }
 
-.ga-hero__mosaic {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-3);
-}
-
-.ga-hero__col {
-  display: grid;
-  align-content: start;
-  gap: var(--space-3);
-}
-
-.ga-hero__tile {
-  overflow: hidden;
-  border-radius: var(--radius-lg);
-  background-color: var(--color-primary-soft);
-}
-
-.ga-hero__img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.ga-hero__placeholder {
-  display: block;
-  width: 100%;
-  height: 100%;
-  background-color: var(--color-primary-soft);
-}
-
-/* Mobile: the same staggered mosaic with smaller heights (DESIGN 4). */
-.ga-hero__tile--tall-a,
-.ga-hero__tile--tall-b {
-  aspect-ratio: 1 / 1;
-}
-
-.ga-hero__tile--short-a,
-.ga-hero__tile--short-b {
-  aspect-ratio: 4 / 3;
-}
-
-@media (max-width: 767.98px) {
-  /* DESIGN 4: both Hero buttons stack full width, Donate Now first. */
-  .ga-hero__actions {
-    flex-direction: column;
-  }
-
-  .ga-hero__actions .ga-btn {
-    width: 100%;
+.ga-hero__button {
+    display: inline-flex;
+    min-height: 54px;
+    align-items: center;
     justify-content: center;
-  }
+    gap: 11px;
+    padding: 0 24px;
+    border: 1.5px solid #1F6F5C;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 650;
+    text-decoration: none;
+    transition: background-color .2s ease, color .2s ease, transform .2s ease;
 }
 
-/* Tablet: one column, with the mosaic below at a smaller height than the desktop mosaic. */
-@media (min-width: 768px) {
-  .ga-hero__mosaic,
-  .ga-hero__col {
-    gap: var(--space-4);
-  }
+    .ga-hero__button:hover {
+        transform: translateY(-2px);
+    }
 
-  .ga-hero__tile--tall-a,
-  .ga-hero__tile--tall-b {
-    aspect-ratio: 16 / 9;
-  }
-
-  .ga-hero__tile--short-a,
-  .ga-hero__tile--short-b {
-    aspect-ratio: 21 / 9;
-  }
+.ga-hero__button--primary {
+    background: #16745F;
+    color: #FFFFFF;
 }
 
-/* Desktop: two equal columns and the staggered mosaic whose two column heights match (DESIGN 4). */
-@media (min-width: 992px) {
-  .ga-hero__grid {
-    grid-template-columns: 1fr 1fr;
-  }
+    .ga-hero__button--primary:hover {
+        background: #104C3D;
+        border-color: #104C3D;
+        color: #FFFFFF;
+    }
 
-  .ga-hero__tile--tall-a {
-    aspect-ratio: 6 / 7;
-  }
-
-  .ga-hero__tile--short-a {
-    aspect-ratio: 13 / 9;
-  }
-
-  .ga-hero__tile--short-b {
-    aspect-ratio: 13 / 10;
-  }
-
-  .ga-hero__tile--tall-b {
-    aspect-ratio: 13 / 14;
-  }
-
-  .ga-hero__col--offset {
-    margin-top: var(--space-7);
-  }
+.ga-hero__button--secondary {
+    background: transparent;
+    color: #176F5D;
 }
+
+    .ga-hero__button--secondary:hover {
+        background: #E8F1E9;
+        color: #104C3D;
+    }
+
+.ga-hero__button-arrow {
+    font-size: 20px;
+    line-height: 1;
+}
+
+/* Impact statistics */
+.ga-hero__stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-top: 49px;
+}
+
+.ga-hero__stat {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    padding: 0 9px;
+    text-align: center;
+}
+
+    .ga-hero__stat + .ga-hero__stat {
+        border-left: 1px solid #D1DDD1;
+    }
+
+    .ga-hero__stat svg {
+        width: 32px;
+        height: 32px;
+        fill: none;
+        stroke: #17735E;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .ga-hero__stat strong {
+        color: #176F5D;
+        font-size: clamp(19px, 1.6vw, 25px);
+        font-weight: 750;
+        line-height: 1.2;
+    }
+
+    .ga-hero__stat span {
+        color: #63756D;
+        font-size: 11px;
+        line-height: 1.5;
+    }
+
+/* Right-side artwork */
+.ga-hero__art {
+    position: relative;
+    min-width: 0;
+    min-height: 590px;
+}
+
+.ga-hero__paint {
+    position: absolute;
+    z-index: -1;
+    top: 4%;
+    left: 2%;
+    width: 76%;
+    height: 79%;
+    border-radius: 40% 60% 48% 52%;
+    background: #347E65;
+    opacity: .94;
+    transform: rotate(-13deg);
+    clip-path: polygon( 7% 18%, 18% 8%, 33% 12%, 45% 2%, 59% 12%, 73% 5%, 92% 17%, 84% 34%, 98% 47%, 84% 62%, 90% 81%, 70% 84%, 55% 98%, 38% 87%, 19% 93%, 14% 74%, 0 59%, 12% 42% );
+}
+
+.ga-hero__main-photo {
+    position: absolute;
+    top: 3%;
+    left: 8%;
+    width: 59%;
+    height: 94%;
+    overflow: hidden;
+    border-radius: 46% 48% 18px 18px;
+    background: #E5E9D8;
+}
+
+    .ga-hero__main-photo img,
+    .ga-hero__side-photo img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+    }
+
+    .ga-hero__main-photo img {
+        object-position: center 25%;
+    }
+
+/* Three overlapping photo cards */
+.ga-hero__side-photos {
+    position: absolute;
+    z-index: 2;
+    top: 24%;
+    right: 0;
+    display: flex;
+    width: 39%;
+    flex-direction: column;
+    gap: 10px;
+    transform: rotate(-3deg);
+}
+
+.ga-hero__side-photo {
+    height: 145px;
+    overflow: hidden;
+    border: 5px solid #FFFFFF;
+    border-radius: 18px;
+    background: #E7ECE3;
+    box-shadow: 0 5px 16px rgba(28, 55, 41, .08);
+}
+
+.ga-hero__side-photo--two {
+    transform: translateX(-12px) rotate(1deg);
+}
+
+.ga-hero__side-photo--three {
+    transform: translateX(4px) rotate(1deg);
+}
+
+.ga-hero__image-placeholder {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #E3EEE5, #F4EBD9);
+}
+
+/* Decorative heart */
+.ga-hero__heart-doodle {
+    position: absolute;
+    z-index: 2;
+    top: 9%;
+    left: 6%;
+    width: 100px;
+    height: 100px;
+    fill: none;
+    stroke: #F0B51D;
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transform: rotate(-10deg);
+}
+
+/* Handwritten message */
+.ga-hero__handwriting {
+    position: absolute;
+    z-index: 3;
+    top: -1%;
+    right: 1%;
+    margin: 0;
+    color: #176F5D;
+    font-family: "Segoe Print", "Comic Sans MS", cursive;
+    font-size: clamp(17px, 1.7vw, 26px);
+    font-style: italic;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+    transform: rotate(-8deg);
+}
+
+    .ga-hero__handwriting span {
+        display: block;
+        width: 78%;
+        height: 3px;
+        margin: 9px auto 0;
+        border-radius: 50%;
+        background: #F0B51D;
+        transform: rotate(-6deg);
+    }
+
+/* Decorative leaf */
+.ga-hero__leaf-doodle {
+    position: absolute;
+    z-index: 3;
+    right: 28%;
+    bottom: 5%;
+    width: 65px;
+    height: 105px;
+    fill: none;
+    stroke: #FFFFFF;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+}
+
+/* Tablet */
+@media (max-width: 1100px) {
+    .ga-hero__inner {
+        width: min(100% - 40px, 900px);
+    }
+
+    .ga-hero__layout {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 24px;
+    }
+
+    .ga-hero__title {
+        font-size: clamp(39px, 5vw, 56px);
+        letter-spacing: -1.8px;
+    }
+
+        .ga-hero__title > span {
+            white-space: normal;
+        }
+
+    .ga-hero__art {
+        min-height: 500px;
+    }
+
+    .ga-hero__side-photo {
+        height: 120px;
+    }
+
+    .ga-hero__stats {
+        margin-top: 36px;
+    }
+
+    .ga-hero__stat {
+        padding-inline: 5px;
+    }
+
+        .ga-hero__stat span {
+            font-size: 10px;
+        }
+
+    .ga-hero__handwriting {
+        right: 0;
+        font-size: 17px;
+    }
+}
+
+/* Mobile */
+@media (max-width: 700px) {
+    .ga-hero {
+        padding: 28px 0 32px;
+    }
+
+    .ga-hero__inner {
+        width: calc(100% - 32px);
+    }
+
+    .ga-hero__layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 22px;
+    }
+
+    .ga-hero__badge {
+        margin-bottom: 16px;
+        padding: 8px 12px;
+        font-size: 12px;
+    }
+
+    .ga-hero__title {
+        font-size: clamp(40px, 10vw, 58px);
+        letter-spacing: -1.8px;
+        line-height: 1.08;
+    }
+
+    .ga-hero__description {
+        margin-top: 17px;
+        font-size: 15px;
+        line-height: 1.75;
+    }
+
+    .ga-hero__actions {
+        gap: 10px;
+        margin-top: 22px;
+    }
+
+    .ga-hero__button {
+        min-height: 47px;
+        gap: 8px;
+        padding-inline: 15px;
+        font-size: 13px;
+    }
+
+    .ga-hero__stats {
+        margin-top: 32px;
+    }
+
+    .ga-hero__stat {
+        gap: 6px;
+        padding-inline: 4px;
+    }
+
+        .ga-hero__stat svg {
+            width: 25px;
+            height: 25px;
+        }
+
+        .ga-hero__stat strong {
+            font-size: 17px;
+        }
+
+        .ga-hero__stat span {
+            font-size: 9px;
+            overflow-wrap: anywhere;
+        }
+
+    .ga-hero__art {
+        min-height: 410px;
+        margin-top: 4px;
+    }
+
+    .ga-hero__main-photo {
+        top: 5%;
+        left: 5%;
+        width: 62%;
+        height: 88%;
+    }
+
+    .ga-hero__paint {
+        top: 8%;
+        left: 0;
+        width: 75%;
+        height: 77%;
+    }
+
+    .ga-hero__side-photos {
+        top: 27%;
+        width: 38%;
+        gap: 8px;
+    }
+
+    .ga-hero__side-photo {
+        height: 95px;
+        border-width: 4px;
+        border-radius: 12px;
+    }
+
+    .ga-hero__handwriting {
+        top: 0;
+        right: 0;
+        font-size: 15px;
+    }
+
+    .ga-hero__heart-doodle {
+        top: 8%;
+        left: 0;
+        width: 60px;
+        height: 60px;
+    }
+
+    .ga-hero__leaf-doodle {
+        right: 27%;
+        bottom: 2%;
+        width: 42px;
+        height: 70px;
+    }
+}
+
+@media (max-width: 380px) {
+    .ga-hero__inner {
+        width: calc(100% - 24px);
+    }
+
+    .ga-hero__title {
+        font-size: 37px;
+    }
+
+    .ga-hero__actions {
+        align-items: stretch;
+    }
+
+    .ga-hero__button {
+        padding-inline: 12px;
+        font-size: 12px;
+    }
+
+    .ga-hero__art {
+        min-height: 350px;
+    }
+
+    .ga-hero__side-photo {
+        height: 78px;
+    }
+
+    .ga-hero__stat span {
+        font-size: 8px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ga-hero__button {
+        transition: none;
+    }
+}
+
+
 
 /* ---------- Section header (Featured Causes, What We Do) ---------- */
 

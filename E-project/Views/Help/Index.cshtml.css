@@ -1,13 +1,3 @@
-/* Help Centre (DESIGN 6.2). Token values only; the navbar, footer, buttons, empty state, Query Form, and
-   CTA band come from their shared partials and site.css.
-
-   Owner request (28 Oct 2026), all in this file only:
-   1. the hero now carries a photo behind its copy, using the owner-chosen existing asset
-      (wwwroot/images/aboutus.jpg) dimmed by --color-overlay, exactly like the Contact Us hero;
-   2. the row of category cards that crosses the hero edge is a little wider than the text container
-      from 1200px up, never reaching the page edges;
-   3. the Common Questions link (for example "How do I make a donation?") is a theme outline pill
-      instead of an underlined text link. */
 
 .ga-help__hero {
   display: grid;

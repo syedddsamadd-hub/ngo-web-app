@@ -1,23 +1,9 @@
 @model E_project.ViewModels.Contact.ContactPageViewModel
-@*
-    Contact Us (DESIGN 6.3): the full-width hero, the message form beside the Admin-editable Get In
-    Touch details, and the closing Raise a Query band that reuses the shared Query Form. Both forms post
-    through the same query pipeline and return to their own anchor, so only the used form shows the
-    confirmation. The hero photo path (wwwroot/images/contact/contact-hero.jpg) is set in
-    Index.cshtml.css; the owner adds the file later, and until then the --color-overlay dimming over the
-    dark token surface keeps the approved text readable (DESIGN 6.3 forbids stock substitutes).
-*@
+
 @{
     ViewData["Title"] = "Contact Us";
     var form = Model.MessageForm;
 }
-
-@* <section class="ga-contact__hero" aria-labelledby="ga-contact-title">
-    <div class="ga-contact__hero-inner">
-        <h1 class="ga-contact__title" id="ga-contact-title">Contact Us</h1>
-        <p class="ga-contact__lead">We are here to help. Reach us by phone, email or the form below.</p>
-    </div>
-</section> *@
 
 <section class="ga-contact" id="contact" aria-labelledby="ga-contact-form-title">
     <div class="ga-container ga-contact__grid">

@@ -1,6 +1,4 @@
-/* Our Supporters (about-subpages-design.md Section 6): the centered thank you, the three testimonials,
-   the partner logo tiles, and the ways to support. Testimonial cards and the CTA band come from their
-   shared partials. Token values only. */
+
 
 .ga-thanks {
   padding-block: var(--section-py);

@@ -1,7 +1,3 @@
-/* Programmes page (DESIGN 6.8). Token values only; the page header, filter bar, programme cards,
-   pagination, empty state, and CTA band come from site.css and the shared partials. The three area tiles
-   scroll sideways on mobile and sit in one row from 768px; the cards are two columns from 992px, one
-   column on tablet, and stack on mobile through the shared card. */
 
 .ga-programs {
   padding-block: var(--space-7) var(--space-8);

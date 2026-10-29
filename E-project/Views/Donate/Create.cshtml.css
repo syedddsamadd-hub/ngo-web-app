@@ -1,6 +1,3 @@
-/* Donation page (DESIGN 6.12). Token values only; the card shell, buttons, alerts, and form fields come
-   from site.css. The <form> element itself is tag-helper rendered and never receives the isolation
-   attribute, so every layout rule targets the plain wrapper elements inside it. */
 
 .ga-donate {
   padding-block: var(--space-6) var(--space-8);

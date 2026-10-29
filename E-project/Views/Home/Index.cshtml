@@ -71,7 +71,7 @@
     };
 }
 
-<section class="ga-hero" aria-labelledby="ga-hero-title">
+@* <section class="ga-hero" aria-labelledby="ga-hero-title">
     <div class="ga-container ga-hero__grid">
 
         <div class="ga-hero__copy" data-ga-reveal="up">
@@ -145,7 +145,183 @@
         </div>
 
     </div>
+</section> *@
+
+
+<section class="ga-hero" aria-labelledby="ga-hero-title">
+    <div class="ga-hero__inner">
+
+        <div class="ga-hero__layout">
+
+            <!-- LEFT CONTENT -->
+            <div class="ga-hero__content" data-ga-reveal="up">
+
+                <div class="ga-hero__badge">
+                    <svg viewBox="0 0 24 24" width="18" height="18"
+                         fill="none" stroke="currentColor" stroke-width="2"
+                         aria-hidden="true">
+                        <path d="M12 21C7 17 4 13 4 9a5 5 0 018-4 5 5 0 018 4c0 4-3 8-8 12Z" />
+                        <path d="M5 5c5 0 8 3 8 8-5 0-8-3-8-8Z" />
+                    </svg>
+                    <span>Partner NGOs, one platform</span>
+                </div>
+
+                <h1 class="ga-hero__title" id="ga-hero-title">
+                    Real People.<br />
+                    <span>Lasting <em>Impact.</em></span>
+                </h1>
+
+                <p class="ga-hero__description">
+                    We connect generous donors with trusted NGOs
+                    working on education, healthcare, livelihood and
+                    community development across Pakistan.
+                </p>
+
+                <div class="ga-hero__actions">
+                    <a class="ga-hero__button ga-hero__button--primary"
+                       href="@Model.CausesUrl">
+                        <svg viewBox="0 0 24 24" width="18" height="18"
+                             fill="none" stroke="currentColor" stroke-width="2"
+                             aria-hidden="true">
+                            <path d="M12 20s-7-4.35-7-9a4 4 0 017-2.65A4 4 0 0119 11c0 4.65-7 9-7 9Z" />
+                        </svg>
+                        <span>Donate Now</span>
+                        <span class="ga-hero__button-arrow" aria-hidden="true">→</span>
+                    </a>
+
+                    <a class="ga-hero__button ga-hero__button--secondary"
+                       href="@Model.AboutUrl">
+                        <span>Learn More</span>
+                        <span class="ga-hero__button-arrow" aria-hidden="true">→</span>
+                    </a>
+                </div>
+
+                <!-- Impact statistics -->
+                <div class="ga-hero__stats" aria-label="Our impact">
+
+                    <div class="ga-hero__stat">
+                        <svg viewBox="0 0 32 32" aria-hidden="true">
+                            <circle cx="12" cy="9" r="4" />
+                            <path d="M4 25v-3a8 8 0 0116 0v3M21 6a4 4 0 010 8M24 18a7 7 0 014 7" />
+                        </svg>
+                        <strong>50+</strong>
+                        <span>Partner NGOs</span>
+                    </div>
+
+                    <div class="ga-hero__stat">
+                        <svg viewBox="0 0 32 32" aria-hidden="true">
+                            <path d="M16 27S4 20 4 12a7 7 0 0112-4 7 7 0 0112 4c0 8-12 15-12 15Z" />
+                        </svg>
+                        <strong>100K+</strong>
+                        <span>Lives Impacted</span>
+                    </div>
+
+                    <div class="ga-hero__stat">
+                        <svg viewBox="0 0 32 32" aria-hidden="true">
+                            <path d="M16 29s11-11 11-18a11 11 0 00-22 0c0 7 11 18 11 18Z" />
+                            <circle cx="16" cy="11" r="3.5" />
+                        </svg>
+                        <strong>15+</strong>
+                        <span>Cities Across Pakistan</span>
+                    </div>
+
+                    <div class="ga-hero__stat">
+                        <svg viewBox="0 0 32 32" aria-hidden="true">
+                            <path d="M16 28V15M16 19C7 19 4 13 4 7c8 0 12 5 12 12ZM16 15c0-8 5-12 12-12 0 8-4 12-12 12Z" />
+                        </svg>
+                        <strong>5+</strong>
+                        <span>Focus Areas</span>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- RIGHT VISUAL -->
+            <div class="ga-hero__art" aria-label="Give-AID community photographs">
+
+                <div class="ga-hero__paint" aria-hidden="true"></div>
+
+                <!-- Main portrait -->
+                <div class="ga-hero__main-photo">
+                    @if (HeroPhoto(0) is { } mainPhoto)
+                    {
+                        <img src="@mainPhoto"
+                             alt="A child holding school books"
+                             width="800"
+                             height="1000"
+                             fetchpriority="high" />
+                    }
+                    else
+                    {
+                        <span class="ga-hero__image-placeholder"></span>
+                    }
+                </div>
+
+                <svg class="ga-hero__heart-doodle" viewBox="0 0 100 100"
+                     aria-hidden="true">
+                    <path d="M48 85C35 70 4 53 7 30C10 10 35 13 44 35C53 6 82 3 85 25C89 48 62 70 48 85Z" />
+                </svg>
+
+                <p class="ga-hero__handwriting">
+                    Small<br />steps create<br />big change
+                    <span></span>
+                </p>
+
+                <!-- Three supporting photographs -->
+                <div class="ga-hero__side-photos">
+
+                    <div class="ga-hero__side-photo ga-hero__side-photo--one">
+                        @if (HeroPhoto(1) is { } photoOne)
+                        {
+                            <img src="@photoOne"
+                                 alt="Children participating in an education programme"
+                                 width="500" height="300" loading="lazy" />
+                        }
+                        else
+                        {
+                            <span class="ga-hero__image-placeholder"></span>
+                        }
+                    </div>
+
+                    <div class="ga-hero__side-photo ga-hero__side-photo--two">
+                        @if (HeroPhoto(2) is { } photoTwo)
+                        {
+                            <img src="@photoTwo"
+                                 alt="A child receiving healthcare"
+                                 width="500" height="300" loading="lazy" />
+                        }
+                        else
+                        {
+                            <span class="ga-hero__image-placeholder"></span>
+                        }
+                    </div>
+
+                    <div class="ga-hero__side-photo ga-hero__side-photo--three">
+                        @if (HeroPhoto(3) is { } photoThree)
+                        {
+                            <img src="@photoThree"
+                                 alt="A community welfare activity"
+                                 width="500" height="300" loading="lazy" />
+                        }
+                        else
+                        {
+                            <span class="ga-hero__image-placeholder"></span>
+                        }
+                    </div>
+
+                </div>
+
+                <svg class="ga-hero__leaf-doodle" viewBox="0 0 100 140"
+                     aria-hidden="true">
+                    <path d="M50 132C50 91 49 50 65 10M50 102C24 89 17 69 19 52C39 58 51 75 50 102ZM55 75C77 62 85 42 82 26C63 34 54 53 55 75ZM50 125C28 115 19 100 18 87C38 90 49 106 50 125Z" />
+                </svg>
+
+            </div>
+        </div>
+    </div>
 </section>
+
+
 
 <section class="ga-welcome" aria-labelledby="ga-welcome-title">
     <div class="ga-container ga-welcome__grid">

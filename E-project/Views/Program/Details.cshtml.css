@@ -1,7 +1,3 @@
-/* Programme Details page (DESIGN 6.9). Token values only; the card shell, chips, badges, buttons, and
-   programme cards come from site.css and the shared partials. The aside comes first in the DOM so the
-   participation card sits directly under the title block on mobile; from 992px the main column leads
-   and the aside becomes the sticky right-hand column, with the key facts card above the action. */
 
 .ga-program {
   padding-block: var(--space-6) var(--space-8);

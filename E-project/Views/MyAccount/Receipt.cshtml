@@ -12,11 +12,7 @@
             new BreadcrumbItem("Receipt")
         });
 }
-@*
-    Donation receipt (DESIGN 7.3): one centered card with the reference, the date and time, the cause and
-    NGO links, the amount, the demo method, and the status. A failed payment also offers the retry that
-    keeps its cause and amount. The service read is owner-scoped, so another user's receipt is a 404.
-*@
+
 <section class="ga-myaccount">
     <div class="ga-container ga-myaccount__layout">
         <partial name="_AccountNav" model="Model.Navigation" />

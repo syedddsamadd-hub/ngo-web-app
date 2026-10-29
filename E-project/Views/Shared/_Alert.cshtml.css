@@ -1,6 +1,4 @@
-/* Inline alerts (DESIGN 9.8): a soft tinted background with a matching 1px border.
-   Success uses the --color-primary-soft tint; the other tones derive their tint from their own
-   token with color-mix, so no colour is written outside tokens.css. */
+
 .ga-alert {
   display: flex;
   align-items: flex-start;

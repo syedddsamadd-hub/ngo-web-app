@@ -1,7 +1,3 @@
-/* Gallery page (DESIGN 6.5). Token values only; the story card, pagination, and empty state come from
-   the shared partials. The carousel is full width directly under the navbar, with its controls revealed
-   by site.js: without JavaScript the first slide shows and the rest stay inert, so no dead controls
-   appear. Heights follow the design's fluid band through the spacing tokens. */
 
 /* ==========================================
    GIVE-AID GALLERY PAGE

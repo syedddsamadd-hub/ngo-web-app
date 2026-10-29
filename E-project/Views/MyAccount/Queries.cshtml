@@ -11,12 +11,7 @@
             new BreadcrumbItem("My Queries")
         });
 }
-@*
-    My Queries (DESIGN 7.6): the signed-in user's own queries, newest first, with the subject, the date
-    raised, the status badge, and the reply-expected line while a query is unanswered. The desktop table
-    reflows into one card per query below 768px rather than scrolling sideways. Every row comes from the
-    owner-scoped service read, so a guest query and another user's query never appear.
-*@
+
 <section class="ga-myaccount">
     <div class="ga-container ga-myaccount__layout">
         <partial name="_AccountNav" model="Model.Navigation" />

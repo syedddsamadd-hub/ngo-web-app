@@ -1,11 +1,6 @@
 @using E_project.Models
 @{
-    // Public navbar (DESIGN 2.4).
-    // Route names for pages that are not built yet are generated with tag
-    // helpers so they follow routing and can be corrected in one place when
-    // each page is implemented (DESIGN 2.4: "do not guess route names").
-    // Contact details come from the Admin-editable SiteContact record that
-    // P3-14 supplies through ViewData["SiteContact"]; nothing is hardcoded.
+
     var isSignedIn = User.Identity?.IsAuthenticated == true;
     var isAdmin = User.IsInRole("Admin");
     var userName = User.Identity?.Name ?? string.Empty;

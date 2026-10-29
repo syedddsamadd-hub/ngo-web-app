@@ -1,11 +1,5 @@
 @model CauseCardModel
-@*
-    Cause Card (DESIGN 4, "Featured Causes"): image, category pill, title, description, progress bar,
-    the raised/goal row, and the Donate action. The title links to Cause Details and is stretched over
-    the card; Donate is a separate action kept above that overlay (no link nested in a link).
-    Progress is the supplied server-computed percentage, shown inside the fill only when it is wide
-    enough and outside the bar otherwise (DESIGN 4).
-*@
+
 <article class="ga-card ga-causecard">
     <div class="ga-causecard__media">
         @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))

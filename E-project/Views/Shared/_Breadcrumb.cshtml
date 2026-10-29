@@ -1,8 +1,5 @@
 @model IReadOnlyList<BreadcrumbItem>
-@*
-    Breadcrumb trail (DESIGN 9.9). The last item, or any item without a URL, is the current page.
-    Links use a plain href: the caller builds every URL, so no route is guessed here.
-*@
+
 @if (Model is { Count: > 0 })
 {
     <nav class="ga-breadcrumb" aria-label="Breadcrumb">
