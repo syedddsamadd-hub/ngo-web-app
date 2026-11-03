@@ -7,25 +7,7 @@
 <section class="ga-help__hero" aria-labelledby="ga-help-title">
     <div class="ga-container ga-help__hero-inner">
         <h1 class="ga-help__title" id="ga-help-title">How can we help you?</h1>
-        <p class="ga-help__lead">Search our help centre for answers to common questions.</p>
-
-        <form class="ga-help__search" method="get" action="@Model.SearchUrl" role="search">
-            <label class="ga-visually-hidden" for="ga-help-q">Search the help centre</label>
-            <span class="ga-help__search-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="11" cy="11" r="7" />
-                    <path d="M16 16l5 5" />
-                </svg>
-            </span>
-            <input class="ga-help__input"
-                   id="ga-help-q"
-                   type="search"
-                   name="q"
-                   value="@Model.SearchTerm"
-                   placeholder="Search for a keyword…"
-                   autocomplete="off" />
-            <button class="ga-btn ga-btn--primary ga-btn--lg ga-btn--pill ga-help__submit" type="submit">Search</button>
-        </form>
+        <p class="ga-help__lead">Visit our help centre for answers to common questions.</p>
     </div>
 </section>
 

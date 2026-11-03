@@ -150,6 +150,10 @@ builder.Services.AddScoped<IFaqService, FaqService>();
 builder.Services.AddScoped<IContactQueryService, ContactQueryService>();
 builder.Services.AddScoped<INewsletterService, NewsletterService>();
 
+// The visitor testimonial pipeline (Contact page): a submission is validated, stored hidden, and only
+// appears on the site once an Admin shows it in the Admin Testimonials list.
+builder.Services.AddScoped<ITestimonialSubmissionService, TestimonialSubmissionService>();
+
 // The Home page snapshot (TASKS P6-01; ARCHITECTURE 21 and 22): the featured causes, the three NGO cards,
 // the eight programme tiles with their category scope, the testimonials, the gallery and partner assets,
 // and the two Welcome percentages. One call per request; nothing is cached or stored.
@@ -187,8 +191,8 @@ builder.Services.AddScoped<IAdminGalleryService, AdminGalleryService>();
 builder.Services.AddScoped<IAdminContentService, AdminContentService>();
 builder.Services.AddScoped<IAdminContentItemsService, AdminContentItemsService>();
 
-// The Admin Testimonials module (TASKS P5-12; DESIGN 8.16): the list, the create/edit form with its
-// avatar, and the permanent delete the design allows for this one content type.
+// The Admin Testimonials module (TASKS P5-12; DESIGN 8.16): the moderation list of the testimonials
+// visitors send from the Contact page, the show/hide actions, and the permanent delete.
 builder.Services.AddScoped<IAdminTestimonialService, AdminTestimonialService>();
 
 // The Admin FAQ module (TASKS P5-11; DESIGN 8.10): the question list with its filters, the FAQ and

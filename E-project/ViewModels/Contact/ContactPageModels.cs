@@ -123,12 +123,91 @@ public sealed class ContactMessageFormModel
 }
 
 /// <summary>
+/// The testimonial fields exactly as the Contact page form posts them. The values are trimmed and validated
+/// by <c>ITestimonialSubmissionService</c>, never by the page, and a stored testimonial stays hidden until
+/// an Admin shows it.
+/// </summary>
+public sealed class TestimonialSubmissionInputModel
+{
+    public string? AuthorName { get; set; }
+
+    public string? RoleOrOrganization { get; set; }
+
+    public string? Quote { get; set; }
+
+    /// <summary>The honeypot field; a real visitor leaves it empty (DESIGN 6.2 and 6.3).</summary>
+    public string? Website { get; set; }
+}
+
+/// <summary>
+/// The entered values, field errors, and success state of the testimonial form. The controller builds one
+/// state so a failed submit re-renders the page with what the visitor typed.
+/// </summary>
+/// <param name="AuthorName">The current name, or <c>null</c>.</param>
+/// <param name="RoleOrOrganization">The current role or organization, or <c>null</c>.</param>
+/// <param name="Quote">The current testimonial text, or <c>null</c>.</param>
+/// <param name="Errors">Field errors keyed by <c>authorName</c>, <c>role</c>, or <c>quote</c>.</param>
+/// <param name="Submitted">True when the form shows its confirmation instead of the fields.</param>
+public sealed record TestimonialFormState(
+    string? AuthorName = null,
+    string? RoleOrOrganization = null,
+    string? Quote = null,
+    IReadOnlyDictionary<string, string>? Errors = null,
+    bool Submitted = false);
+
+/// <summary>
+/// The visitor testimonial form under the Contact Us message form: name, role or organization, and the
+/// testimonial with a counter. It posts to its own action, so it never shares the query pipeline.
+/// </summary>
+public sealed class TestimonialFormModel
+{
+    /// <summary>The POST destination, built by the controller from routing.</summary>
+    public required string ActionUrl { get; init; }
+
+    /// <summary>The id prefix that keeps every field unique on the page (<c>testimonial</c>).</summary>
+    public required string FormId { get; init; }
+
+    public string? AuthorName { get; init; }
+
+    public string? RoleOrOrganization { get; init; }
+
+    public string? Quote { get; init; }
+
+    /// <summary>The quote limit the counter and the field share (220).</summary>
+    public int QuoteMaxLength { get; init; } = 220;
+
+    /// <summary>When true the card shows the confirmation instead of the form.</summary>
+    public bool Submitted { get; init; }
+
+    /// <summary>The field errors to show, keyed by field.</summary>
+    public IReadOnlyDictionary<string, string> Errors { get; init; } = new Dictionary<string, string>();
+
+    /// <summary>The fresh-page destination of "Write another testimonial".</summary>
+    public required string AnotherUrl { get; init; }
+
+    public string NameFieldId => $"{FormId}-name";
+
+    public string RoleFieldId => $"{FormId}-role";
+
+    public string QuoteFieldId => $"{FormId}-quote";
+
+    public bool HasErrors => Errors.Count > 0;
+
+    public string? ErrorFor(string field) =>
+        Errors.TryGetValue(field, out var message) ? message : null;
+}
+
+/// <summary>
 /// The Contact Us page (DESIGN 6.3): the message form, the Admin-editable contact details shown by Get In
-/// Touch, and the closing Raise a Query band. Every URL is built by the controller from routing.
+/// Touch, the testimonial form visitors use to share their experience, and the closing Raise a Query band.
+/// Every URL is built by the controller from routing.
 /// </summary>
 public sealed class ContactPageViewModel
 {
     public required ContactMessageFormModel MessageForm { get; init; }
+
+    /// <summary>The testimonial form that sits below the message form.</summary>
+    public required TestimonialFormModel TestimonialForm { get; init; }
 
     /// <summary>The single Admin-editable contact record, or <c>null</c> when it cannot be read.</summary>
     public SiteContact? Contact { get; init; }

@@ -1,7 +1,6 @@
 using E_project.Data;
 using E_project.Helpers;
 using E_project.Models;
-using E_project.Services.Files;
 using E_project.Services.Testimonials;
 using Microsoft.EntityFrameworkCore;
 
@@ -12,9 +11,10 @@ namespace E_project.Services;
 /// the records from <c>Services/Testimonials/AdminTestimonialModels.cs</c> and never touches
 /// <c>AppDbContext</c>.
 /// <para>
-/// Testimonials are entered only by the Admin and Home shows the active ones in
-/// <see cref="Testimonial.DisplayOrder"/>. DESIGN 8.16 is the one Admin content module that allows a
-/// permanent delete, so <see cref="DeleteAsync"/> removes the row and its stored avatar; owner-supplied
+/// Testimonials arrive from visitors through the Contact page and are stored hidden
+/// (<c>TestimonialSubmissionService</c>). The Admin only shows or hides them here, and Home shows the shown
+/// ones in <see cref="Testimonial.DisplayOrder"/>. DESIGN 8.16 is the one Admin content module that allows
+/// a permanent delete, so <see cref="DeleteAsync"/> removes the row and its stored avatar; owner-supplied
 /// avatars under <c>/images/</c> are refused by <see cref="IFileService"/> and stay on disk.
 /// </para>
 /// </summary>
@@ -92,114 +92,40 @@ public sealed class AdminTestimonialService : IAdminTestimonialService
     }
 
     /// <inheritdoc />
-    public async Task<AdminTestimonialEditor?> GetForEditAsync(
+    public async Task<bool> SetActiveAsync(
         int id,
+        bool isActive,
         CancellationToken cancellationToken = default)
     {
-        if (id <= 0)
-        {
-            return null;
-        }
-
-        return await _context.Testimonials
-            .AsNoTracking()
-            .Where(testimonial => testimonial.Id == id)
-            .Select(testimonial => new AdminTestimonialEditor(
-                testimonial.Id,
-                testimonial.AuthorName,
-                testimonial.RoleOrOrganization,
-                testimonial.Quote,
-                testimonial.AvatarPath,
-                testimonial.DisplayOrder,
-                testimonial.IsActive))
-            .FirstOrDefaultAsync(cancellationToken);
-    }
-
-    /// <inheritdoc />
-    public async Task<AdminTestimonialSaveResult> CreateAsync(
-        AdminTestimonialInput input,
-        CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(input);
-
-        var avatar = await SaveUploadAsync(input.Avatar, cancellationToken);
-        if (avatar.Error is not null)
-        {
-            return AdminTestimonialSaveResult.Refused(avatar.Error);
-        }
-
-        var testimonial = new Testimonial
-        {
-            AuthorName = input.AuthorName.Trim(),
-            RoleOrOrganization = input.RoleOrOrganization.Trim(),
-            Quote = input.Quote.Trim(),
-            DisplayOrder = input.DisplayOrder,
-            IsActive = input.IsActive,
-            CreatedAtUtc = DateTimeOffset.UtcNow
-        };
-
-        if (!input.RemoveAvatar && avatar.Path is not null)
-        {
-            testimonial.AvatarPath = avatar.Path;
-        }
-
-        _context.Testimonials.Add(testimonial);
-        await _context.SaveChangesAsync(cancellationToken);
-
-        return AdminTestimonialSaveResult.Saved(testimonial.Id);
-    }
-
-    /// <inheritdoc />
-    public async Task<AdminTestimonialSaveResult> UpdateAsync(
-        int id,
-        AdminTestimonialInput input,
-        CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(input);
-
         var testimonial = id <= 0
             ? null
             : await _context.Testimonials.FirstOrDefaultAsync(found => found.Id == id, cancellationToken);
 
         if (testimonial is null)
         {
-            return AdminTestimonialSaveResult.Missing();
+            return false;
         }
 
-        var avatar = await SaveUploadAsync(input.Avatar, cancellationToken);
-        if (avatar.Error is not null)
+        // A repeated POST is idempotent: the same state writes nothing and still succeeds.
+        if (testimonial.IsActive != isActive)
         {
-            return AdminTestimonialSaveResult.Refused(avatar.Error);
+            if (isActive)
+            {
+                // Home shows a fixed number of testimonials in display order, so a newly approved one is
+                // moved to the front: showing it must put it on the site, not leave it behind the ones
+                // that were already there.
+                var firstOrder = await _context.Testimonials
+                    .Where(other => other.Id != testimonial.Id)
+                    .MinAsync(other => (int?)other.DisplayOrder, cancellationToken);
+
+                testimonial.DisplayOrder = (firstOrder ?? 1) - 1;
+            }
+
+            testimonial.IsActive = isActive;
+            await _context.SaveChangesAsync(cancellationToken);
         }
 
-        var oldAvatar = testimonial.AvatarPath;
-
-        testimonial.AuthorName = input.AuthorName.Trim();
-        testimonial.RoleOrOrganization = input.RoleOrOrganization.Trim();
-        testimonial.Quote = input.Quote.Trim();
-        testimonial.DisplayOrder = input.DisplayOrder;
-        testimonial.IsActive = input.IsActive;
-
-        // Remove beats replace, so an Admin who ticks Remove and also picks a file gets what they asked.
-        if (input.RemoveAvatar)
-        {
-            testimonial.AvatarPath = null;
-        }
-        else if (avatar.Path is not null)
-        {
-            testimonial.AvatarPath = avatar.Path;
-        }
-
-        await _context.SaveChangesAsync(cancellationToken);
-
-        // The new path is stored first, so a failed write never leaves the record pointing at a deleted
-        // file. Owner-supplied assets (/images/…) are refused by FileService and stay on disk.
-        if (!string.Equals(oldAvatar, testimonial.AvatarPath, StringComparison.Ordinal))
-        {
-            RemoveUpload(oldAvatar);
-        }
-
-        return AdminTestimonialSaveResult.Saved(testimonial.Id);
+        return true;
     }
 
     /// <inheritdoc />
@@ -223,26 +149,6 @@ public sealed class AdminTestimonialService : IAdminTestimonialService
         // avatar (RULES Section 14).
         RemoveUpload(avatar);
         return true;
-    }
-
-    /// <summary>
-    /// Stores one optional upload. A missing file is not an error; a rejected file returns the message
-    /// <c>FileService</c> supplied, which the form shows under that field.
-    /// </summary>
-    private async Task<(string? Path, string? Error)> SaveUploadAsync(
-        IFormFile? file,
-        CancellationToken cancellationToken)
-    {
-        if (file is null || file.Length == 0)
-        {
-            return (null, null);
-        }
-
-        var result = await _fileService.SaveImageAsync(file, UploadFolder.Testimonials, cancellationToken);
-
-        return result.Succeeded
-            ? (result.RelativePath, null)
-            : (null, result.Message);
     }
 
     /// <summary>Removes a file this service stored; owner assets and other paths are refused.</summary>

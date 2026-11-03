@@ -1,9 +1,9 @@
 namespace E_project.Models;
 
 /// <summary>
-/// An Admin-entered testimonial shown on Home (ARCHITECTURE Sections 6.2 and 28.4).
-/// There is no public submission and no fabricated content; only active records are shown,
-/// ordered by <see cref="DisplayOrder"/>.
+/// A testimonial visitors send from the Contact page and an Admin moderates (ARCHITECTURE Sections 6.2
+/// and 28.4). A submission is stored hidden (<see cref="IsActive"/> is <c>false</c>) and only appears on
+/// the site once an Admin shows it; shown records are ordered by <see cref="DisplayOrder"/>.
 /// </summary>
 public class Testimonial
 {

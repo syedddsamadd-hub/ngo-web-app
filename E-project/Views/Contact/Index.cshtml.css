@@ -263,3 +263,10 @@ a.ga-contact__item-value:focus-visible {
     grid-template-columns: 1fr;
   }
 }
+
+/* The testimonial form sits below the message form in the same column, and is a redirect target, so it
+   keeps its heading clear of the sticky navbar like the message form does. */
+.ga-contact__story {
+  margin-top: var(--space-7);
+  scroll-margin-top: calc(var(--size-touch-lg) * 2 + var(--space-4));
+}

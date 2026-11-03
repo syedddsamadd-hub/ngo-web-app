@@ -10,13 +10,14 @@ using Microsoft.AspNetCore.Mvc;
 namespace E_project.Areas.Admin.Controllers;
 
 /// <summary>
-/// The Admin Testimonials module (DESIGN 8.16; TASKS P5-12): the list, the create and edit forms with the
-/// avatar upload, and the permanent delete. It carries the Admin guard the dashboard established (RULES
-/// Section 9.1): a guest is sent to Login and a signed-in non-admin sees the approved 403 page.
+/// The Admin Testimonials module (DESIGN 8.16; TASKS P5-12): the moderation list of the testimonials
+/// visitors send from the Contact page, the show/hide actions, and the permanent delete. It carries the
+/// Admin guard the dashboard established (RULES Section 9.1): a guest is sent to Login and a signed-in
+/// non-admin sees the approved 403 page.
 /// <para>
-/// Testimonials are entered by the Admin only and Home shows the active ones in the Admin's order. DESIGN
-/// 8.16 is the one Admin content module that allows a permanent delete, with the shared confirmation
-/// dialog; the stored avatar is removed with the row.
+/// Visitors submit testimonials; every one is stored hidden, so the site only shows what an Admin has
+/// shown here. There is no Admin create or edit form. DESIGN 8.16 is the one Admin content module that
+/// allows a permanent delete, with the shared confirmation dialog; the stored avatar is removed with the row.
 /// </para>
 /// </summary>
 [Area("Admin")]
@@ -37,7 +38,7 @@ public sealed class TestimonialsController : Controller
 
     /// <summary>
     /// The testimonials list (DESIGN 8.16): the toolbar's search and status filters, the paged table, and
-    /// the Create, Edit, and Delete actions.
+    /// the show, hide, and delete actions.
     /// </summary>
     [HttpGet]
     public async Task<IActionResult> Index(
@@ -64,7 +65,8 @@ public sealed class TestimonialsController : Controller
                 row.DisplayOrder,
                 row.IsActive,
                 StatusBadges.ForActive(row.IsActive),
-                AdminUrl(nameof(Edit), row.Id),
+                AdminUrl(nameof(Publish), row.Id),
+                AdminUrl(nameof(Unpublish), row.Id),
                 AdminUrl(nameof(Delete), row.Id)))
             .ToList();
 
@@ -99,8 +101,8 @@ public sealed class TestimonialsController : Controller
                     new[]
                     {
                         new FilterOption(StatusAll, "All statuses", filter == AdminTestimonialStatusFilter.All),
-                        new FilterOption(StatusActive, "Active", filter == AdminTestimonialStatusFilter.Active),
-                        new FilterOption(StatusInactive, "Inactive", filter == AdminTestimonialStatusFilter.Inactive)
+                        new FilterOption(StatusActive, "Shown on the site", filter == AdminTestimonialStatusFilter.Active),
+                        new FilterOption(StatusInactive, "Hidden", filter == AdminTestimonialStatusFilter.Inactive)
                     },
                     statusValue)
             },
@@ -137,86 +139,32 @@ public sealed class TestimonialsController : Controller
         });
     }
 
-    /// <summary>The empty create form (DESIGN 8.16).</summary>
-    [HttpGet]
-    public IActionResult Create()
-    {
-        SetPageMeta("Add testimonial", "Testimonials");
-        return View(new TestimonialFormViewModel { IsActive = true });
-    }
-
     /// <summary>
-    /// Creates a testimonial. The avatar is validated by <c>IFileService</c>; a refused upload writes
-    /// nothing and its reason appears under that field.
+    /// Shows one testimonial on the site. The list's Show button posts here with its anti-forgery token,
+    /// and a repeated post changes nothing.
     /// </summary>
     [HttpPost]
-    public async Task<IActionResult> Create(
-        TestimonialFormViewModel form,
-        CancellationToken cancellationToken)
+    public async Task<IActionResult> Publish(int id, CancellationToken cancellationToken)
     {
-        if (!ModelState.IsValid)
+        if (!await _testimonialService.SetActiveAsync(id, true, cancellationToken))
         {
-            return CreatePage(form);
+            return NotFound();
         }
 
-        var result = await _testimonialService.CreateAsync(ToInput(form), cancellationToken);
-
-        if (!result.Succeeded)
-        {
-            AddUploadError(result);
-            return CreatePage(form);
-        }
-
-        TempData["TestimonialSaved"] = "The testimonial was created.";
+        TempData["TestimonialSaved"] = "The testimonial now appears on the site.";
         return RedirectToAction(nameof(Index));
     }
 
-    /// <summary>The edit form for one testimonial, or the friendly 404 page when it does not exist.</summary>
-    [HttpGet]
-    public async Task<IActionResult> Edit(int id, CancellationToken cancellationToken)
-    {
-        var editor = await _testimonialService.GetForEditAsync(id, cancellationToken);
-
-        if (editor is null)
-        {
-            return NotFound();
-        }
-
-        SetPageMeta("Edit testimonial", "Testimonials");
-        return View(ToForm(editor));
-    }
-
-    /// <summary>Saves one testimonial. A replaced or removed avatar is deleted only after the save.</summary>
+    /// <summary>Hides one testimonial from the site; the record is never deleted by this action.</summary>
     [HttpPost]
-    public async Task<IActionResult> Edit(
-        [FromRoute] int id,
-        [FromForm] TestimonialFormViewModel form,
-        CancellationToken cancellationToken)
+    public async Task<IActionResult> Unpublish(int id, CancellationToken cancellationToken)
     {
-        // The route id is authoritative. Form values bind before route values by default, so the id is
-        // taken from the route explicitly: a tampered field in the body can never change which record
-        // is written (the defect P5-04 fixed for causes).
-        form.Id = id;
-
-        if (!ModelState.IsValid)
-        {
-            return await EditPageAsync(form, cancellationToken);
-        }
-
-        var result = await _testimonialService.UpdateAsync(id, ToInput(form), cancellationToken);
-
-        if (result.NotFound)
+        if (!await _testimonialService.SetActiveAsync(id, false, cancellationToken))
         {
             return NotFound();
         }
 
-        if (!result.Succeeded)
-        {
-            AddUploadError(result);
-            return await EditPageAsync(form, cancellationToken);
-        }
-
-        TempData["TestimonialSaved"] = "The testimonial was updated.";
+        TempData["TestimonialSaved"] = "The testimonial is hidden from the site.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -235,65 +183,6 @@ public sealed class TestimonialsController : Controller
         TempData["TestimonialSaved"] = "The testimonial was deleted.";
         return RedirectToAction(nameof(Index));
     }
-
-    /// <summary>Re-renders the create form after a failed submit, with what the Admin entered.</summary>
-    private IActionResult CreatePage(TestimonialFormViewModel form)
-    {
-        SetPageMeta("Add testimonial", "Testimonials");
-        return View(nameof(Create), form);
-    }
-
-    /// <summary>
-    /// Re-renders the edit form after a failed submit. The stored avatar comes from the database, so the
-    /// preview still shows what is saved while a rejected file is explained under its field.
-    /// </summary>
-    private async Task<IActionResult> EditPageAsync(
-        TestimonialFormViewModel form,
-        CancellationToken cancellationToken)
-    {
-        var editor = await _testimonialService.GetForEditAsync(form.Id, cancellationToken);
-
-        if (editor is null)
-        {
-            return NotFound();
-        }
-
-        form.AvatarPath = editor.AvatarPath;
-
-        SetPageMeta("Edit testimonial", "Testimonials");
-        return View(nameof(Edit), form);
-    }
-
-    /// <summary>Puts the service's upload rejection under the avatar field.</summary>
-    private void AddUploadError(AdminTestimonialSaveResult result)
-    {
-        if (result.AvatarError is not null)
-        {
-            ModelState.AddModelError(nameof(TestimonialFormViewModel.Avatar), result.AvatarError);
-        }
-    }
-
-    /// <summary>Copies the stored record into the form.</summary>
-    private static TestimonialFormViewModel ToForm(AdminTestimonialEditor editor) => new()
-    {
-        Id = editor.Id,
-        AuthorName = editor.AuthorName,
-        RoleOrOrganization = editor.RoleOrOrganization,
-        Quote = editor.Quote,
-        DisplayOrder = editor.DisplayOrder,
-        IsActive = editor.IsActive,
-        AvatarPath = editor.AvatarPath
-    };
-
-    /// <summary>Copies the form into the service input.</summary>
-    private static AdminTestimonialInput ToInput(TestimonialFormViewModel form) => new(
-        form.AuthorName,
-        form.RoleOrOrganization,
-        form.Quote,
-        form.DisplayOrder,
-        form.IsActive,
-        form.Avatar,
-        form.RemoveAvatar);
 
     /// <summary>The two-letter stand-in the list shows while no avatar is stored (DESIGN 8.16).</summary>
     private static string Initials(string name)
@@ -338,20 +227,18 @@ public sealed class TestimonialsController : Controller
     /// <summary>The label of a status filter, used on its removable chip.</summary>
     private static string StatusLabel(AdminTestimonialStatusFilter filter) => filter switch
     {
-        AdminTestimonialStatusFilter.Active => "Active",
-        AdminTestimonialStatusFilter.Inactive => "Inactive",
+        AdminTestimonialStatusFilter.Active => "Shown",
+        AdminTestimonialStatusFilter.Inactive => "Hidden",
         _ => "All statuses"
     };
 
     /// <summary>
     /// Sets the page title and the Admin breadcrumb (DESIGN 9.9). The list page is the module's root, so it
-    /// passes no parent and reads Admin > Testimonials; the two form pages read Admin > Testimonials > action.
+    /// reads Admin > Testimonials.
     /// </summary>
-    private void SetPageMeta(string title, string? parent = null)
+    private void SetPageMeta(string title)
     {
         ViewData["Title"] = title;
-        ViewData["Breadcrumb"] = parent is null
-            ? new[] { new BreadcrumbItem("Admin"), new BreadcrumbItem(title) }
-            : new[] { new BreadcrumbItem("Admin"), new BreadcrumbItem(parent), new BreadcrumbItem(title) };
+        ViewData["Breadcrumb"] = new[] { new BreadcrumbItem("Admin"), new BreadcrumbItem(title) };
     }
 }

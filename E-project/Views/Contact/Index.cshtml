@@ -3,6 +3,7 @@
 @{
     ViewData["Title"] = "Contact Us";
     var form = Model.MessageForm;
+    var testimonial = Model.TestimonialForm;
 }
 
 <section class="ga-contact" id="contact" aria-labelledby="ga-contact-form-title">
@@ -193,6 +194,141 @@
                     </form>
                 }
             </div>
+
+            @*
+                Testimonial form (below the message form). A visitor's testimonial is stored hidden and only
+                appears on the site after an Admin shows it in the Admin Testimonials list.
+            *@
+            <section class="ga-contact__story" id="share-your-story" aria-labelledby="ga-contact-story-title">
+                <h2 class="ga-contact__heading" id="ga-contact-story-title">Share your experience</h2>
+                <p class="ga-contact__intro">Donated through Give-AID or joined a programme? Tell other visitors how it went. Our team reads every testimonial before it appears on the site.</p>
+
+                <div class="ga-contact__card">
+                    @if (testimonial.Submitted)
+                    {
+                        <div class="ga-contact__success" role="status">
+                            <span class="ga-contact__success-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="9" />
+                                    <path d="M8 12.5l2.5 2.5L16 9.5" />
+                                </svg>
+                            </span>
+                            <h3 class="ga-contact__success-title">Thank you for sharing</h3>
+                            <p class="ga-contact__success-text">Your testimonial has been sent to our team. It will appear on the site once it is approved.</p>
+                            <a class="ga-btn ga-btn--outline ga-btn--pill" href="@testimonial.AnotherUrl">Write another testimonial</a>
+                        </div>
+                    }
+                    else
+                    {
+                        <form class="ga-contact__form" method="post" action="@testimonial.ActionUrl" data-ga-loading>
+                            @Html.AntiForgeryToken()
+
+                            @if (testimonial.HasErrors)
+                            {
+                                <div class="ga-error-summary" role="alert" tabindex="-1">
+                                    <p class="ga-contact__summary-title">Please fix the following:</p>
+                                    <ul class="ga-contact__summary-list">
+                                        @if (testimonial.ErrorFor("authorName") is { } authorError)
+                                        {
+                                            <li><a href="#@testimonial.NameFieldId">@authorError</a></li>
+                                        }
+                                        @if (testimonial.ErrorFor("role") is { } roleError)
+                                        {
+                                            <li><a href="#@testimonial.RoleFieldId">@roleError</a></li>
+                                        }
+                                        @if (testimonial.ErrorFor("quote") is { } quoteError)
+                                        {
+                                            <li><a href="#@testimonial.QuoteFieldId">@quoteError</a></li>
+                                        }
+                                    </ul>
+                                </div>
+                            }
+
+                            <div class="ga-contact__row">
+                                <div class="ga-field">
+                                    <label class="ga-label" for="@testimonial.NameFieldId">Your name <span class="ga-required" aria-hidden="true">*</span></label>
+                                    <input class="ga-control @(testimonial.ErrorFor("authorName") is not null ? "ga-control--invalid" : null)"
+                                           id="@testimonial.NameFieldId"
+                                           name="authorName"
+                                           type="text"
+                                           value="@testimonial.AuthorName"
+                                           maxlength="100"
+                                           autocomplete="name"
+                                           required
+                                           aria-required="true"
+                                           aria-invalid="@(testimonial.ErrorFor("authorName") is not null ? "true" : null)"
+                                           aria-describedby="@(testimonial.ErrorFor("authorName") is not null ? testimonial.NameFieldId + "-error" : null)" />
+                                    @if (testimonial.ErrorFor("authorName") is { } authorFieldError)
+                                    {
+                                        <span class="ga-field-error" id="@(testimonial.NameFieldId)-error">@authorFieldError</span>
+                                    }
+                                </div>
+
+                                <div class="ga-field">
+                                    <label class="ga-label" for="@testimonial.RoleFieldId">Your role or organization <span class="ga-required" aria-hidden="true">*</span></label>
+                                    <input class="ga-control @(testimonial.ErrorFor("role") is not null ? "ga-control--invalid" : null)"
+                                           id="@testimonial.RoleFieldId"
+                                           name="roleOrOrganization"
+                                           type="text"
+                                           value="@testimonial.RoleOrOrganization"
+                                           maxlength="120"
+                                           placeholder="Donor, Volunteer, Partner NGO…"
+                                           autocomplete="organization"
+                                           required
+                                           aria-required="true"
+                                           aria-invalid="@(testimonial.ErrorFor("role") is not null ? "true" : null)"
+                                           aria-describedby="@(testimonial.ErrorFor("role") is not null ? testimonial.RoleFieldId + "-error" : null)" />
+                                    @if (testimonial.ErrorFor("role") is { } roleFieldError)
+                                    {
+                                        <span class="ga-field-error" id="@(testimonial.RoleFieldId)-error">@roleFieldError</span>
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="ga-field">
+                                <label class="ga-label" for="@testimonial.QuoteFieldId">Your testimonial <span class="ga-required" aria-hidden="true">*</span></label>
+                                <textarea class="ga-control ga-contact__textarea @(testimonial.ErrorFor("quote") is not null ? "ga-control--invalid" : null)"
+                                          id="@testimonial.QuoteFieldId"
+                                          name="quote"
+                                          rows="4"
+                                          maxlength="@testimonial.QuoteMaxLength"
+                                          required
+                                          aria-required="true"
+                                          aria-invalid="@(testimonial.ErrorFor("quote") is not null ? "true" : null)"
+                                          aria-describedby="@(testimonial.ErrorFor("quote") is not null ? $"{testimonial.QuoteFieldId}-error {testimonial.QuoteFieldId}-counter" : $"{testimonial.QuoteFieldId}-counter")"
+                                          data-ga-counter>@testimonial.Quote</textarea>
+                                @if (testimonial.ErrorFor("quote") is { } quoteFieldError)
+                                {
+                                    <span class="ga-field-error" id="@(testimonial.QuoteFieldId)-error">@quoteFieldError</span>
+                                }
+                                <span class="ga-contact__counter" id="@(testimonial.QuoteFieldId)-counter" data-ga-counter-for="@testimonial.QuoteFieldId">@(testimonial.Quote?.Length ?? 0) / @testimonial.QuoteMaxLength</span>
+                            </div>
+
+                            <div class="ga-contact__actions">
+                                <button class="ga-btn ga-btn--primary ga-btn--lg ga-btn--pill ga-contact__submit" type="submit">
+                                    <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M4 12l16-8-6 16-3-6z" />
+                                        <path d="M11 14l4-4" />
+                                    </svg>
+                                    <span>Send Testimonial</span>
+                                </button>
+                                <span class="ga-contact__pill">
+                                    <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                                        <circle cx="12" cy="12" r="9" />
+                                        <path d="M12 7v5l3 2" />
+                                    </svg>
+                                    <span>Reviewed before it is shown</span>
+                                </span>
+                            </div>
+
+                            <div class="ga-visually-hidden" aria-hidden="true">
+                                <label for="@(testimonial.FormId)-website">Leave this field empty</label>
+                                <input id="@(testimonial.FormId)-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+                            </div>
+                        </form>
+                    }
+                </div>
+            </section>
         </div>
 
         <aside class="ga-contact__touch" aria-labelledby="ga-contact-touch-title">

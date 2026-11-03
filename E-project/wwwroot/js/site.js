@@ -1,8 +1,4 @@
-// Give-AID public site behaviour.
-// Two blocks: the navbar interactions of DESIGN 2.4 (the About Us panel, the signed-in user menu, the
-// mobile panel, and the filter bar's panel, which shares the same toggle) and the shared UI patterns of
-// DESIGN Section 9 (alerts, toasts, and confirmation modals). It is a plain external file on purpose:
-// the security policy is script-src 'self', so inline scripts and inline event attributes are not allowed.
+
 (function () {
     "use strict";
 

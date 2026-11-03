@@ -1,8 +1,8 @@
 @model E_project.ViewModels.Admin.TestimonialListViewModel
 @{
-    // The Admin testimonials list (DESIGN 8.16; TASKS P5-12). Testimonials are entered only by the Admin,
-    // and Home shows the active ones in this order. Unlike the other content modules, DESIGN 8.16 allows a
-    // permanent delete, so the row action opens the shared confirmation dialog and posts to Delete.
+    // The Admin testimonials list (DESIGN 8.16; TASKS P5-12). Visitors send testimonials from the Contact
+    // page and every one is stored hidden, so this page is where the Admin shows or hides one and where a
+    // testimonial is deleted permanently behind the shared confirmation dialog.
     var emptyClearUrl = Model.ClearFiltersUrl ?? Url.Action("Index")!;
 }
 
@@ -16,12 +16,10 @@
         <div class="ga-admin-page__header">
             <h1 class="ga-admin-page__title">Testimonials</h1>
             <p class="ga-admin-page__description">
-                What visitors say about Give-AID. Home shows the active testimonials in the order set here;
-                inactive ones stay hidden.
+                Testimonials visitors send from the Contact page. Only the ones you show appear on the site;
+                hidden ones stay here without being deleted.
             </p>
         </div>
-
-        <a class="ga-btn ga-btn--primary" asp-action="Create">Add testimonial</a>
     </header>
 
     <partial name="_FilterBar" model="Model.FilterBar" />
@@ -42,9 +40,8 @@
         {
             <partial name="_EmptyState" model="@(new EmptyStateModel(
                 "No testimonials yet",
-                "Add the first testimonial to show on Home.",
-                "query",
-                new EmptyStateAction("Create the first testimonial", Url.Action("Create")!, "ga-btn--primary")))" />
+                "Testimonials visitors send from the Contact page appear here for review.",
+                "query"))" />
         }
     }
     else
@@ -92,13 +89,36 @@
                             </td>
                             <td data-label="Actions">
                                 <div class="ga-admin-table__actions">
-                                    <a class="ga-admin-icon-btn" href="@row.EditUrl"
-                                       title="Edit @row.AuthorName" aria-label="Edit @row.AuthorName">
-                                        <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7">
-                                            <path d="M4 20h4l10-10-4-4L4 16z" />
-                                            <path d="M13.5 6.5l4 4" />
-                                        </svg>
-                                    </a>
+                                    @if (row.IsActive)
+                                    {
+                                        <form method="post" action="@row.UnpublishUrl">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="ga-admin-icon-btn"
+                                                    title="Hide @row.AuthorName from the site"
+                                                    aria-label="Hide @row.AuthorName from the site">
+                                                <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7">
+                                                    <path d="M3 3l18 18" />
+                                                    <path d="M10.6 6.2A9.7 9.7 0 0112 6c5.5 0 9 6 9 6a16 16 0 01-2.4 3.2" />
+                                                    <path d="M6.5 7.6C4.2 9.2 3 12 3 12s3.5 6 9 6a9.4 9.4 0 003.6-.7" />
+                                                    <path d="M9.9 9.9a3 3 0 004.2 4.2" />
+                                                </svg>
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <form method="post" action="@row.PublishUrl">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="ga-admin-icon-btn"
+                                                    title="Show @row.AuthorName on the site"
+                                                    aria-label="Show @row.AuthorName on the site">
+                                                <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7">
+                                                    <path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z" />
+                                                    <circle cx="12" cy="12" r="2.6" />
+                                                </svg>
+                                            </button>
+                                        </form>
+                                    }
 
                                     <button type="button" class="ga-admin-icon-btn ga-admin-icon-btn--danger"
                                             title="Delete @row.AuthorName" aria-label="Delete @row.AuthorName"

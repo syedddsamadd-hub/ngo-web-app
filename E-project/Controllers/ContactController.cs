@@ -3,6 +3,7 @@ using E_project.Models;
 using E_project.Options;
 using E_project.Services;
 using E_project.Services.Contact;
+using E_project.Services.Testimonials;
 using E_project.ViewModels.Contact;
 using E_project.ViewModels.Shared;
 using Microsoft.AspNetCore.Identity;
@@ -13,24 +14,29 @@ namespace E_project.Controllers;
 
 /// <summary>
 /// The Contact Us page (DESIGN 6.3; ARCHITECTURE Sections 24.5 and 24.6). The page shows the message form,
-/// the Admin-editable Get In Touch details, and the closing Raise a Query band. Both forms post here and
-/// share <see cref="IContactQueryService"/>; a successful post redirects to the anchor of the form that
-/// was used, so only that form shows the confirmation.
+/// the Admin-editable Get In Touch details, the testimonial form visitors use to share their experience,
+/// and the closing Raise a Query band. The two query forms post here and share
+/// <see cref="IContactQueryService"/>; a successful post redirects to the anchor of the form that was used,
+/// so only that form shows the confirmation. The testimonial form has its own action because it stores a
+/// different record, hidden until an Admin shows it.
 /// </summary>
 public class ContactController : Controller
 {
     private readonly IContactQueryService _queryService;
+    private readonly ITestimonialSubmissionService _testimonialService;
     private readonly ISiteContactService _siteContactService;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly SupportOptions _supportOptions;
 
     public ContactController(
         IContactQueryService queryService,
+        ITestimonialSubmissionService testimonialService,
         ISiteContactService siteContactService,
         UserManager<ApplicationUser> userManager,
         IOptions<SupportOptions> supportOptions)
     {
         _queryService = queryService;
+        _testimonialService = testimonialService;
         _siteContactService = siteContactService;
         _userManager = userManager;
         _supportOptions = supportOptions.Value;
@@ -46,15 +52,20 @@ public class ContactController : Controller
     {
         var submittedForm = TempData["QuerySubmittedForm"] as string;
         var submittedEmail = TempData["QuerySubmittedEmail"] as string;
+        var testimonialSubmitted = TempData["TestimonialSubmitted"] is not null;
 
         var user = await CurrentUserAsync();
         var contact = await _siteContactService.GetAsync(cancellationToken);
 
         var defaultState = new ContactFormState(user?.FullName, user?.Email);
+        var defaultTestimonialState = new TestimonialFormState(
+            user?.FullName,
+            Submitted: testimonialSubmitted);
 
         return View(BuildPage(
             submittedForm == ContactFormKeys.Contact ? defaultState with { SubmittedEmail = submittedEmail } : defaultState,
             submittedForm == ContactFormKeys.Cta ? defaultState with { SubmittedEmail = submittedEmail } : defaultState,
+            defaultTestimonialState,
             contact));
     }
 
@@ -101,16 +112,56 @@ public class ContactController : Controller
         return View(BuildPage(
             string.Equals(formKey, ContactFormKeys.Contact, StringComparison.Ordinal) ? failedState : defaultState,
             string.Equals(formKey, ContactFormKeys.Cta, StringComparison.Ordinal) ? failedState : defaultState,
+            new TestimonialFormState(user?.FullName),
             contact));
     }
 
     /// <summary>
-    /// Builds one page from the two form states. The reply target comes from the single configured value
+    /// Receives the testimonial form under the message form. A stored testimonial is always hidden until an
+    /// Admin shows it, so a successful post only confirms the submission; on validation errors the page is
+    /// re-rendered with the entered values and the errors on that form.
+    /// </summary>
+    [HttpPost]
+    public async Task<IActionResult> Testimonial(
+        TestimonialSubmissionInputModel input,
+        CancellationToken cancellationToken = default)
+    {
+        var outcome = await _testimonialService.SubmitAsync(
+            new TestimonialSubmission(
+                input.AuthorName,
+                input.RoleOrOrganization,
+                input.Quote,
+                input.Website),
+            cancellationToken);
+
+        var pageUrl = Url.Action(nameof(Index), "Contact") ?? "/Contact";
+
+        if (outcome.Succeeded)
+        {
+            TempData["TestimonialSubmitted"] = "true";
+            return Redirect($"{pageUrl}#share-your-story");
+        }
+
+        var user = await CurrentUserAsync();
+        var contact = await _siteContactService.GetAsync(cancellationToken);
+        var defaultState = new ContactFormState(user?.FullName, user?.Email);
+        var failedTestimonialState = new TestimonialFormState(
+            outcome.Values.AuthorName,
+            outcome.Values.RoleOrOrganization,
+            outcome.Values.Quote,
+            outcome.Errors);
+
+        return View(nameof(Index), BuildPage(defaultState, defaultState, failedTestimonialState, contact));
+    }
+
+    /// <summary>
+    /// Builds one page from the three form states. The reply target comes from the single configured value
     /// so the pill, the subtitle, the band, and both confirmations agree (DESIGN 6.3).
     /// </summary>
     private ContactPageViewModel BuildPage(
         ContactFormState messageState,
         ContactFormState ctaState,
+        TestimonialFormState testimonialState,
         SiteContact? contact)
     {
         // One read feeds the page and the layout: the navbar and footer reuse this record through
@@ -141,6 +192,18 @@ public class ContactController : Controller
                 Errors = messageState.Errors ?? new Dictionary<string, string>(),
                 FormMessage = messageState.FormMessage,
                 AnotherUrl = $"{pageUrl}#contact"
+            },
+            TestimonialForm = new TestimonialFormModel
+            {
+                ActionUrl = Url.Action(nameof(Testimonial), "Contact") ?? "/Contact/Testimonial",
+                FormId = "testimonial",
+                AuthorName = testimonialState.AuthorName,
+                RoleOrOrganization = testimonialState.RoleOrOrganization,
+                Quote = testimonialState.Quote,
+                QuoteMaxLength = ITestimonialSubmissionService.QuoteMaxLength,
+                Submitted = testimonialState.Submitted,
+                Errors = testimonialState.Errors ?? new Dictionary<string, string>(),
+                AnotherUrl = $"{pageUrl}#share-your-story"
             },
             Contact = contact,
             Band = new CtaBandModel(

@@ -186,13 +186,13 @@
                             <path d="M12 20s-7-4.35-7-9a4 4 0 017-2.65A4 4 0 0119 11c0 4.65-7 9-7 9Z" />
                         </svg>
                         <span>Donate Now</span>
-                        <span class="ga-hero__button-arrow" aria-hidden="true">→</span>
+                        <span class="ga-hero__button-arrow" aria-hidden="true"></span>
                     </a>
 
                     <a class="ga-hero__button ga-hero__button--secondary"
                        href="@Model.AboutUrl">
                         <span>Learn More</span>
-                        <span class="ga-hero__button-arrow" aria-hidden="true">→</span>
+                        <span class="ga-hero__button-arrow" aria-hidden="true"></span>
                     </a>
                 </div>
 
@@ -535,8 +535,6 @@
             <p class="ga-programmes__lead">Welfare drives, camps and training programmes run by our partner NGOs. Join an upcoming one or see what we have already achieved.</p>
         </div>
 
-        @* The chips are server-side links: ARCHITECTURE 22.3 filters the complete catalogue before the
-           section takes its eight tiles, so each chip carries the URL the controller built. *@
         @if (Model.HasProgrammeCategories)
         {
             <div class="ga-programmes__filters" data-ga-reveal="fade">
@@ -582,10 +580,6 @@
 
 @if (Model.HasPartnerLogos)
 {
-    @* Owner instruction (24 Oct 2026): a compact "Our Partners" logo strip directly below Our Programmes.
-       Only the logos show - no heading, tile background, or border - and the strip moves continuously as a
-       marquee. A partner whose logo file is not stored yet shows its name as a wordmark placeholder until
-       the owner adds the file. The Pause/Play control stays for the accessibility requirement. *@
     <section class="ga-partners" aria-label="Our partners" data-ga-partners>
         <div class="ga-container" data-ga-reveal="fade">
 
@@ -681,8 +675,6 @@
                     }
                 </div>
 
-                @* Previous then Next (DESIGN 4). The controls are hidden without JavaScript and whenever
-                   every card already fits; the mobile indicator sits between them. *@
                 <div class="ga-testimonials__controls">
                     <button type="button" class="ga-testimonials__nav"
                             data-ga-testimonials-prev
